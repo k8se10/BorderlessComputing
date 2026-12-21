@@ -1,102 +1,45 @@
+<p align="center"><img src="assets/readme/hero.svg" width="100%" alt="Borderless Computing: one mouse and keyboard across all your PCs, on any network. A modern fork of Mouse Without Borders."></p>
+
 <p align="center">
-  <img src="assets/logo.png" alt="Borderless Computing logo" width="320">
+<a href="https://github.com/k8se10/BorderlessComputing/releases"><img src="https://img.shields.io/github/v/release/k8se10/BorderlessComputing?include_prereleases&style=for-the-badge&label=Download&labelColor=0f1214&color=ff8a00&logo=github&logoColor=f1f3ee" alt="Download the latest release"></a>
+<img src="https://img.shields.io/badge/Windows_11-0f1214?style=for-the-badge&logo=windows11&logoColor=4d9dff" alt="Windows 11">
+<img src="https://img.shields.io/badge/.NET_10-0f1214?style=for-the-badge&logo=dotnet&logoColor=a78bfa" alt=".NET 10">
+<img src="https://img.shields.io/badge/Cloudflare_Workers-0f1214?style=for-the-badge&logo=cloudflareworkers&logoColor=ffb52e" alt="Cloudflare Workers">
+<img src="https://img.shields.io/badge/License-MIT-0f1214?style=for-the-badge&labelColor=0f1214&color=35d07f" alt="MIT licence">
 </p>
 
-# Borderless Computing
+<p align="center"><img src="assets/readme/screenshot-devices.png" width="100%" alt="The Devices page: your PCs as cards you drag into place, with live connection status"></p>
 
-Use one mouse and keyboard across several PCs, **even when they're on different networks**.
+<p align="center">
+<img src="assets/readme/networks.svg" width="49%" alt="Any network: direct links between PCs, even across the internet">
+<img src="assets/readme/look.svg" width="49%" alt="Brand new look: animated, dark, simple">
+</p>
+<p align="center">
+<img src="assets/readme/private.svg" width="49%" alt="Private by design: end-to-end encrypted with your own pairing key, no telemetry">
+<img src="assets/readme/familiar.svg" width="49%" alt="Everything you know: clipboard, files, edge switching and shortcuts">
+</p>
 
-Borderless Computing is a fork of Microsoft's Mouse Without Borders (from PowerToys) that is being
-modernised and expanded. Upstream only works between PCs on the same LAN. Borderless Computing connects
-them **peer-to-peer over the internet**:
+## Get started
 
-1. Each PC registers with a small **Cloudflare Worker** (free tier). The Worker only acts as a rendezvous
-   point: it swaps each paired PC's addresses so they can find each other.
-2. The PCs try direct routes in order: same LAN, then IPv6, then UDP hole punching (via `stun.cloudflare.com`).
-3. Hard NAT (carrier-grade NAT, mobile hotspots, Internet Connection Sharing chains) is handled on the
-   PCs themselves: router port mapping, smarter hole punching, and relaying through another of your own
-   PCs. Cloudflare Realtime TURN exists only as an opt-in last resort, off by default. Traffic stays
-   end-to-end encrypted either way.
+1. **Install** `BorderlessComputing-0.5.0-beta-x64.msi` from [Releases](https://github.com/k8se10/BorderlessComputing/releases) on each PC. It installs for your user only (no admin prompt) and starts with Windows. The beta isn't code-signed yet, so SmartScreen may ask you to confirm: **More info**, then **Run anyway**.
+2. **Pair:** on your first PC, copy the security key from the **Devices** page. On the others, paste it under **Connection**, then **Use this key**.
+3. **On different networks?** Turn on **Connect over the internet** on each PC. Nothing else to set up.
+4. **Arrange** your PCs on the Devices page to match your desk, then push the mouse past a screen edge.
 
-## Layout
+## Why
 
-| Path | What it is |
-| --- | --- |
-| `src/BorderlessComputing` | The main app (forked from MWB `App`) |
-| `src/BorderlessComputing.Helper` | Clipboard and drag-and-drop helper process |
-| `src/BorderlessComputing.P2P` | Peer-to-peer transport: rendezvous client, NAT traversal, QUIC tunnel |
-| `src/BorderlessComputing.P2P.Tests` | Transport tests (unit, loopback QUIC, end-to-end through a relay) |
-| `src/BorderlessComputing.UI` | The app's interface (WPF, brand theme). Talks to the engine through `IEngine` |
-| `src/BorderlessComputing.UI.Preview` | Runs the interface with sample data, or renders each page to PNG (`--render <folder>`) |
-| `src/BorderlessComputing.SimPeer` | Test tool: a simulated second PC for testing the real app on one machine |
-| `src/BorderlessComputing.Service` | Optional Windows service (forked, not wired up yet) |
-| `src/Compat` | The few PowerToys pieces MWB needed, vendored or stubbed |
-| `relay/` | Cloudflare Worker: rendezvous and signalling only (optional TURN credentials, off by default) |
-
-## Install
-
-Download `BorderlessComputing-0.5.0-beta-x64.msi` from the releases and run it. It installs for your user only (no
-admin prompt), includes everything it needs, and starts with Windows. Requires Windows 11 (x64). The beta isn't
-code-signed yet, so Windows SmartScreen may ask you to confirm ("More info", then "Run anyway").
-
-To link a second PC: install it there too. On the first PC, copy the security key (Devices page). On the second PC,
-paste it under Connection, Security key, "Use this key". Turn on "Connect over the internet" on both if they're on
-different networks.
-
-## Build
-
-```powershell
-dotnet build BorderlessComputing.slnx -c Debug -p:Platform=x64
-# output: artifacts\bin\Debug\BorderlessComputing.exe
-
-./build-release.ps1   # self-contained MSI + portable zip + SHA256SUMS in artifacts\release
-```
-
-## Using the internet connection
-
-The internet transport is off by default. Turn it on from the Connection page. The project's public relay
-is built in as the default address, so there's nothing else to configure. To use your own relay, change the
-address there, or in `%LOCALAPPDATA%\BorderlessComputing\p2p.json`:
-
-```json
-{ "enabled": true, "relayUrl": "https://borderless-computing-relay.officialk8.workers.dev" }
-```
-
-Use the same security key on every PC and add each PC's name to the machine layout, as with Mouse Without
-Borders. PCs with the same key find each other through the relay and connect directly. Requires Windows 11
-(QUIC).
-
-## Testing
-
-```powershell
-dotnet test src/BorderlessComputing.P2P.Tests -c Debug -p:Platform=x64
-# The end-to-end test needs a running relay, e.g. "npx cf dev --port 8787" in relay/:
-$env:BC_TEST_RELAY_URL = "http://localhost:8787"; dotnet test src/BorderlessComputing.P2P.Tests -c Debug -p:Platform=x64
-```
-
-## Testing on one PC
-
-`BorderlessComputing.SimPeer` acts as a second PC. It joins over the P2P transport, speaks MWB's protocol, and prints the mouse, keyboard and clipboard traffic it receives.
-
-```powershell
-cd relay; npx cf dev --port 8787            # local relay (leave running)
-$key = "<16+ character test key>"
-artifacts\bin\Debug\BorderlessComputing.SimPeer.exe --write-host-config --relay http://localhost:8787 --key $key
-artifacts\bin\Debug\BorderlessComputing.exe
-artifacts\bin\Debug\BorderlessComputing.SimPeer.exe --relay http://localhost:8787 --key $key --name SIM-PC
-```
-
-`--write-host-config` only writes settings when none exist yet. Add `SIM-PC` to the layout (it's auto-added when the layout is empty), then push the mouse past the edge.
+Mouse Without Borders came out of Microsoft Garage in 2011. It's still brilliant at making several PCs feel like one, but it only works on a single local network and looks its age. Borderless Computing keeps everything that made it good and removes those limits: PCs connect **directly, peer to peer, over any network**, with a small relay that only introduces them. Your keyboard, mouse, clipboard and files never pass through it.
 
 ## Status
 
-**Beta (v0.5.0).** The standalone fork, the peer-to-peer transport and the new interface build and pass their automated tests. The
-real app has been verified end to end against a simulated second PC on one machine. It has not yet been
-verified between two real PCs. Known limits are tracked in
-[re_notes/known_issues.md](re_notes/known_issues.md).
+**Beta (v0.5.0).** Next up in 0.5.1: games that capture the mouse won't switch PCs at the screen edge, so Alt+Tab out works just like a normal mouse. Known limits are in [re_notes/known_issues.md](re_notes/known_issues.md), and changes in [PATCHNOTES.md](PATCHNOTES.md). Building from source: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
-## License and credits
+## Credits
 
-MIT. Based on Mouse Without Borders by Microsoft (see [NOTICE.md](NOTICE.md)).
-The name was inspired by Borderless Gaming. This project is not affiliated with Borderless Gaming,
-Microsoft or PowerToys.
+Built on [Mouse Without Borders](https://github.com/microsoft/PowerToys/tree/main/src/modules/MouseWithoutBorders) by Truong Do and Microsoft Garage, MIT licence (see [NOTICE.md](NOTICE.md)). Cards set in [Isotherm Sans](https://github.com/k8se10/isotherm-sans). The name was inspired by Borderless Gaming. Not affiliated with Microsoft, PowerToys or Borderless Gaming.
+
+<p align="center">
+<a href="https://www.youtube.com/@officialk8yt"><img src="https://img.shields.io/badge/OfficialK8-ff4b3e?style=for-the-badge&logo=youtube&logoColor=0f1214" alt="OfficialK8 on YouTube"></a>
+<a href="https://www.youtube.com/@officialk8music"><img src="https://img.shields.io/badge/OfficialK8_Music-a78bfa?style=for-the-badge&logo=youtubemusic&logoColor=0f1214" alt="OfficialK8 Music on YouTube"></a>
+<a href="https://ko-fi.com/officialk8"><img src="https://img.shields.io/badge/Support_on_Ko--fi-ffb52e?style=for-the-badge&logo=kofi&logoColor=0f1214" alt="Support on Ko-fi"></a>
+</p>
