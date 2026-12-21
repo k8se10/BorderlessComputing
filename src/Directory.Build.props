@@ -12,7 +12,7 @@
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     <NoWarn>$(NoWarn);CA1416;SYSLIB1054;WFO1000</NoWarn>
     <!-- App, helper and service go into one folder so they can find each other at runtime. -->
-    <OutputPath Condition="'$(OutputType)' != 'Library' or '$(MSBuildProjectName)' == 'BorderlessComputing.Compat'">$(MSBuildThisFileDirectory)..\artifacts\bin\$(Configuration)\</OutputPath>
+    <OutputPath Condition="!$(MSBuildProjectName.EndsWith('Tests')) and ('$(OutputType)' != 'Library' or '$(MSBuildProjectName)' == 'BorderlessComputing.Compat' or '$(MSBuildProjectName)' == 'BorderlessComputing.P2P')">$(MSBuildThisFileDirectory)..\artifacts\bin\$(Configuration)\</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
   </PropertyGroup>

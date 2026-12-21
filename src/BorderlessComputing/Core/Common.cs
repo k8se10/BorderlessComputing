@@ -1272,6 +1272,9 @@ internal static class Common
                     SocketStuff.ClearBadIPs();
                 }
 
+                // Borderless Computing: bring the internet transport up (or keep it up) alongside the LAN sockets.
+                P2PIntegration.EnsureStarted(Sk.TcpPort);
+
                 MachineStuff.UpdateClientSockets("ReopenSockets");
             }
         },

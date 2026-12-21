@@ -1399,10 +1399,18 @@ internal static class Clipboard
             System.Net.IPAddress ip = Common.GetConnectedClientSocketIPAddressFor(remoteMachine, owner);
             Logger.LogDebug($"{nameof(ConnectToRemoteClipboardSocket)}Connecting to {Logger.MaskName(remoteMachine)}:{Logger.MaskAddress(ip)}:{owner.TcpPort}...");
 
-            ValueTask connect = ip != null
-                ? clipboardTcpClient.ConnectAsync(ip, owner.TcpPort, lifetime)
-                : clipboardTcpClient.ConnectAsync(remoteMachine, owner.TcpPort, lifetime);
-            connect.AsTask().GetAwaiter().GetResult();
+            // Borderless Computing: peers on a direct internet link carry clipboard data through the tunnel too.
+            if (BorderlessComputing.P2P.PeerTunnel.IsTunnelAddress(ip))
+            {
+                BorderlessComputing.P2P.PeerTunnel.Connect(clipboardTcpClient.Client, ip, owner.TcpPort);
+            }
+            else
+            {
+                ValueTask connect = ip != null
+                    ? clipboardTcpClient.ConnectAsync(ip, owner.TcpPort, lifetime)
+                    : clipboardTcpClient.ConnectAsync(remoteMachine, owner.TcpPort, lifetime);
+                connect.AsTask().GetAwaiter().GetResult();
+            }
             lifetime.ThrowIfCancellationRequested();
 
             Logger.LogDebug($"Connected from {Logger.MaskEndpoint((System.Net.IPEndPoint)clipboardTcpClient.Client.LocalEndPoint)}. Getting data...");

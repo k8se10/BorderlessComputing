@@ -4,6 +4,9 @@
 |---|---|---|
 | #1 | Service mode not wired up | Open |
 | #2 | Peer pipe signing check falls back to "unsigned is fine" | Open |
+| #3 | No direct path when both NATs are symmetric with random ports | Open |
+| #4 | Mouse moves share a reliable stream with everything else | Open |
+| #5 | P2P transport not yet verified between two real PCs | Open |
 
 ---
 
@@ -18,3 +21,29 @@
 **Status:** Open
 
 `src/Compat/Settings/NamedPipePeerVerification.cs` accepts unsigned peers when our own executable is unsigned, which is the case for every build today. That matches upstream's behaviour for unsigned dev builds. When release builds are code-signed, the policy must check for our own signer, not Microsoft's (a TODO is in place).
+
+## issue #3 — No direct path when both NATs are symmetric with random ports
+
+**Status:** Open
+
+Hole punching needs at least one side whose NAT keeps the same public port for every destination ("cone"), or whose port changes predictably. The reference test setup (phone hotspot over Wi-Fi → PC → Internet Connection Sharing) measured a symmetric NAT with random port allocation (STUN port deltas of -37404 and -54914 between two probes on 2026-12-21). From there, a direct link only forms toward a peer whose NAT accepts packets from new ports (full-cone or address-restricted). Two such strict NATs can't punch at all.
+
+Planned fixes, all on the peers (Cloudflare stays rendezvous-only):
+1. Relaying through another of the user's own PCs that has better connectivity.
+2. Router port mapping (UPnP IGD / NAT-PMP / PCP) where the router supports it.
+3. Birthday-style punching (many sockets on the strict side) toward port-restricted cone peers.
+4. Cloudflare TURN only as the opt-in last resort.
+
+## issue #4 — Mouse moves share a reliable stream with everything else
+
+**Status:** Open
+
+The tunnel carries each MWB connection as one reliable, ordered QUIC stream. On a lossy link (the reference hotspot setup), a lost packet holds back the mouse packets behind it for about one round trip. The planned fix is a separate loss-tolerant, latest-wins path for mouse movement. `System.Net.Quic` doesn't expose QUIC datagrams yet, so this needs either a side channel or a newer API.
+
+## issue #5 — P2P transport not yet verified between two real PCs
+
+**Status:** Open
+
+The transport passes 13 automated tests: unit tests, a real hole punch plus QUIC loopback, certificate-pinning rejection, and a full two-manager run through a local copy of the relay that tunnels a socket end to end. The app-level path (MWB dialling a peer through the tunnel, switching machines, clipboard) has not run between two real machines yet. Per the production-readiness rules, it isn't done until it has, including on the reference hotspot setup.
+
+**To test:** deploy the relay, then on both PCs set `%LOCALAPPDATA%\BorderlessComputing\p2p.json` to `{"enabled": true, "relayUrl": "https://<relay>"}`. Use the same security key on both and add each PC's name to the other's machine matrix, as with normal MWB.

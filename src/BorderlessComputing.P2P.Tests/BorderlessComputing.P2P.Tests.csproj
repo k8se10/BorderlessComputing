@@ -1,0 +1,10 @@
+<Project Sdk="MSTest.Sdk/3.11.1">
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\BorderlessComputing.P2P\BorderlessComputing.P2P.csproj" />
+  </ItemGroup>
+</Project>

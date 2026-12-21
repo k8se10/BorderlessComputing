@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Borderless Computing peer-to-peer transport: rendezvous client, NAT traversal and the QUIC tunnel MWB's sockets ride on. -->
+  <PropertyGroup>
+    <RootNamespace>BorderlessComputing.P2P</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="BorderlessComputing.P2P.Tests" />
+  </ItemGroup>
+</Project>

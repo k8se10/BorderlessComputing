@@ -1,0 +1,46 @@
+// Copyright (c) Borderless Computing contributors
+// Licensed under the MIT license. See the LICENSE file in the project root.
+
+using System.Text.Json;
+
+namespace BorderlessComputing.P2P;
+
+/// <summary>
+/// User settings for the internet (P2P) transport, in %LOCALAPPDATA%\BorderlessComputing\p2p.json.
+/// Off until a relay URL is set, so plain LAN use is unaffected.
+/// </summary>
+public sealed class P2PConfig
+{
+    public bool Enabled { get; set; }
+
+    /// <summary>The rendezvous Worker, e.g. https://borderless-computing-relay.example.workers.dev</summary>
+    public string RelayUrl { get; set; } = string.Empty;
+
+    public static P2PConfig Load(string path)
+    {
+        try
+        {
+            if (File.Exists(path))
+            {
+                return JsonSerializer.Deserialize<P2PConfig>(File.ReadAllText(path), P2PJson.Options) ?? new P2PConfig();
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllText(path, JsonSerializer.Serialize(new P2PConfig(), new JsonSerializerOptions(P2PJson.Options) { WriteIndented = true }));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException)
+        {
+            P2PLog.Info($"Could not read P2P settings: {e.GetType().Name}. P2P stays off.");
+        }
+
+        return new P2PConfig();
+    }
+
+    public bool TryGetRelayUri(out Uri? uri)
+    {
+        uri = null;
+        return Enabled
+            && Uri.TryCreate(RelayUrl, UriKind.Absolute, out uri)
+            && uri.Scheme is "https" or "wss" or "http" or "ws";
+    }
+}

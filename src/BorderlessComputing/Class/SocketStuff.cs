@@ -780,6 +780,13 @@ namespace MouseWithoutBorders.Class
             string stringIP = socket.RemoteEndPoint.ToString();
             string name = null;
 
+            // Borderless Computing: tunnelled peers have a loopback source address. Don't reverse-resolve it.
+            // The authenticated handshake supplies the real machine name moments later.
+            if (BorderlessComputing.P2P.PeerTunnel.IsTunnelAddress((socket.RemoteEndPoint as IPEndPoint)?.Address))
+            {
+                return stringIP;
+            }
+
             try
             {
                 // Remote machine has IP changed, update it.
@@ -928,6 +935,14 @@ namespace MouseWithoutBorders.Class
 
         internal void StartNewTcpClient(string machineName)
         {
+            // Borderless Computing: a peer with a live direct internet link is dialled through its tunnel address,
+            // not looked up by name (which only works on the same LAN).
+            if (BorderlessComputing.P2P.PeerTunnel.TryGetTunnelAddress(machineName, out IPAddress tunnelAddress))
+            {
+                StartNewTcpClientThread(machineName, tunnelAddress);
+                return;
+            }
+
             void ClientThread(object obj)
             {
                 // SuppressFlow fixes an issue on service mode, where the helper process can't get enough permissions to be started again.
@@ -1210,7 +1225,8 @@ namespace MouseWithoutBorders.Class
                     {
                         try
                         {
-                            tcpClient.Connect(ip, TcpPort + 1);
+                            // Borderless Computing: tunnel addresses connect through the P2P link, others normally.
+                            BorderlessComputing.P2P.PeerTunnel.Connect(tcpClient.Client, ip, TcpPort + 1);
                         }
                         catch (ObjectDisposedException)
                         {

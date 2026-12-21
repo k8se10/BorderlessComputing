@@ -195,6 +195,9 @@ internal static class InitAndCleanup
             {
                 Common.Sk?.Close(true);
             });
+
+            // Borderless Computing: close direct peer links too.
+            P2PIntegration.Stop();
         }
         catch (Exception e)
         {

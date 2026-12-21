@@ -5,6 +5,14 @@
   </Configurations>
   <Folder Name="/src/">
     <Project Path="src/BorderlessComputing.Helper/BorderlessComputing.Helper.csproj" />
+    <Project Path="src/BorderlessComputing.P2P.Tests/BorderlessComputing.P2P.Tests.csproj">
+      <Platform Solution="*|ARM64" Project="ARM64" />
+      <Platform Solution="*|x64" Project="x64" />
+    </Project>
+    <Project Path="src/BorderlessComputing.P2P/BorderlessComputing.P2P.csproj">
+      <Platform Solution="*|ARM64" Project="ARM64" />
+      <Platform Solution="*|x64" Project="x64" />
+    </Project>
     <Project Path="src/BorderlessComputing/BorderlessComputing.csproj" />
   </Folder>
   <Folder Name="/src/Compat/">

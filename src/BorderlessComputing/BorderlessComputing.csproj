@@ -178,6 +178,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Compat\BorderlessComputing.Compat.csproj" />
+    <ProjectReference Include="..\BorderlessComputing.P2P\BorderlessComputing.P2P.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Compile Remove="Control\Machine2.Designer.cs" />
