@@ -3,7 +3,7 @@
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 
-$label = '0.5.1-beta'
+$label = '0.5.2-beta'
 $publish = Join-Path $PSScriptRoot 'artifacts\publish\BorderlessComputing'
 $release = Join-Path $PSScriptRoot 'artifacts\release'
 

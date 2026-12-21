@@ -237,6 +237,22 @@ public sealed class DevicesViewModel : ObservableObject
         private set => Set(ref addStatus, value);
     }
 
+    private string connectionHint = string.Empty;
+    private bool connectionProblem;
+
+    /// <summary>Plain-language state of the internet link, shown in the add dialog so it never just "looks".</summary>
+    public string ConnectionHint
+    {
+        get => connectionHint;
+        private set => Set(ref connectionHint, value);
+    }
+
+    public bool ConnectionProblem
+    {
+        get => connectionProblem;
+        private set => Set(ref connectionProblem, value);
+    }
+
     public void OpenAdd(DeviceSlot? slot)
     {
         addSlot = slot?.Index ?? -1;
@@ -333,6 +349,13 @@ public sealed class DevicesViewModel : ObservableObject
 
             OnPropertyChanged(nameof(HasAvailable));
         }
+
+        var net = snapshot.Internet;
+        (ConnectionHint, ConnectionProblem) =
+            net.Problem != null ? (net.Problem, true)
+            : !net.Enabled ? ("The internet connection is off. Turn it on under Connection, or enter a code below.", true)
+            : !net.RelayConnected ? ("Connecting to the relay...", false)
+            : ("Online. Waiting for a PC with this code.", false);
 
         if (isAdding)
         {

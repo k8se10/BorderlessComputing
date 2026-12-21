@@ -1,5 +1,17 @@
 # Patch Notes
 
+## v0.5.2 — Beta (2026-12-21) — Connects even when another app holds the ports
+
+**Summary:** Fixes PCs stuck on "Internet connection is off" or "Looking for your PC". If another app (typically PowerToys' Mouse Without Borders, or the original) was using ports 15100/15101, Borderless Computing never opened its connections and never went online. It now moves to a free port pair, and it says on screen whenever something stops it from connecting.
+
+### What's New
+1. **The status is always visible.** The Add a PC dialog shows a live line: online and waiting, connecting, or what's wrong in plain words (for example "Another app may be using the ports", "Can't run in a Remote Desktop session", or "Direct links need Windows 11"). The Connection page shows the same.
+
+### Fixed
+1. **Stuck offline when ports 15100/15101 are taken.** The app now uses the next free pair (15200/15201, then 15300/15301, and so on). Linked PCs don't need matching ports.
+2. **Internet connection silently never started.** It used to start only after the local connection ports opened. It now starts regardless, and the reason is recorded if something is wrong.
+
+
 ## v0.5.1 — Beta (2026-12-21) — Pairing that works, games that keep the mouse
 
 **Summary:** Adding a PC is now one click: choose an open spot, then enter a code. PCs with the same code find each other on any network and join your layout by themselves. This fixes 0.5.0, where pairing could appear to do nothing. Games now keep the mouse: while a game has captured it, screen edges don't switch PCs, and games on the PC you're controlling get raw mouse movement. A new Gaming mode makes all of that react 3x faster.

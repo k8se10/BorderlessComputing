@@ -62,7 +62,11 @@ public sealed record Shortcut(string Action, string Keys);
 /// <summary>A direct peer-to-peer link. Path is plain language, e.g. "Same network" or "Direct over the internet".</summary>
 public sealed record PeerLinkInfo(string Name, string Path, bool Up);
 
-public sealed record InternetStatus(bool Enabled, string RelayUrl, bool RelayConnected, string NatSummary, IReadOnlyList<PeerLinkInfo> Links);
+public sealed record InternetStatus(bool Enabled, string RelayUrl, bool RelayConnected, string NatSummary, IReadOnlyList<PeerLinkInfo> Links)
+{
+    /// <summary>Why the internet link can't work on this PC (plain words), or null.</summary>
+    public string? Problem { get; init; }
+}
 
 /// <summary>
 /// Everything the UI shows, read in one go. Layout has up to four slots in reading order. Empty slots are null.

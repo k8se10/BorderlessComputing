@@ -311,6 +311,35 @@
                     </ItemsControl>
                 </StackPanel>
 
+                <!-- Live state of the internet link, so the dialog never just "looks". -->
+                <Border CornerRadius="10" Padding="12,8" Margin="0,14,0,0">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Background" Value="#14233A2C" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ConnectionProblem}" Value="True">
+                                    <Setter Property="Background" Value="#2B1420" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="8" Height="8" VerticalAlignment="Center" Margin="0,0,10,0">
+                            <Ellipse.Style>
+                                <Style TargetType="Ellipse">
+                                    <Setter Property="Fill" Value="{StaticResource SuccessBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ConnectionProblem}" Value="True">
+                                            <Setter Property="Fill" Value="{StaticResource DangerBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Ellipse.Style>
+                        </Ellipse>
+                        <TextBlock Text="{Binding ConnectionHint}" Style="{StaticResource Caption}" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" MaxWidth="460" />
+                    </StackPanel>
+                </Border>
+
                 <!-- This PC's code -->
                 <Border CornerRadius="14" Background="{StaticResource NavyBrush}" BorderBrush="{StaticResource StrokeBrush}" BorderThickness="1" Padding="20,16" Margin="0,16,0,0">
                     <StackPanel>

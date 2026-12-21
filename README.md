@@ -31,7 +31,7 @@ Mouse Without Borders came out of Microsoft Garage in 2011. It's still brilliant
 
 ## Status
 
-**Beta (v0.5.1).** Games now keep the mouse: no switching at the screen edge while a game holds it, Alt+Tab out like a normal mouse, raw movement for games on the other PC, and a Gaming mode that reacts 3x faster. Known limits are in [re_notes/known_issues.md](re_notes/known_issues.md), and changes in [PATCHNOTES.md](PATCHNOTES.md). Building from source: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+**Beta (v0.5.2).** Games now keep the mouse: no switching at the screen edge while a game holds it, Alt+Tab out like a normal mouse, raw movement for games on the other PC, and a Gaming mode that reacts 3x faster. Known limits are in [re_notes/known_issues.md](re_notes/known_issues.md), and changes in [PATCHNOTES.md](PATCHNOTES.md). Building from source: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## Credits
 

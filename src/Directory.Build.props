@@ -6,8 +6,8 @@
     <Platforms>x64;ARM64</Platforms>
     <Product>Borderless Computing</Product>
     <!-- Release version. InformationalVersion is what users see (About page, installer). -->
-    <Version>0.5.1</Version>
-    <InformationalVersion>0.5.1-beta</InformationalVersion>
+    <Version>0.5.2</Version>
+    <InformationalVersion>0.5.2-beta</InformationalVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Company>Borderless Computing</Company>
     <Copyright>Copyright (C) Microsoft Corporation and Borderless Computing contributors. MIT License.</Copyright>

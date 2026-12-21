@@ -1254,6 +1254,13 @@ internal static class Common
                     tmpSk.Close(byUser);
                 }
 
+                // Borderless Computing: if another app (e.g. PowerToys' Mouse Without Borders) holds our ports, use the
+                // next free pair rather than failing to open sockets forever.
+                if (!string.IsNullOrWhiteSpace(Encryption.MyKey))
+                {
+                    tcpPort = P2PIntegration.ChooseTcpPort(Setting.Values.TcpPort);
+                }
+
                 // Wait quietly for pairing setup instead of logging each automatic reopen.
                 Sk = !string.IsNullOrWhiteSpace(Encryption.MyKey)
                     ? new SocketStuff(tcpPort, byUser)
@@ -1265,15 +1272,22 @@ internal static class Common
                 Logger.Log(e);
             }
 
+            // Borderless Computing: bring the internet transport up (or keep it up) even if the local sockets failed,
+            // and record why things can't work so the UI can say so instead of a bare "off".
+            if (!string.IsNullOrWhiteSpace(Encryption.MyKey))
+            {
+                P2PIntegration.LocalProblem = Sk != null ? null
+                    : !WinAPI.IsCurrentSessionAllowed() ? "Borderless Computing can't run in a Remote Desktop session. Use it on the PC's own screen."
+                    : $"This PC couldn't open its connection ports ({tcpPort}/{tcpPort + 1}). Another app may be using them. Check the log in About.";
+                P2PIntegration.EnsureStarted(tcpPort);
+            }
+
             if (Sk != null)
             {
                 if (byUser)
                 {
                     SocketStuff.ClearBadIPs();
                 }
-
-                // Borderless Computing: bring the internet transport up (or keep it up) alongside the LAN sockets.
-                P2PIntegration.EnsureStarted(Sk.TcpPort);
 
                 MachineStuff.UpdateClientSockets("ReopenSockets");
             }

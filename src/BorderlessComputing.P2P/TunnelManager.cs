@@ -155,7 +155,10 @@ internal sealed class TunnelManager : IAsyncDisposable
             })
             .OrderBy(p => p.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
-        return new TunnelStatus(true, relay.IsConnected, DescribeNat(lastNat), peerList);
+        return new TunnelStatus(true, relay.IsConnected, unsupported ? "Direct links aren't available on this PC." : DescribeNat(lastNat), peerList)
+        {
+            Problem = unsupported ? "Direct links need Windows 11. This PC's version of Windows doesn't support them (QUIC)." : null,
+        };
     }
 
     private static string DescribeNat(NatInfo? nat) => nat switch
@@ -172,11 +175,14 @@ internal sealed class TunnelManager : IAsyncDisposable
         if (!PeerLink.IsSupported)
         {
             P2PLog.Info("QUIC is not available on this system (needs Windows 11 or Windows Server 2022). P2P is off.");
+            unsupported = true;
             return;
         }
 
         relay.Start();
     }
+
+    private bool unsupported;
 
     public bool TryGetTunnelAddress(string machineName, out IPAddress? address)
     {

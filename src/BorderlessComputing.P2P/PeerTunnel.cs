@@ -44,8 +44,11 @@ public static class PeerTunnel
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.Cryptography.CryptographicException or ArgumentException)
         {
             P2PLog.Info($"P2P transport could not start: {e.GetType().Name}.");
+            ReportProblem($"The internet connection couldn't start ({e.GetType().Name}). Check the log in About.");
             return;
         }
+
+        ReportProblem(null);
 
         lock (Gate)
         {
@@ -70,7 +73,12 @@ public static class PeerTunnel
         old?.DisposeAsync().AsTask().Wait(TimeSpan.FromSeconds(5));
     }
 
-    public static TunnelStatus GetStatus() => Volatile.Read(ref current)?.GetStatus() ?? TunnelStatus.Off;
+    public static TunnelStatus GetStatus() => Volatile.Read(ref current)?.GetStatus() ?? TunnelStatus.Off with { Problem = startProblem };
+
+    private static string? startProblem;
+
+    /// <summary>Records why the transport isn't running (shown in the UI), or clears it.</summary>
+    public static void ReportProblem(string? problem) => Volatile.Write(ref startProblem, problem);
 
     public static bool IsTunnelAddress(IPAddress? address)
     {

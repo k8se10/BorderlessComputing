@@ -100,7 +100,7 @@ def card(file, name, lines, foot, ic, color, wide=False):
 
 card("hero.svg", "Borderless Computing",
      ["One mouse and keyboard across all your PCs,", "on any network. A modern fork of Mouse Without Borders."],
-     ["v0.5.1 Beta for Windows 11", "Peer to peer. The relay only introduces your PCs", "No telemetry. MIT licensed"],
+     ["v0.5.2 Beta for Windows 11", "Peer to peer. The relay only introduces your PCs", "No telemetry. MIT licensed"],
      "screens", ORANGE, wide=True)
 card("networks.svg", "Any network", ["Direct links between PCs,", "even across the internet."],
      ["Hole punching over QUIC"], "globe", ORANGE)

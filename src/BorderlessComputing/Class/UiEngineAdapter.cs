@@ -40,7 +40,11 @@ namespace MouseWithoutBorders.Class
 
             P2PConfig config = P2PConfig.Load(P2PConfigPath);
             var links = tunnel.Peers.Select(p => new PeerLinkInfo(p.Name, p.Path, p.Linked)).ToList();
-            var internet = new InternetStatus(config.Enabled, config.EffectiveRelayUrl, tunnel.RelayConnected, tunnel.NatSummary, links);
+            string problem = P2PIntegration.LocalProblem ?? tunnel.Problem;
+            var internet = new InternetStatus(config.Enabled, config.EffectiveRelayUrl, tunnel.RelayConnected, problem ?? tunnel.NatSummary, links)
+            {
+                Problem = problem,
+            };
 
             var inLayout = new HashSet<string>(layout.Where(d => d != null).Select(d => d.Name), StringComparer.OrdinalIgnoreCase);
             var available = tunnel.Peers.Where(p => p.Linked && !inLayout.Contains(p.Name)).Select(p => p.Name).ToList();

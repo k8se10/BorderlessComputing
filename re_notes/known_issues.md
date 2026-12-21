@@ -8,6 +8,7 @@
 | #4 | Mouse moves share a reliable stream with everything else | Open |
 | #5 | P2P transport not yet verified between two real PCs | Partially Resolved |
 | #9 | v0.5.0: pairing appeared to do nothing | Resolved |
+| #10 | Stuck offline when another app holds ports 15100/15101 | Resolved |
 | #6 | Settings saves silently lost; own saves re-read and raced | Resolved |
 | #7 | Respect mouse capture: games shouldn't switch PCs at the edge (v0.5.1) | Partially Resolved |
 | #8 | Game input on the controlled PC (v0.5.1) | Partially Resolved |
@@ -87,3 +88,13 @@ The transport passes 13 automated tests: unit tests, a real hole punch plus QUIC
 **Status:** Resolved
 
 Two bugs together. 1) "Connect over the internet" defaulted to off, so PCs on different networks never met at the relay. 2) MWB only dials PCs listed in its layout, and the new UI had no way to add one (upstream's wizard asked for the other PC's name), so even linked PCs never connected. Fixed in v0.5.1: internet on by default (with a one-time migration of 0.5.0 configs), entering a code turns it on, linked PCs are added to the layout automatically (`P2PIntegration.OnPeerLinked`), and removed PCs are remembered (`p2p.json` `ignoredPeers`).
+
+## issue #10 — Stuck offline when another app holds ports 15100/15101
+
+**Status:** Resolved
+
+**Symptom (user report, 2026-12-21, second PC on 0.5.1):** the Connection page showed "Internet connection is off", the Add a PC dialog sat on "Looking for your PC", and the Worker's logs showed that PC never reached the relay. The installer bundles every dependency (checked: all native imports, msquic included, resolve to bundled files or core Windows DLLs).
+
+**Cause:** upstream retries a busy port forever. With PowerToys' MWB (or the original) on 15100/15101, `SocketStuff` never opened, and P2P only started after it did.
+
+**Fix (v0.5.2):** `P2PIntegration.ChooseTcpPort` picks the next free pair (step 100). P2P starts whether or not the local sockets open. `LocalProblem` (port failure, Remote Desktop) and `TunnelStatus.Problem` (no QUIC, i.e. Windows 10) are shown in the UI. Reproduced on the dev PC by holding 15100/15101: 0.5.2 switched to 15200/15201 and reached the relay 0.4 s after start.

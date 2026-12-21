@@ -22,6 +22,54 @@ namespace MouseWithoutBorders.Class
 
         internal static string ConfigPath => Path.Combine(DataDirectory, "p2p.json");
 
+        /// <summary>A problem on this PC that stops the internet link from working, for the UI. Null when fine.</summary>
+        internal static string LocalProblem { get; set; }
+
+        /// <summary>
+        /// MWB's ports (base and base+1) can be taken by another app, typically PowerToys' Mouse Without Borders.
+        /// Upstream then retried forever and never opened its sockets, so nothing connected. Pick the next free pair
+        /// instead (step 100). Tunnelled peers don't need matching ports: each side bridges to its own.
+        /// </summary>
+        internal static int ChooseTcpPort(int preferred)
+        {
+            for (int i = 0; i < 10; i++)
+            {
+                int port = preferred + (i * 100);
+                if (port + 1 > 65535)
+                {
+                    break;
+                }
+
+                if (IsPortFree(port) && IsPortFree(port + 1))
+                {
+                    if (i > 0)
+                    {
+                        Logger.Log($"Ports {preferred}/{preferred + 1} are in use by another app. Using {port}/{port + 1}.");
+                    }
+
+                    return port;
+                }
+            }
+
+            return preferred;
+        }
+
+        private static bool IsPortFree(int port)
+        {
+            try
+            {
+                var listener = System.Net.Sockets.TcpListener.Create(port);
+                listener.Server.ExclusiveAddressUse = true;
+                listener.Start();
+                listener.Stop();
+                return true;
+            }
+            catch (System.Net.Sockets.SocketException)
+            {
+                return false;
+            }
+        }
+
         /// <summary>Called after MWB (re)opens its sockets. Cheap when nothing changed.</summary>
         internal static void EnsureStarted(int tcpPort)
         {
