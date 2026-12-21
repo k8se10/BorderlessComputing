@@ -32,6 +32,24 @@ namespace MouseWithoutBorders.Class
         /// </summary>
         internal static int ChooseTcpPort(int preferred)
         {
+            // Chosen once per run. When MWB reopens its own sockets (after a UAC prompt, a network change, sleep), its
+            // just-closed connections can linger on the port for a while; re-choosing then moved to another port and
+            // restarted the internet link, dropping every PC again.
+            if (chosenPort != 0 && chosenBase == preferred)
+            {
+                return chosenPort;
+            }
+
+            chosenBase = preferred;
+            chosenPort = Choose(preferred);
+            return chosenPort;
+        }
+
+        private static int chosenPort;
+        private static int chosenBase;
+
+        private static int Choose(int preferred)
+        {
             for (int i = 0; i < 10; i++)
             {
                 int port = preferred + (i * 100);
@@ -59,7 +77,9 @@ namespace MouseWithoutBorders.Class
             try
             {
                 var listener = System.Net.Sockets.TcpListener.Create(port);
-                listener.Server.ExclusiveAddressUse = true;
+                // Not exclusive: an exclusive bind also fails on our own lingering (TIME_WAIT) connections. Another
+                // app listening on the port still makes a normal bind fail.
+                listener.Server.ExclusiveAddressUse = false;
                 listener.Start();
                 listener.Stop();
                 return true;

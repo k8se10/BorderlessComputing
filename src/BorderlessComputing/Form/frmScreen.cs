@@ -323,7 +323,21 @@ namespace MouseWithoutBorders
 
             try
             {
-                if (!WinAPI.IsMyDesktopActive() || !WinAPI.IsCurrentSessionAllowed())
+                // Borderless Computing: upstream closes every connection when another desktop becomes active (UAC prompt,
+                // lock screen) so its service can start a copy there on the same ports. Without service mode nothing takes
+                // over, so closing only disconnected every PC until the prompt went away. Keep them open in that case;
+                // input can't reach the secure desktop either way, and everything works again the moment it closes.
+                bool keepConnectionsOnSecureDesktop = !Setting.Values.UseService && WinAPI.IsCurrentSessionAllowed();
+                if (!WinAPI.IsMyDesktopActive() && keepConnectionsOnSecureDesktop)
+                {
+                    if (!myDesktopNotActive)
+                    {
+                        Logger.Log("Another desktop is active (UAC prompt or lock screen). Staying connected; input there needs service mode.");
+                    }
+
+                    myDesktopNotActive = true;
+                }
+                else if (!WinAPI.IsMyDesktopActive() || !WinAPI.IsCurrentSessionAllowed())
                 {
                     myDesktopNotActive = true;
 

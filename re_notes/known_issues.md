@@ -10,6 +10,7 @@
 | #9 | v0.5.0: pairing appeared to do nothing | Resolved |
 | #10 | Stuck offline when another app holds ports 15100/15101 | Resolved |
 | #11 | Controller sharing: limits and verification | Partially Resolved |
+| #12 | UAC prompt on a controlled PC disconnects it | Partially Resolved |
 | #6 | Settings saves silently lost; own saves re-read and raced | Resolved |
 | #7 | Respect mouse capture: games shouldn't switch PCs at the edge (v0.5.1) | Partially Resolved |
 | #8 | Game input on the controlled PC (v0.5.1) | Partially Resolved |
@@ -116,3 +117,15 @@ Still open:
 - **Without HidHide,** games on the controller's own PC also see the real controller while another PC is active. Settings says so.
 
 **Round 1 (2026-12-21, dev PC, SCUF controller, SimPeer --gamepad over the live relay):** a remote controller appeared to games as a virtual pad 0.3 s after its first state, with exact values (A held, right trigger 200, moving stick). It rested 1.5 s after the remote went silent. With the simulated PC active, 1,678 states in 6 s went there, and games here saw the local copy at exact rest within 50 ms of the switch and live again within 20 ms of the switch back. HidHide hid all three levels of the SCUF (HID, its USB interface, its XUSB device), so games saw only the copy. Every hidden device was restored on exit, after a forced close (on the next start), and by the uninstaller. Bugs found and fixed before release: the app copied its own virtual controllers (their XInput slots weren't yet known as ours), only the HID side was hidden (XInput reads the XUSB device two levels up), and the setup cached already-installed prerequisites, which needed admin rights for nothing.
+
+## issue #12 — UAC prompt on a controlled PC disconnects it
+
+**Status:** Partially Resolved
+
+**Symptom (user report, 2026-12-21):** a UAC prompt on the remote PC (k8streampc, 0.5.2) disconnected it from Borderless Computing altogether.
+
+**Cause:** upstream MWB closes every connection when its desktop stops being the active one (`frmScreen.HelperTimer_Tick`, detected by `GetCursorPos` failing on the secure desktop), so the service can start a copy on the secure desktop that uses the same ports. Service mode isn't built in this fork (issue #1, `Program.cs` forces `UseService` off), so nothing took over and every PC dropped until the prompt closed. Our 0.5.2 port fallback made it worse: on reopen, MWB's own just-closed connections could still hold 15100, the exclusive bind test read that as another app, and the app moved to 15200, which restarts the internet link.
+
+**Fix (v0.5.3):** without service mode, the app keeps its connections while another desktop is active, and the port is chosen once per run with a non-exclusive bind test. Not yet verified on the remote PC.
+
+**Still open:** the UAC prompt itself can't be clicked from another PC. That needs service mode (issue #1): a SYSTEM service, installed with admin rights, that runs a copy on the secure desktop.

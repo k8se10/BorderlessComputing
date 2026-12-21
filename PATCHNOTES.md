@@ -9,6 +9,9 @@
 2. **The installer replaces Mouse Without Borders.** It turns off PowerToys' Mouse Without Borders (restarting PowerToys, whose other tools stay as they were) and uninstalls the standalone Microsoft Garage version (Windows asks for admin rights once). On a silent install the standalone version is stopped but not removed.
 3. **One setup program with every prerequisite.** `BorderlessComputing-<version>-x64-setup.exe` installs ViGEmBus (virtual controllers) and HidHide (hides a shared controller from games on its own PC) if they're missing, then the app. It asks for admin rights once, only when it installs them, and skips them when they're already present (for example from DSX or DS4Windows). HidHide may ask for a restart. The plain `.msi` is still available.
 
+### Fixed
+1. **A UAC prompt or the lock screen disconnected every PC.** Without service mode, the app closed all its connections whenever another desktop became active, and reopening could then move to a different port and restart the internet link. It now stays connected; the prompt itself still can't be controlled from another PC (that needs service mode, issue #1), and everything works again the moment it closes. See issue #12.
+
 ### Groundwork
 1. **Controller sharing feasibility (this PC, SCUF controller).** The app can read controllers in the background without taking them away from games (XInput and raw input). A ViGEmBus virtual controller appeared to games in 13 ms, read back exactly through XInput, and passed rumble back. HidHide hid the real controller from XInput and Windows.Gaming.Input apps while the app still saw it. Raw input isn't hidden by HidHide.
 
