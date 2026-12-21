@@ -42,11 +42,11 @@ dotnet build BorderlessComputing.slnx -c Debug -p:Platform=x64
 
 ## Using the internet connection
 
-The internet transport is off by default. To turn it on, deploy the relay Worker, then on each PC edit
+The internet transport is off by default. To turn it on, use the Connection page, or on each PC edit
 `%LOCALAPPDATA%\BorderlessComputing\p2p.json`:
 
 ```json
-{ "enabled": true, "relayUrl": "https://your-relay.workers.dev" }
+{ "enabled": true, "relayUrl": "https://borderless-computing-relay.officialk8.workers.dev" }
 ```
 
 Use the same security key on every PC and add each PC's name to the machine layout, as with Mouse Without
