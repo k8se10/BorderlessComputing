@@ -20,6 +20,12 @@
                             </StackPanel>
                         </Border>
                     </c:SettingRow>
+                    <c:SettingRow Glyph="&#xE7FC;" Title="Games keep the mouse" Description="While a game or app has captured the mouse, edges don't switch PCs. Alt+Tab out, or hold your switch key, to move on. Games on the other PC get raw mouse movement.">
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding RespectMouseCapture}" />
+                    </c:SettingRow>
+                    <c:SettingRow Glyph="&#xE945;" Title="Gaming mode" Description="Checks for games holding the mouse 3x as often, so Alt+Tab, switching and raw movement react 3x faster. Uses a little more CPU.">
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding GamingMode}" IsEnabled="{Binding RespectMouseCapture}" />
+                    </c:SettingRow>
                     <c:SettingRow Glyph="&#xE8EE;" Title="Wrap around" Description="Going past the last PC brings you back to the first.">
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding WrapMouse}" />
                     </c:SettingRow>

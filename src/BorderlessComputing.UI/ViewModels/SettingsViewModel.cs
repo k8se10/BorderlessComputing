@@ -59,6 +59,18 @@ public sealed class SettingsViewModel : ObservableObject
         set => Apply(options with { BlockCorners = value });
     }
 
+    public bool RespectMouseCapture
+    {
+        get => options.RespectMouseCapture;
+        set => Apply(options with { RespectMouseCapture = value });
+    }
+
+    public bool GamingMode
+    {
+        get => options.GamingMode;
+        set => Apply(options with { GamingMode = value });
+    }
+
     public bool MoveRelatively
     {
         get => options.MoveRelatively;

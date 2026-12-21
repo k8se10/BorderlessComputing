@@ -56,16 +56,25 @@
                         Visibility="Collapsed" Opacity="0" Panel.ZIndex="2"
                         Command="{Binding DataContext.RequestRemoveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
 
-                <!-- Empty position -->
-                <Grid x:Name="EmptySlot" Visibility="Collapsed">
-                    <Rectangle RadiusX="16" RadiusY="16" Stroke="#3D3478" StrokeThickness="1.5" StrokeDashArray="5 4" Fill="#0E0B26" />
+                <!-- Empty position: click to add a PC. -->
+                <Grid x:Name="EmptySlot" Visibility="Collapsed" Cursor="Hand" Background="Transparent" MouseLeftButtonUp="OnEmptySlotClick" ToolTip="Add a PC here">
+                    <Rectangle x:Name="EmptyFrame" RadiusX="16" RadiusY="16" Stroke="#3D3478" StrokeThickness="1.5" StrokeDashArray="5 4" Fill="#0E0B26" />
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <TextBlock Text="&#xE710;" FontFamily="{StaticResource IconFont}" FontSize="18" Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center" />
-                        <TextBlock Text="Open spot" Style="{StaticResource Caption}" Foreground="{StaticResource TextMutedBrush}" Margin="0,6,0,0" HorizontalAlignment="Center" />
+                        <Border x:Name="EmptyPlus" Width="34" Height="34" CornerRadius="17" Background="#1C1642" HorizontalAlignment="Center">
+                            <TextBlock x:Name="EmptyGlyph" Text="&#xE710;" FontFamily="{StaticResource IconFont}" FontSize="15" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock x:Name="EmptyText" Text="Add a PC" Style="{StaticResource Caption}" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,8,0,0" HorizontalAlignment="Center" />
                     </StackPanel>
                 </Grid>
             </Grid>
             <DataTemplate.Triggers>
+                <Trigger SourceName="EmptySlot" Property="IsMouseOver" Value="True">
+                    <Setter TargetName="EmptyFrame" Property="Stroke" Value="{StaticResource PurpleBrush}" />
+                    <Setter TargetName="EmptyFrame" Property="Fill" Value="#151033" />
+                    <Setter TargetName="EmptyPlus" Property="Background" Value="{StaticResource BrandGradient}" />
+                    <Setter TargetName="EmptyGlyph" Property="Foreground" Value="White" />
+                    <Setter TargetName="EmptyText" Property="Foreground" Value="White" />
+                </Trigger>
                 <Trigger SourceName="CardRoot" Property="IsMouseOver" Value="True">
                     <Setter TargetName="RemoveBadge" Property="Visibility" Value="Visible" />
                     <Trigger.EnterActions>
@@ -135,7 +144,7 @@
     </UserControl.Resources>
 
     <UserControl.InputBindings>
-        <KeyBinding Key="Escape" Command="{Binding CancelRemoveCommand}" />
+        <KeyBinding Key="Escape" Command="{Binding EscapeCommand}" />
     </UserControl.InputBindings>
     <Grid>
     <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,8,0">
@@ -152,7 +161,7 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel>
                             <TextBlock Text="Your layout" Style="{StaticResource Body}" FontSize="15" FontWeight="SemiBold" />
-                            <TextBlock Text="Drag PCs to match where your screens sit. Move the mouse past an edge to switch." Style="{StaticResource Caption}" Margin="0,3,0,0" />
+                            <TextBlock Text="Click an open spot to add a PC. Drag PCs to match where your screens sit." Style="{StaticResource Caption}" Margin="0,3,0,0" />
                         </StackPanel>
                         <Border Grid.Column="1" Background="{StaticResource NavyBrush}" CornerRadius="10" Padding="3" VerticalAlignment="Center" BorderBrush="{StaticResource StrokeBrush}" BorderThickness="1">
                             <StackPanel Orientation="Horizontal">
@@ -171,78 +180,17 @@
                 </StackPanel>
             </Border>
 
-            <TextBlock Text="Add another PC" Style="{StaticResource SectionTitle}" Margin="4,30,0,10" />
-            <ContentControl Style="{StaticResource Card}" Padding="22">
+            <Border Style="{StaticResource StaticCard}" Margin="0,18,0,0" Padding="18,14">
                 <Grid>
                     <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="40" />
                         <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="24" />
-                        <ColumnDefinition Width="340" />
                     </Grid.ColumnDefinitions>
-                    <StackPanel>
-                        <Grid Margin="0,0,0,14">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="40" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Border Width="28" Height="28" CornerRadius="14" Background="{StaticResource BrandGradient}" HorizontalAlignment="Left" VerticalAlignment="Top">
-                                <TextBlock Text="1" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Border>
-                            <StackPanel Grid.Column="1">
-                                <TextBlock Text="Install Borderless Computing on the other PC" Style="{StaticResource Body}" FontWeight="SemiBold" />
-                                <TextBlock Text="It can be on this network or anywhere on the internet." Style="{StaticResource Caption}" />
-                            </StackPanel>
-                        </Grid>
-                        <Grid Margin="0,0,0,14">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="40" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Border Width="28" Height="28" CornerRadius="14" Background="{StaticResource BrandGradient}" HorizontalAlignment="Left" VerticalAlignment="Top">
-                                <TextBlock Text="2" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Border>
-                            <StackPanel Grid.Column="1">
-                                <TextBlock Text="Enter this PC's security key there" Style="{StaticResource Body}" FontWeight="SemiBold" />
-                                <TextBlock Text="PCs with the same key find each other and connect directly." Style="{StaticResource Caption}" />
-                            </StackPanel>
-                        </Grid>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="40" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Border Width="28" Height="28" CornerRadius="14" Background="{StaticResource BrandGradient}" HorizontalAlignment="Left" VerticalAlignment="Top">
-                                <TextBlock Text="3" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Border>
-                            <StackPanel Grid.Column="1">
-                                <TextBlock Text="Drag it into place" Style="{StaticResource Body}" FontWeight="SemiBold" />
-                                <TextBlock Text="It appears above as soon as it connects." Style="{StaticResource Caption}" />
-                            </StackPanel>
-                        </Grid>
-                    </StackPanel>
-                    <Border Grid.Column="2" CornerRadius="12" Background="{StaticResource NavyBrush}" BorderBrush="{StaticResource StrokeBrush}" BorderThickness="1" Padding="18,16" VerticalAlignment="Center">
-                        <StackPanel>
-                            <TextBlock Text="SECURITY KEY" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" />
-                            <TextBlock Text="{Binding KeyText}" FontFamily="Cascadia Mono, Consolas" FontSize="17" Foreground="{StaticResource TextBrush}" Margin="0,8,0,14" TextWrapping="Wrap" />
-                            <StackPanel Orientation="Horizontal">
-                                <Button Style="{StaticResource PrimaryButton}" Command="{Binding CopyKeyCommand}" Padding="14,7">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="&#xE8C8;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0" />
-                                        <TextBlock Text="Copy" VerticalAlignment="Center" />
-                                    </StackPanel>
-                                </Button>
-                                <Button Style="{StaticResource SubtleButton}" Command="{Binding ToggleRevealCommand}" Margin="8,0,0,0">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="&#xE890;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0" />
-                                        <TextBlock Text="Show" VerticalAlignment="Center" />
-                                    </StackPanel>
-                                </Button>
-                                <TextBlock Text="{Binding CopiedNotice}" Style="{StaticResource Caption}" Foreground="{StaticResource SuccessBrush}" VerticalAlignment="Center" Margin="12,0,0,0" />
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
+                    <TextBlock Text="&#xE946;" FontFamily="{StaticResource IconFont}" FontSize="16" Foreground="{StaticResource OrangeBrush}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Style="{StaticResource Caption}" VerticalAlignment="Center"
+                               Text="Adding a PC: click an open spot, then enter that PC's code here, or this PC's code there. PCs with the same code find each other on any network and appear here by themselves." />
                 </Grid>
-            </ContentControl>
+            </Border>
         </StackPanel>
     </ScrollViewer>
 
@@ -291,6 +239,144 @@
                     <Button Style="{StaticResource SubtleButton}" Content="Cancel" Command="{Binding CancelRemoveCommand}" Padding="14,10" />
                     <Button Grid.Column="2" Style="{StaticResource DangerButton}" Content="Remove" Command="{Binding ConfirmRemoveCommand}" />
                 </Grid>
+            </StackPanel>
+        </Border>
+    </Grid>
+
+    <!-- "Add a PC" dialog. -->
+    <Grid x:Name="AddDialog" Margin="-44,-44,-44,0">
+        <Grid.Style>
+            <Style TargetType="Grid">
+                <Setter Property="Visibility" Value="Collapsed" />
+                <Setter Property="Opacity" Value="0" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsAdding}" Value="True">
+                        <Setter Property="Visibility" Value="Visible" />
+                        <DataTrigger.EnterActions>
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.18" />
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </DataTrigger.EnterActions>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </Grid.Style>
+        <Border Background="#B3050314" MouseLeftButtonDown="OnAddBackdropClick" />
+        <Border Width="560" CornerRadius="18" Background="{StaticResource SurfaceRaisedBrush}" BorderBrush="{StaticResource StrokeBrush}" BorderThickness="1"
+                HorizontalAlignment="Center" VerticalAlignment="Center" Padding="28,24" RenderTransformOrigin="0.5,0.5">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="40" ShadowDepth="8" Opacity="0.6" Color="#000000" />
+            </Border.Effect>
+            <Border.RenderTransform>
+                <ScaleTransform x:Name="AddScale" ScaleX="1" ScaleY="1" />
+            </Border.RenderTransform>
+            <StackPanel>
+                <Grid>
+                    <TextBlock Text="Add a PC" FontFamily="{StaticResource DisplayFont}" FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" />
+                    <Button Style="{StaticResource CaptionButton}" Content="&#xE8BB;" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-8,-12,0" Command="{Binding CloseAddCommand}" ToolTip="Close" />
+                </Grid>
+
+                <!-- PCs that already share this code but aren't placed yet. -->
+                <StackPanel Margin="0,14,0,0">
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasAvailable}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <TextBlock Text="Ready to add" Style="{StaticResource Caption}" Margin="0,0,0,8" />
+                    <ItemsControl ItemsSource="{Binding Available}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource PrimaryButton}" Margin="0,0,8,8" Padding="14,8"
+                                        Command="{Binding DataContext.AddAvailableCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE710;" FontFamily="{StaticResource IconFont}" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                        <TextBlock Text="{Binding}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <!-- This PC's code -->
+                <Border CornerRadius="14" Background="{StaticResource NavyBrush}" BorderBrush="{StaticResource StrokeBrush}" BorderThickness="1" Padding="20,16" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="On the other PC, click an open spot and enter this code" Style="{StaticResource Caption}" />
+                        <Grid Margin="0,10,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding MyCode}" FontFamily="Cascadia Mono, Consolas" FontSize="24" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                <TextBlock Text="{Binding CopiedNotice}" Style="{StaticResource Caption}" Foreground="{StaticResource SuccessBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                <Button Style="{StaticResource SubtleButton}" Command="{Binding CopyKeyCommand}" ToolTip="Copy code">
+                                    <TextBlock Text="&#xE8C8;" FontFamily="{StaticResource IconFont}" FontSize="14" />
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Grid Margin="0,16,0,16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Height="1" Background="{StaticResource StrokeBrush}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="or" Style="{StaticResource Caption}" Margin="12,0" />
+                    <Border Grid.Column="2" Height="1" Background="{StaticResource StrokeBrush}" VerticalAlignment="Center" />
+                </Grid>
+
+                <!-- The other PC's code -->
+                <TextBlock Text="Enter the other PC's code" Style="{StaticResource Caption}" Margin="0,0,0,8" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="CodeBox" Style="{StaticResource Field}" FontFamily="Cascadia Mono, Consolas" FontSize="17" CharacterCasing="Normal"
+                             Text="{Binding EnteredCode, UpdateSourceTrigger=PropertyChanged}" />
+                    <Button Grid.Column="1" Style="{StaticResource PrimaryButton}" Content="Connect" Margin="10,0,0,0" Command="{Binding ConnectCodeCommand}" IsDefault="True" />
+                </Grid>
+                <TextBlock Text="{Binding AddError}" Style="{StaticResource Caption}" Foreground="{StaticResource DangerBrush}" Margin="0,8,0,0" />
+                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Visibility" Value="Visible" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding AddStatus}" Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <Grid Width="10" Height="10" VerticalAlignment="Center" Margin="0,0,10,0">
+                        <Ellipse x:Name="SearchHalo" Fill="{StaticResource WarningBrush}" RenderTransformOrigin="0.5,0.5">
+                            <Ellipse.RenderTransform>
+                                <ScaleTransform x:Name="SearchHaloScale" />
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+                        <Ellipse Fill="{StaticResource WarningBrush}" />
+                    </Grid>
+                    <TextBlock Text="{Binding AddStatus}" Style="{StaticResource Body}" FontSize="13.5" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock Style="{StaticResource Caption}" Foreground="{StaticResource TextMutedBrush}" Margin="0,14,0,0"
+                           Text="Both PCs end up with the same code. They find each other on any network and appear in your layout by themselves." />
             </StackPanel>
         </Border>
     </Grid>

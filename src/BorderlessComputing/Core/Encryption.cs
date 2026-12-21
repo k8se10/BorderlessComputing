@@ -99,30 +99,19 @@ internal static class Encryption
 
     private const int PW_LENGTH = 16;
 
+    // Borderless Computing: codes are typed on another PC by hand, so they use only upper-case letters and digits,
+    // without look-alikes (0/O, 1/I/L) or symbols. 16 characters from 31 gives about 79 bits. Older keys still work.
+    private const string CodeAlphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+
     internal static string CreateRandomKey()
     {
-        // Not including characters like "'`O0& since they are confusing to users.
-        string[] chars = new[] { "abcdefghjkmnpqrstuvxyz", "ABCDEFGHJKMNPQRSTUVXYZ", "123456789", "~!@#$%^*()_-+=:;<,>.?/\\|[]" };
-        char[][] charactersUsedForKey = chars.Select(charset => Enumerable.Range(0, charset.Length - 1).Select(i => charset[i]).ToArray()).ToArray();
-        byte[] randomData = new byte[1];
-        string key = string.Empty;
-
-        do
+        var key = new char[PW_LENGTH];
+        for (int i = 0; i < key.Length; i++)
         {
-            foreach (string set in chars)
-            {
-                randomData = RandomNumberGenerator.GetBytes(1);
-                key += set[randomData[0] % set.Length];
-
-                if (key.Length >= PW_LENGTH)
-                {
-                    break;
-                }
-            }
+            key[i] = CodeAlphabet[RandomNumberGenerator.GetInt32(CodeAlphabet.Length)];
         }
-        while (key.Length < PW_LENGTH);
 
-        return key;
+        return new string(key);
     }
 
     internal static bool IsKeyValid(string key, out string error)

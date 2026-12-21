@@ -1022,6 +1022,56 @@ namespace MouseWithoutBorders.Class
 
         internal int TcpPort => _properties.TCPPort.Value;
 
+        // Borderless Computing: see MouseCapture.
+        internal bool GamingMode
+        {
+            get
+            {
+                lock (_loadingSettingsLock)
+                {
+                    return _properties.GamingMode;
+                }
+            }
+
+            set
+            {
+                lock (_loadingSettingsLock)
+                {
+                    _properties.GamingMode = value;
+                }
+
+                if (!PauseInstantSaving)
+                {
+                    SaveSettings();
+                }
+            }
+        }
+
+        // Borderless Computing: see MouseCapture.
+        internal bool RespectMouseCapture
+        {
+            get
+            {
+                lock (_loadingSettingsLock)
+                {
+                    return _properties.RespectMouseCapture;
+                }
+            }
+
+            set
+            {
+                lock (_loadingSettingsLock)
+                {
+                    _properties.RespectMouseCapture = value;
+                }
+
+                if (!PauseInstantSaving)
+                {
+                    SaveSettings();
+                }
+            }
+        }
+
         internal bool DrawMouse
         {
             get

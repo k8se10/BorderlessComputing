@@ -124,6 +124,9 @@ internal static class Receiver
                         MachineStuff.NewDesMachineID = Common.DesMachineID = Common.MachineID;
                     }
 
+                    // Borderless Computing: let the controlling PC know if a game here holds the mouse (issue #8).
+                    MouseCapture.ReportTo(package.Src);
+
                     // NOTE(@yuyoyuppe): disabled to drop elevation requirement
                     bool nonElevated = Common.RunWithNoAdminRight && false;
                     if (nonElevated && Setting.Values.OneWayControlMode && package.Md.dwFlags != WM.WM_MOUSEMOVE)
@@ -154,7 +157,8 @@ internal static class Receiver
 
                             Point p = MachineStuff.MoveToMyNeighbourIfNeeded(lastXY.X, lastXY.Y, Common.MachineID);
 
-                            if (!p.IsEmpty)
+                            // Borderless Computing: don't leave this PC at an edge while a game here holds the mouse.
+                            if (!p.IsEmpty && !MouseCapture.BlocksEdgeSwitch())
                             {
                                 Clipboard.HasSwitchedMachineSinceLastCopy = true;
 
@@ -189,6 +193,11 @@ internal static class Receiver
 
                 DragDrop.DragDropStep01(package.Md.dwFlags);
                 DragDrop.DragDropStep09(package.Md.dwFlags);
+                break;
+
+            // Borderless Computing: the PC we control reports whether its foreground app holds the mouse.
+            case PackageType.CaptureState:
+                MouseCapture.OnRemoteState(package.Src, package.Md.X == 1);
                 break;
 
             case PackageType.NextMachine:

@@ -3,6 +3,7 @@
 
 using System;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 
 using BorderlessComputing.P2P;
@@ -19,6 +20,8 @@ namespace MouseWithoutBorders.Class
         private static readonly string DataDirectory = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BorderlessComputing");
 
+        internal static string ConfigPath => Path.Combine(DataDirectory, "p2p.json");
+
         /// <summary>Called after MWB (re)opens its sockets. Cheap when nothing changed.</summary>
         internal static void EnsureStarted(int tcpPort)
         {
@@ -31,7 +34,7 @@ namespace MouseWithoutBorders.Class
                 try
                 {
                     P2PLog.Sink = line => Logger.Log(line);
-                    P2PConfig config = P2PConfig.Load(Path.Combine(DataDirectory, "p2p.json"));
+                    P2PConfig config = P2PConfig.Load(ConfigPath);
                     if (string.IsNullOrWhiteSpace(pairingKey) || !config.TryGetRelayUri(out Uri relay))
                     {
                         PeerTunnel.Stop();
@@ -47,8 +50,9 @@ namespace MouseWithoutBorders.Class
                         ClipboardPort = tcpPort,
                         DataDirectory = DataDirectory,
 
-                        // A new direct link: let MWB dial any machine in its matrix that isn't connected yet.
-                        PeerConnected = _ => MachineStuff.UpdateClientSockets("P2P link up"),
+                        // A new direct link to a PC with the same code: put it in the layout (unless the user
+                        // removed it) so MWB dials it. MWB only connects to PCs listed in its layout.
+                        PeerConnected = name => Common.DoSomethingInUIThread(() => OnPeerLinked(name)),
                     });
                 }
                 catch (Exception e)
@@ -56,6 +60,88 @@ namespace MouseWithoutBorders.Class
                     Logger.Log(e);
                 }
             });
+        }
+
+        private static void OnPeerLinked(string name)
+        {
+            try
+            {
+                if (!P2PConfig.Load(ConfigPath).IsIgnored(name) && TryAddToLayout(name, -1))
+                {
+                    Logger.Log($"Added {Logger.MaskName(name)} to the layout: it linked with the same code.");
+                }
+
+                MachineStuff.UpdateClientSockets("P2P link up");
+            }
+            catch (Exception e)
+            {
+                Logger.Log(e);
+            }
+        }
+
+        /// <summary>
+        /// Puts a PC in the layout: in the given spot if it's free, otherwise the first free spot. Also makes sure
+        /// this PC is in the layout. Returns false if it's already there or the layout is full. UI thread only.
+        /// </summary>
+        internal static bool TryAddToLayout(string name, int preferredSlot)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                return false;
+            }
+
+            string[] slots = new string[MachineStuff.MAX_MACHINE];
+            string[] current = MachineStuff.MachineMatrix ?? Array.Empty<string>();
+            for (int i = 0; i < slots.Length; i++)
+            {
+                slots[i] = i < current.Length ? current[i]?.Trim() ?? string.Empty : string.Empty;
+            }
+
+            bool changed = false;
+            string me = Common.MachineName?.Trim() ?? string.Empty;
+            if (me.Length > 0 && !Array.Exists(slots, s => s.Equals(me, StringComparison.OrdinalIgnoreCase)))
+            {
+                int free = Array.FindIndex(slots, string.IsNullOrEmpty);
+                if (free >= 0)
+                {
+                    slots[free] = me;
+                    changed = true;
+                }
+            }
+
+            bool added = false;
+            if (!Array.Exists(slots, s => s.Equals(name, StringComparison.OrdinalIgnoreCase)))
+            {
+                int slot = preferredSlot >= 0 && preferredSlot < slots.Length && string.IsNullOrEmpty(slots[preferredSlot])
+                    ? preferredSlot
+                    : Array.FindIndex(slots, string.IsNullOrEmpty);
+                if (slot >= 0)
+                {
+                    slots[slot] = name;
+                    added = changed = true;
+                }
+            }
+
+            if (changed)
+            {
+                MachineStuff.MachineMatrix = slots;
+                MachineStuff.SendMachineMatrix();
+            }
+
+            return added;
+        }
+
+        /// <summary>Removes or restores a PC from the "don't add automatically" list.</summary>
+        internal static void SetIgnored(string name, bool ignored)
+        {
+            var config = P2PConfig.Load(ConfigPath);
+            config.IgnoredPeers.RemoveAll(p => string.Equals(p, name, StringComparison.OrdinalIgnoreCase));
+            if (ignored)
+            {
+                config.IgnoredPeers.Add(name);
+            }
+
+            config.Save(ConfigPath);
         }
 
         internal static void Stop()

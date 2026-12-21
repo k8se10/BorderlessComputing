@@ -70,7 +70,12 @@ internal static class Event
             // Check if easy mouse setting is enabled.
             bool isEasyMouseEnabled = IsSwitchingByMouseEnabled();
 
-            if (isEasyMouseEnabled && Common.Sk != null && (Common.DesMachineID == Common.MachineID || !Setting.Values.MoveMouseRelatively) && e.dwFlags == WM.WM_MOUSEMOVE)
+            // Borderless Computing: while the controlled PC's game holds the mouse, send raw relative movement (games
+            // read deltas, not positions) and let that PC decide its edges, which it won't while captured (issue #8).
+            bool relative = Setting.Values.MoveMouseRelatively
+                || (MachineStuff.desMachineID != Common.MachineID && MouseCapture.IsHeldRemotely(MachineStuff.desMachineID));
+
+            if (isEasyMouseEnabled && Common.Sk != null && (Common.DesMachineID == Common.MachineID || !relative) && e.dwFlags == WM.WM_MOUSEMOVE)
             {
                 Point p = MachineStuff.MoveToMyNeighbourIfNeeded(e.X, e.Y, MachineStuff.desMachineID);
 
@@ -102,7 +107,7 @@ internal static class Event
                 MousePackage.Md.WheelDelta = e.WheelDelta;
 
                 // Relative move
-                if (Setting.Values.MoveMouseRelatively && Math.Abs(dx) >= MOVE_MOUSE_RELATIVE && Math.Abs(dy) >= MOVE_MOUSE_RELATIVE)
+                if (relative && Math.Abs(dx) >= MOVE_MOUSE_RELATIVE && Math.Abs(dy) >= MOVE_MOUSE_RELATIVE)
                 {
                     MousePackage.Md.X = dx;
                     MousePackage.Md.Y = dy;

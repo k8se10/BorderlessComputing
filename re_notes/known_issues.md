@@ -7,9 +7,10 @@
 | #3 | No direct path when both NATs are symmetric with random ports | Open |
 | #4 | Mouse moves share a reliable stream with everything else | Open |
 | #5 | P2P transport not yet verified between two real PCs | Partially Resolved |
+| #9 | v0.5.0: pairing appeared to do nothing | Resolved |
 | #6 | Settings saves silently lost; own saves re-read and raced | Resolved |
-| #7 | Respect mouse capture: games shouldn't switch PCs at the edge (v0.5.1) | Roadmap Idea |
-| #8 | Game input on the controlled PC (v0.5.1) | Roadmap Idea |
+| #7 | Respect mouse capture: games shouldn't switch PCs at the edge (v0.5.1) | Partially Resolved |
+| #8 | Game input on the controlled PC (v0.5.1) | Partially Resolved |
 
 ---
 
@@ -63,7 +64,9 @@ The transport passes 13 automated tests: unit tests, a real hole punch plus QUIC
 
 ## issue #7 — Respect mouse capture: games shouldn't switch PCs at the edge (v0.5.1)
 
-**Status:** Roadmap Idea
+**Status:** Partially Resolved
+
+**Implemented (v0.5.1, `Class/MouseCapture.cs`).** Edge switching out of this PC is blocked while the foreground app (not this app, the desktop or the shell) holds the mouse: either the cursor is confined (`GetClipCursor` smaller than the virtual screen), or it has stayed hidden while a mouse is present (`GetCursorInfo`; at least 300 ms, or 100 ms in Gaming mode, so Windows' hide-while-typing doesn't count). Holding the edge-switch key (Ctrl/Shift mode) still forces a switch. The hotkeys are unaffected. Setting: "Games keep the mouse" (`RespectMouseCapture`, default on). Verified with a real confined cursor and the typing-hide case on the dev PC. **Not yet tried with real games** (exclusive fullscreen, raw input).
 
 **Problem (inherited from upstream MWB).** MWB treats every screen edge as a place to switch PCs, even when the foreground app has captured or confined the mouse. Games (relative/raw input, confined cursor) switch to the other PC mid-game when the cursor reaches an edge.
 
@@ -73,6 +76,14 @@ The transport passes 13 automated tests: unit tests, a real hole punch plus QUIC
 
 ## issue #8 — Game input on the controlled PC (v0.5.1)
 
-**Status:** Roadmap Idea
+**Status:** Partially Resolved
+
+**Implemented (v0.5.1).** The controlled PC reports its capture state to the controlling PC with a new package type (`PackageType.CaptureState` = 60, `Md.X` 1 or 0) whenever it changes, and every second while you control it (every 333 ms in Gaming mode). While it's "held", the controlling PC sends relative movement (the existing `MOVE_MOUSE_RELATIVE` encoding) and leaves edge decisions to the controlled PC, which doesn't switch away while captured. A 0.5.0 PC ignores the unknown package. **Not yet tried with real games.** Known gap: when the game lets go, the cursor may jump to where the controlling PC thinks it is, because absolute and relative positions aren't synced.
 
 **Problem.** Playing a game on the *other* PC through Borderless Computing works poorly. MWB sends absolute positions by default, while games read relative/raw motion. "Relative mouse movement" exists but isn't tuned for games. Needs investigation: how injected input reaches raw-input games, whether relative mode should switch on automatically when the controlled PC's foreground app captures the mouse (the same signals as issue #7), and the latency of the reliable stream (issue #4).
+
+## issue #9 — v0.5.0: pairing appeared to do nothing
+
+**Status:** Resolved
+
+Two bugs together. 1) "Connect over the internet" defaulted to off, so PCs on different networks never met at the relay. 2) MWB only dials PCs listed in its layout, and the new UI had no way to add one (upstream's wizard asked for the other PC's name), so even linked PCs never connected. Fixed in v0.5.1: internet on by default (with a one-time migration of 0.5.0 configs), entering a code turns it on, linked PCs are added to the layout automatically (`P2PIntegration.OnPeerLinked`), and removed PCs are remembered (`p2p.json` `ignoredPeers`).

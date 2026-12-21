@@ -3,12 +3,14 @@
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 
-$label = '0.5.0-beta'
+$label = '0.5.1-beta'
 $publish = Join-Path $PSScriptRoot 'artifacts\publish\BorderlessComputing'
 $release = Join-Path $PSScriptRoot 'artifacts\release'
 
 if (Test-Path $publish) { Remove-Item $publish -Recurse -Force }
 New-Item -ItemType Directory -Force $release | Out-Null
+# Only this version's files belong in the release folder (and its checksums).
+Get-ChildItem $release -File | Remove-Item -Force
 
 $common = @('-c', 'Release', '-r', 'win-x64', '--self-contained', 'true', '-p:Platform=x64',
             '-p:DebugType=none', '-p:SatelliteResourceLanguages=en', '-o', $publish)

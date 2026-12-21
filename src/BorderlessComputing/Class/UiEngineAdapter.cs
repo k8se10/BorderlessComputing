@@ -42,7 +42,12 @@ namespace MouseWithoutBorders.Class
             var links = tunnel.Peers.Select(p => new PeerLinkInfo(p.Name, p.Path, p.Linked)).ToList();
             var internet = new InternetStatus(config.Enabled, config.EffectiveRelayUrl, tunnel.RelayConnected, tunnel.NatSummary, links);
 
-            return new EngineSnapshot(me, layout, Setting.Values.MatrixOneRow, ActiveMachineName(), ReadOptions(), internet, System.Windows.Forms.Application.ProductVersion);
+            var inLayout = new HashSet<string>(layout.Where(d => d != null).Select(d => d.Name), StringComparer.OrdinalIgnoreCase);
+            var available = tunnel.Peers.Where(p => p.Linked && !inLayout.Contains(p.Name)).Select(p => p.Name).ToList();
+            return new EngineSnapshot(me, layout, Setting.Values.MatrixOneRow, ActiveMachineName(), ReadOptions(), internet, System.Windows.Forms.Application.ProductVersion)
+            {
+                Available = available,
+            };
         }
 
         public void SetLayout(IReadOnlyList<string> slots, bool oneRow)
@@ -55,6 +60,28 @@ namespace MouseWithoutBorders.Class
 
             MachineStuff.MachineMatrix = st;
             Setting.Values.MatrixOneRow = oneRow;
+            MachineStuff.SendMachineMatrix();
+        }
+
+        public void AddToLayout(string name, int slot)
+        {
+            P2PIntegration.SetIgnored(name, false);
+            P2PIntegration.TryAddToLayout(name, slot);
+            MachineStuff.UpdateClientSockets("Added from the UI");
+        }
+
+        public void RemoveFromLayout(string name)
+        {
+            P2PIntegration.SetIgnored(name, true);
+            string[] current = MachineStuff.MachineMatrix ?? Array.Empty<string>();
+            string[] st = new string[MachineStuff.MAX_MACHINE];
+            for (int i = 0; i < st.Length; i++)
+            {
+                string slot = i < current.Length ? current[i]?.Trim() ?? string.Empty : string.Empty;
+                st[i] = slot.Equals(name, StringComparison.OrdinalIgnoreCase) ? string.Empty : slot;
+            }
+
+            MachineStuff.MachineMatrix = st;
             MachineStuff.SendMachineMatrix();
         }
 
@@ -72,6 +99,8 @@ namespace MouseWithoutBorders.Class
             Setting.Values.HideMouse = o.HideMouseAtEdge;
             Setting.Values.BlockMouseAtCorners = o.BlockCorners;
             Setting.Values.MoveMouseRelatively = o.MoveRelatively;
+            Setting.Values.RespectMouseCapture = o.RespectMouseCapture;
+            Setting.Values.GamingMode = o.GamingMode;
             Setting.Values.ShareClipboard = o.ShareClipboard;
             Setting.Values.TransferFile = o.ShareClipboard && o.TransferFiles;
             Setting.Values.BlockScreenSaver = o.BlockScreenSaver;
@@ -101,6 +130,7 @@ namespace MouseWithoutBorders.Class
 
         public string GenerateNewPairingKey()
         {
+            EnableInternet();
             string key = Encryption.CreateRandomKey();
             ApplyKey(key, generated: true);
             return key;
@@ -108,13 +138,37 @@ namespace MouseWithoutBorders.Class
 
         public string SetPairingKey(string key)
         {
+            key = NormalizeCode(key);
             if (!Encryption.IsKeyValid(key, out string error))
             {
-                return error;
+                return "Codes are at least 16 characters. Check you've entered all of it.";
             }
 
+            // PCs with the same code find each other through the relay, so make sure it's on.
+            EnableInternet();
             ApplyKey(key, generated: false);
             return null;
+        }
+
+        /// <summary>
+        /// Codes are typed by hand: ignore spaces, and for new-style codes (letters and digits only) also dashes and
+        /// letter case. Older MWB keys contain symbols and stay exactly as entered.
+        /// </summary>
+        internal static string NormalizeCode(string code)
+        {
+            string compact = string.Concat((code ?? string.Empty).Where(c => !char.IsWhiteSpace(c)));
+            string alnum = compact.Replace("-", string.Empty, StringComparison.Ordinal);
+            return alnum.Length > 0 && alnum.All(char.IsAsciiLetterOrDigit) ? alnum.ToUpperInvariant() : compact;
+        }
+
+        private static void EnableInternet()
+        {
+            var config = P2PConfig.Load(P2PConfigPath);
+            if (!config.Enabled)
+            {
+                config.Enabled = true;
+                config.Save(P2PConfigPath);
+            }
         }
 
         public void Reconnect()
@@ -215,6 +269,8 @@ namespace MouseWithoutBorders.Class
                 HideMouseAtEdge = s.HideMouse,
                 BlockCorners = s.BlockMouseAtCorners,
                 MoveRelatively = s.MoveMouseRelatively,
+                RespectMouseCapture = s.RespectMouseCapture,
+                GamingMode = s.GamingMode,
                 ShareClipboard = s.ShareClipboard,
                 TransferFiles = s.TransferFile,
                 DrawMouseCursor = s.DrawMouse,

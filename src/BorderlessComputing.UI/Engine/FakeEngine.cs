@@ -21,7 +21,7 @@ public sealed class FakeEngine : IEngine
 
     private bool internet = true;
     private string relay = "https://borderless-computing-relay.example.workers.dev";
-    private string key = "Hk7#pQ2v!Lm9xRt4";
+    private string key = "HK7PQ2VLM9XRT4NB";
 
     public EngineSnapshot GetSnapshot()
     {
@@ -45,7 +45,33 @@ public sealed class FakeEngine : IEngine
                 internet,
                 "Strict NAT (mobile hotspot). Direct links work toward most home networks.",
                 internet ? [new PeerLinkInfo("SIM-PC", "Direct over the internet", true), new PeerLinkInfo("LAPTOP", "Finding a path", false)] : []),
-            "0.5.0-beta");
+            "0.5.1-beta")
+        {
+            Available = slots.Contains("OFFICE-PC") ? [] : ["OFFICE-PC"],
+        };
+    }
+
+    public void AddToLayout(string name, int slot)
+    {
+        if (slots.Contains(name))
+        {
+            return;
+        }
+
+        int target = slot >= 0 && slot < 4 && slots[slot] == null ? slot : Array.IndexOf(slots, null);
+        if (target >= 0)
+        {
+            slots[target] = name;
+        }
+    }
+
+    public void RemoveFromLayout(string name)
+    {
+        int i = Array.IndexOf(slots, name);
+        if (i >= 0)
+        {
+            slots[i] = null;
+        }
     }
 
     public void SetLayout(IReadOnlyList<string?> newSlots, bool newOneRow)
@@ -64,7 +90,7 @@ public sealed class FakeEngine : IEngine
 
     public string GetPairingKey() => key;
 
-    public string GenerateNewPairingKey() => key = "N3w#Key" + Random.Shared.Next(100000000, 999999999);
+    public string GenerateNewPairingKey() => key = "NEWKEY" + Random.Shared.Next(1000000000, int.MaxValue);
 
     public string? SetPairingKey(string newKey)
     {

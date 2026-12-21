@@ -66,6 +66,13 @@ internal static class Program
         SaveShot(window, Path.Combine(folder, "5-remove-confirm.png"));
         Console.WriteLine("Rendered remove-confirm");
 
+        vm.Devices.CancelRemoveCommand.Execute(null);
+        Pump(TimeSpan.FromMilliseconds(300));
+        vm.Devices.OpenAdd(vm.Devices.Slots[3]);
+        Pump(TimeSpan.FromMilliseconds(700));
+        SaveShot(window, Path.Combine(folder, "6-add-pc.png"));
+        Console.WriteLine("Rendered add-pc");
+
         window.Close();
         return 0;
     }

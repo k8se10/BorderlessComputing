@@ -30,6 +30,9 @@ internal enum PackageType // : int
     Heartbeat_ex_l2 = 52,
     Heartbeat_ex_l3 = 53,
 
+    // Borderless Computing: the controlled PC reports whether its foreground app holds the mouse (Md.X = 1 or 0).
+    CaptureState = 60,
+
     Clipboard = 69,
     ClipboardDragDrop = 70,
     ClipboardDragDropEnd = 71,

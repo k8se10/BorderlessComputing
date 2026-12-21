@@ -1,5 +1,23 @@
 # Patch Notes
 
+## v0.5.1 — Beta (2026-12-21) — Pairing that works, games that keep the mouse
+
+**Summary:** Adding a PC is now one click: choose an open spot, then enter a code. PCs with the same code find each other on any network and join your layout by themselves. This fixes 0.5.0, where pairing could appear to do nothing. Games now keep the mouse: while a game has captured it, screen edges don't switch PCs, and games on the PC you're controlling get raw mouse movement. A new Gaming mode makes all of that react 3x faster.
+
+### What's New
+1. **Add a PC from an open spot.** Click an empty spot in your layout to open "Add a PC". It shows this PC's code to enter on the other one, a box for the other PC's code, and one-click buttons for PCs already found with your code. It closes by itself when the new PC appears.
+2. **Easy codes.** New codes are 16 letters and digits, without look-alike characters, shown in groups of four. Spaces, dashes and lower case are fine when typing them. Existing keys keep working.
+3. **Games keep the mouse (on by default).** While a game or app has confined or hidden the cursor, screen edges don't switch PCs, just like a normal mouse. Alt+Tab out, or hold your edge-switch key, to move on. Turn it off in Settings, Switching.
+4. **Raw mouse movement for games on the other PC.** When a game on the PC you're controlling captures the mouse, that PC tells this one, which then sends raw relative movement (what games read) instead of screen positions. That PC also won't switch away at its edges until the game lets go.
+5. **Gaming mode.** Runs the game-capture checks 3x as often (every 40 ms instead of 120, with 3x faster updates between PCs), so Alt+Tab and capture changes take effect sooner. Shown in the status chip when on.
+
+### Fixed
+1. **Pairing could appear to do nothing.** The internet connection was off by default, so PCs on different networks never found each other. And two PCs that did find each other never connected, because a PC was only dialled once it was in the layout and nothing added it. The internet connection is now on by default (0.5.0 installs are switched on once), entering a code turns it on, and PCs that link with your code are added to the layout automatically. A PC you remove stays removed until you add it back.
+
+### Investigated, Not Yet Resolved
+1. **Game handling not yet tried with real games.** The capture checks were verified with a confined cursor and the typing-hide case. Real games, especially exclusive-fullscreen and raw-input titles, still need testing (issues #7 and #8).
+
+
 ## v0.5.0 — Beta (2026-12-21) — First beta: across networks, new look
 
 **Summary:** Borderless Computing starts as a direct fork of Mouse Without Borders from Microsoft PowerToys. It now builds and runs on its own, with no PowerToys install, runner or settings app. It can now also connect PCs on different networks directly, peer to peer, using a small Cloudflare Worker only to help them find each other. See the sections below for details.

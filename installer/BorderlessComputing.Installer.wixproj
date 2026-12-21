@@ -8,8 +8,8 @@
     <OutputType>Package</OutputType>
     <Platform>x64</Platform>
     <InstallerPlatform>x64</InstallerPlatform>
-    <ProductVersionLabel Condition="'$(ProductVersionLabel)' == ''">0.5.0-beta</ProductVersionLabel>
-    <ProductVersion Condition="'$(ProductVersion)' == ''">0.5.0</ProductVersion>
+    <ProductVersionLabel Condition="'$(ProductVersionLabel)' == ''">0.5.1-beta</ProductVersionLabel>
+    <ProductVersion Condition="'$(ProductVersion)' == ''">0.5.1</ProductVersion>
     <PublishDir Condition="'$(PublishDir)' == ''">$(MSBuildThisFileDirectory)..\artifacts\publish\BorderlessComputing</PublishDir>
     <DefineConstants>PublishDir=$(PublishDir);ProductVersion=$(ProductVersion)</DefineConstants>
     <!-- Per-user installs keep files in the user profile. These ICEs only apply to per-machine layouts. -->

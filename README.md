@@ -21,10 +21,9 @@
 
 ## Get started
 
-1. **Install** `BorderlessComputing-0.5.0-beta-x64.msi` from [Releases](https://github.com/k8se10/BorderlessComputing/releases) on each PC. It installs for your user only (no admin prompt) and starts with Windows. The beta isn't code-signed yet, so SmartScreen may ask you to confirm: **More info**, then **Run anyway**.
-2. **Pair:** on your first PC, copy the security key from the **Devices** page. On the others, paste it under **Connection**, then **Use this key**.
-3. **On different networks?** Turn on **Connect over the internet** on each PC. Nothing else to set up.
-4. **Arrange** your PCs on the Devices page to match your desk, then push the mouse past a screen edge.
+1. **Install** the latest `BorderlessComputing-…-x64.msi` from [Releases](https://github.com/k8se10/BorderlessComputing/releases) on each PC. It installs for your user only (no admin prompt) and starts with Windows. The beta isn't code-signed yet, so SmartScreen may ask you to confirm: **More info**, then **Run anyway**.
+2. **Add a PC:** click an open spot on the **Devices** page. Enter that PC's code here, or this PC's code there. PCs with the same code find each other on any network and appear by themselves.
+3. **Arrange** them to match your desk, then push the mouse past a screen edge.
 
 ## Why
 
@@ -32,7 +31,7 @@ Mouse Without Borders came out of Microsoft Garage in 2011. It's still brilliant
 
 ## Status
 
-**Beta (v0.5.0).** Next up in 0.5.1: games that capture the mouse won't switch PCs at the screen edge, so Alt+Tab out works just like a normal mouse. Known limits are in [re_notes/known_issues.md](re_notes/known_issues.md), and changes in [PATCHNOTES.md](PATCHNOTES.md). Building from source: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+**Beta (v0.5.1).** Games now keep the mouse: no switching at the screen edge while a game holds it, Alt+Tab out like a normal mouse, raw movement for games on the other PC, and a Gaming mode that reacts 3x faster. Known limits are in [re_notes/known_issues.md](re_notes/known_issues.md), and changes in [PATCHNOTES.md](PATCHNOTES.md). Building from source: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## Credits
 

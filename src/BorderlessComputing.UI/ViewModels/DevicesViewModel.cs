@@ -134,14 +134,115 @@ public sealed class DevicesViewModel : ObservableObject
     {
         var slot = pendingRemoval;
         PendingRemoval = null;
-        if (slot == null || slot.IsEmpty || slot.IsThisPc)
+        if (slot?.Name == null || slot.IsThisPc)
         {
             return;
         }
 
+        string name = slot.Name;
         slot.Name = null;
         slot.IsActive = false;
-        SaveLayout();
+        engine.RemoveFromLayout(name);
+    }
+
+    // ---- Add a PC ----------------------------------------------------------------------------------------
+
+    private bool isAdding;
+    private int addSlot = -1;
+    private string enteredCode = string.Empty;
+    private string? addError;
+    private string? addStatus;
+    private string myCode = string.Empty;
+    private HashSet<string> namesWhenOpened = new(StringComparer.OrdinalIgnoreCase);
+
+    public ICommand OpenAddCommand => new RelayCommand(p => OpenAdd(p as DeviceSlot));
+
+    public ICommand CloseAddCommand => new RelayCommand(() => IsAdding = false);
+
+    /// <summary>Escape closes whichever dialog is open.</summary>
+    public ICommand EscapeCommand => new RelayCommand(() =>
+    {
+        IsAdding = false;
+        PendingRemoval = null;
+    });
+
+    public ICommand AddAvailableCommand => new RelayCommand(p =>
+    {
+        if (p is string name)
+        {
+            engine.AddToLayout(name, addSlot);
+            IsAdding = false;
+        }
+    });
+
+    public ICommand ConnectCodeCommand => new RelayCommand(
+        _ =>
+        {
+            AddError = engine.SetPairingKey(enteredCode);
+            if (AddError == null)
+            {
+                EnteredCode = string.Empty;
+                AddStatus = "Code saved. Looking for your other PC...";
+                UpdateKeyText();
+            }
+        },
+        _ => !string.IsNullOrWhiteSpace(enteredCode));
+
+    public ObservableCollection<string> Available { get; } = [];
+
+    public bool HasAvailable => Available.Count > 0;
+
+    public bool IsAdding
+    {
+        get => isAdding;
+        private set
+        {
+            if (Set(ref isAdding, value) && !value)
+            {
+                AddError = null;
+                AddStatus = null;
+                EnteredCode = string.Empty;
+            }
+        }
+    }
+
+    /// <summary>This PC's code, always shown in full in the add dialog (that's its purpose).</summary>
+    public string MyCode
+    {
+        get => myCode;
+        private set => Set(ref myCode, value);
+    }
+
+    public string EnteredCode
+    {
+        get => enteredCode;
+        set
+        {
+            if (Set(ref enteredCode, value))
+            {
+                AddError = null;
+            }
+        }
+    }
+
+    public string? AddError
+    {
+        get => addError;
+        private set => Set(ref addError, value);
+    }
+
+    public string? AddStatus
+    {
+        get => addStatus;
+        private set => Set(ref addStatus, value);
+    }
+
+    public void OpenAdd(DeviceSlot? slot)
+    {
+        addSlot = slot?.Index ?? -1;
+        namesWhenOpened = new HashSet<string>(Slots.Where(s => s.Name != null).Select(s => s.Name!), StringComparer.OrdinalIgnoreCase);
+        MyCode = FormatKey(engine.GetPairingKey());
+        IsAdding = true;
     }
 
     public ObservableCollection<DeviceSlot> Slots { get; } = [];
@@ -222,10 +323,30 @@ public sealed class DevicesViewModel : ObservableObject
             OnPropertyChanged(nameof(Columns));
         }
 
+        if (!Available.SequenceEqual(snapshot.Available))
+        {
+            Available.Clear();
+            foreach (var name in snapshot.Available)
+            {
+                Available.Add(name);
+            }
+
+            OnPropertyChanged(nameof(HasAvailable));
+        }
+
+        if (isAdding)
+        {
+            MyCode = FormatKey(engine.GetPairingKey());
+            if (snapshot.Layout.Any(d => d != null && !namesWhenOpened.Contains(d.Name)))
+            {
+                IsAdding = false; // The new PC found us and joined the layout.
+            }
+        }
+
         int others = snapshot.Layout.Count(d => d != null && d.State != DeviceState.ThisPc);
         int connected = snapshot.Layout.Count(d => d?.State == DeviceState.Connected);
         Summary = others == 0
-            ? "Just this PC so far. Add another PC to get started."
+            ? "Just this PC so far. Click an open spot to add another."
             : $"{connected} of {others} other {(others == 1 ? "PC" : "PCs")} connected";
         UpdateKeyText();
     }

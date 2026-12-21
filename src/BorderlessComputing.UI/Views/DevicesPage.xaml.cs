@@ -24,19 +24,53 @@ public partial class DevicesPage : UserControl
         {
             if (e.NewValue is true)
             {
-                SpringIn();
+                SpringIn(DialogScale);
+            }
+        };
+        AddDialog.IsVisibleChanged += (_, e) =>
+        {
+            if (e.NewValue is true)
+            {
+                SpringIn(AddScale);
+                StartSearchPulse();
+                CodeBox.Focus();
             }
         };
     }
 
     /// <summary>The dialog springs in from slightly small, with a little overshoot.</summary>
-    private void SpringIn()
+    private void SpringIn(ScaleTransform scale)
     {
         var ease = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.35 };
         var grow = new DoubleAnimation(0.88, 1, TimeSpan.FromMilliseconds(320)) { EasingFunction = ease };
-        DialogScale.BeginAnimation(ScaleTransform.ScaleXProperty, grow);
-        DialogScale.BeginAnimation(ScaleTransform.ScaleYProperty, grow);
+        scale.BeginAnimation(ScaleTransform.ScaleXProperty, grow);
+        scale.BeginAnimation(ScaleTransform.ScaleYProperty, grow);
         Focus();
+    }
+
+    private void StartSearchPulse()
+    {
+        var duration = TimeSpan.FromMilliseconds(1400);
+        var grow = new DoubleAnimation(1, 2.6, duration) { RepeatBehavior = RepeatBehavior.Forever };
+        SearchHaloScale.BeginAnimation(ScaleTransform.ScaleXProperty, grow);
+        SearchHaloScale.BeginAnimation(ScaleTransform.ScaleYProperty, grow);
+        SearchHalo.BeginAnimation(OpacityProperty, new DoubleAnimation(0.6, 0, duration) { RepeatBehavior = RepeatBehavior.Forever });
+    }
+
+    private void OnEmptySlotClick(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: DeviceSlot slot })
+        {
+            ViewModel?.OpenAdd(slot);
+        }
+    }
+
+    private void OnAddBackdropClick(object sender, MouseButtonEventArgs e)
+    {
+        if (ViewModel?.CloseAddCommand.CanExecute(null) == true)
+        {
+            ViewModel.CloseAddCommand.Execute(null);
+        }
     }
 
     private void OnDialogBackdropClick(object sender, MouseButtonEventArgs e)

@@ -31,6 +31,7 @@ public sealed class MainViewModel : ObservableObject
     private int selectedIndex;
     private string statusText = string.Empty;
     private bool allConnected;
+    private string statusDetail = "Peer-to-peer";
 
     public MainViewModel(IEngine engine, bool live = true)
     {
@@ -89,6 +90,13 @@ public sealed class MainViewModel : ObservableObject
         private set => Set(ref statusText, value);
     }
 
+    /// <summary>Second line of the status chip, e.g. "Peer-to-peer" or "Peer-to-peer · Gaming mode".</summary>
+    public string StatusDetail
+    {
+        get => statusDetail;
+        private set => Set(ref statusDetail, value);
+    }
+
     public bool AllConnected
     {
         get => allConnected;
@@ -131,6 +139,7 @@ public sealed class MainViewModel : ObservableObject
         var others = snapshot.Layout.Where(d => d != null && d.State != DeviceState.ThisPc).ToList();
         int connected = others.Count(d => d!.State == DeviceState.Connected);
         AllConnected = others.Count > 0 && connected == others.Count;
+        StatusDetail = snapshot.Options.GamingMode && snapshot.Options.RespectMouseCapture ? "Peer-to-peer · Gaming mode" : "Peer-to-peer";
         StatusText = others.Count == 0 ? "No other PCs yet"
             : connected == 0 ? "Waiting for your PCs"
             : $"{connected} {(connected == 1 ? "PC" : "PCs")} connected";

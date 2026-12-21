@@ -42,6 +42,12 @@ public sealed record EngineOptions
 
     public bool DrawMouseCursor { get; init; } = true;
 
+    /// <summary>While a game or app holds the mouse, edges don't switch PCs, and controlled games get raw movement.</summary>
+    public bool RespectMouseCapture { get; init; } = true;
+
+    /// <summary>Checks game mouse capture 3x as often, so switching and Alt+Tab react faster.</summary>
+    public bool GamingMode { get; init; }
+
     public bool BlockScreenSaver { get; init; } = true;
 
     public bool SameSubnetOnly { get; init; }
@@ -68,7 +74,11 @@ public sealed record EngineSnapshot(
     string? ActiveMachine,
     EngineOptions Options,
     InternetStatus Internet,
-    string Version);
+    string Version)
+{
+    /// <summary>PCs with the same code that are linked but not in the layout (e.g. removed earlier).</summary>
+    public IReadOnlyList<string> Available { get; init; } = [];
+}
 
 /// <summary>
 /// The UI's only view of the app. The real implementation adapts MWB's engine. A fake one drives previews.
@@ -80,6 +90,12 @@ public interface IEngine
 
     void SetLayout(IReadOnlyList<string?> slots, bool oneRow);
 
+    /// <summary>Puts a found PC in the layout (in <paramref name="slot"/> if free) and connects to it.</summary>
+    void AddToLayout(string name, int slot);
+
+    /// <summary>Takes a PC out of the layout and stops it being added back automatically.</summary>
+    void RemoveFromLayout(string name);
+
     void SetOptions(EngineOptions options);
 
     void SetInternet(bool enabled, string relayUrl);
@@ -88,7 +104,7 @@ public interface IEngine
 
     string GenerateNewPairingKey();
 
-    /// <summary>Uses a key from another PC. Returns an error message for the user, or null on success.</summary>
+    /// <summary>Uses a code (key) from another PC and turns the internet connection on. Returns an error for the user, or null.</summary>
     string? SetPairingKey(string key);
 
     void Reconnect();

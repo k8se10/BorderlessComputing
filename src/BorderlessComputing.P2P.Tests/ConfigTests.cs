@@ -14,7 +14,28 @@ public sealed class ConfigTests
         var dir = Path.Combine(Path.GetTempPath(), "bc-p2p-config-" + Guid.NewGuid().ToString("N"));
         var config = P2PConfig.Load(Path.Combine(dir, "p2p.json"));
         Assert.AreEqual(P2PConfig.DefaultRelayUrl, config.EffectiveRelayUrl);
+        Assert.IsTrue(config.Enabled, "the internet connection is on by default");
         Assert.IsTrue(File.ReadAllText(Path.Combine(dir, "p2p.json")).Contains(P2PConfig.DefaultRelayUrl, StringComparison.Ordinal));
+    }
+
+    [TestMethod]
+    public void OldConfigsAreMigratedToOnOnceAndThenRespected()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "bc-p2p-config-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        string path = Path.Combine(dir, "p2p.json");
+        File.WriteAllText(path, JsonSerializer.Serialize(new { enabled = false, relayUrl = "" }));
+
+        var migrated = P2PConfig.Load(path);
+        Assert.IsTrue(migrated.Enabled, "v0.5.0 files are switched on");
+        Assert.AreEqual(P2PConfig.CurrentSchema, migrated.Schema);
+
+        migrated.Enabled = false;
+        migrated.IgnoredPeers.Add("LAPTOP");
+        migrated.Save(path);
+        var again = P2PConfig.Load(path);
+        Assert.IsFalse(again.Enabled, "a user's choice to turn it off is kept");
+        Assert.IsTrue(again.IsIgnored("laptop"));
     }
 
     [TestMethod]

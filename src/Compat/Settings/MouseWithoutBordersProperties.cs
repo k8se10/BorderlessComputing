@@ -68,6 +68,14 @@ namespace Microsoft.PowerToys.Settings.UI.Library
         [JsonConverter(typeof(BoolPropertyJsonConverter))]
         public bool DrawMouseCursor { get; set; }
 
+        // Borderless Computing: while a game or app has captured the mouse, screen edges don't switch PCs.
+        [JsonConverter(typeof(BoolPropertyJsonConverter))]
+        public bool RespectMouseCapture { get; set; }
+
+        // Borderless Computing: gaming mode checks game mouse capture 3x as often.
+        [JsonConverter(typeof(BoolPropertyJsonConverter))]
+        public bool GamingMode { get; set; }
+
         [JsonConverter(typeof(BoolPropertyJsonConverter))]
         public bool ValidateRemoteMachineIP { get; set; }
 
@@ -186,6 +194,7 @@ namespace Microsoft.PowerToys.Settings.UI.Library
             TransferFile = true;
             HideMouseAtScreenEdge = true;
             DrawMouseCursor = true;
+            RespectMouseCapture = true;
             ValidateRemoteMachineIP = false;
             SameSubnetOnly = false;
             BlockScreenSaverOnOtherMachines = true;

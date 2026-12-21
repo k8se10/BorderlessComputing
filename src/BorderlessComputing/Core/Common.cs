@@ -1626,6 +1626,12 @@ internal static class Common
     /// <returns>A boolean that tells us if the switch isn't blocked by any other settings</returns>
     internal static bool IsEasyMouseSwitchAllowed()
     {
+        // Borderless Computing: a game (or any app) holding the mouse keeps it, like a normal mouse (issue #7).
+        if (DesMachineID == MachineID && MouseCapture.BlocksEdgeSwitch())
+        {
+            return false;
+        }
+
         // Never prevent a switch if we are not moving out of the host machine.
         if (!DisableEasyMouseWhenForegroundWindowIsFullscreenSetting() || DesMachineID != MachineID)
         {
