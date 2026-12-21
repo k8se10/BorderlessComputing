@@ -13,7 +13,11 @@ New-Item -ItemType Directory -Force $release | Out-Null
 # Only this version's files belong in the release folder (and its checksums).
 Get-ChildItem $release -File | Remove-Item -Force
 
-$common = @('-c', 'Release', '-r', 'win-x64', '--self-contained', 'true', '-p:Platform=x64',
+# Fourth version part = commit count, so every commit's files are newer than the last build's. Windows Installer
+# keeps an installed file whose version is the same, so rebuilt setups with an unchanged version used to keep old files.
+$revision = (git rev-list --count HEAD).Trim()
+$fileVersion = "$($label.Split('-')[0]).$revision"
+$common = @('-c', 'Release', "-p:FileVersion=$fileVersion", '-r', 'win-x64', '--self-contained', 'true', '-p:Platform=x64',
             '-p:DebugType=none', '-p:SatelliteResourceLanguages=en', '-o', $publish)
 dotnet publish src/BorderlessComputing/BorderlessComputing.csproj @common
 if ($LASTEXITCODE) { throw 'publish (app) failed' }

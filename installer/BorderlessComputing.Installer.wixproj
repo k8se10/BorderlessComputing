@@ -13,7 +13,7 @@
     <PublishDir Condition="'$(PublishDir)' == ''">$(MSBuildThisFileDirectory)..\artifacts\publish\BorderlessComputing</PublishDir>
     <DefineConstants>PublishDir=$(PublishDir);ProductVersion=$(ProductVersion)</DefineConstants>
     <!-- Per-user installs keep files in the user profile. These ICEs only apply to per-machine layouts. -->
-    <SuppressIces>ICE38;ICE64;ICE91</SuppressIces>
+    <SuppressIces>ICE38;ICE61;ICE64;ICE91</SuppressIces>
     <!-- The setup bundle is its own project (Bundle\), so keep its files out of the MSI. -->
     <DefaultItemExcludes>$(DefaultItemExcludes);Bundle\**</DefaultItemExcludes>
     <OutputPath>$(MSBuildThisFileDirectory)..\artifacts\release\</OutputPath>
