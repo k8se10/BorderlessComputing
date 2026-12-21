@@ -29,6 +29,7 @@ internal static class Program
             return WriteHostConfig(options);
         }
 
+        gamepadTest = options.ContainsKey("gamepad");
         if (!options.TryGetValue("relay", out string? relay) || !options.TryGetValue("key", out string? key))
         {
             Console.WriteLine("Usage: SimPeer --relay <url> --key <pairing key> [--name SIM-PC] [--width 1920 --height 1080]");
@@ -203,6 +204,11 @@ internal static class Program
         }
 
         Log($"MWB handshake OK with '{peer.MachineName}' (id {(uint)peer.Src}) as {(isClient ? "client" : "server")}.");
+        if (gamepadTest && Interlocked.Exchange(ref gamepadTestStarted, 1) == 0)
+        {
+            _ = Task.Run(() => GamepadScript(Send, peer.Src));
+        }
+
         using var cts = new CancellationTokenSource();
         _ = Task.Run(async () =>
         {
@@ -258,6 +264,16 @@ internal static class Program
                 break;
             case PackageType.Heartbeat or PackageType.Heartbeat_ex or PackageType.Awake or PackageType.Heartbeat_ex_l2 or PackageType.Heartbeat_ex_l3:
                 break;
+            case PackageType.GamepadActive:
+                Log($"PAD    active PC is now {(uint)package.Md.X} (announced by {(uint)package.Src})");
+                break;
+            case PackageType.GamepadState when package.Des == myId:
+                Interlocked.Increment(ref padStatesIn);
+                lastPadIn = (package.Md.X, package.Md.Y, package.Md.WheelDelta, package.Md.dwFlags);
+                break;
+            case PackageType.GamepadRumble when package.Des == myId:
+                Log($"PAD    rumble from the app for controller {package.Md.X + 1}: large {package.Md.Y}, small {package.Md.WheelDelta}");
+                break;
             case PackageType.NextMachine:
                 Log($"SWITCH NextMachine received (target id {package.Md.WheelDelta}).");
                 break;
@@ -273,6 +289,64 @@ internal static class Program
 
                 break;
         }
+    }
+
+    private static bool gamepadTest;
+    private static int gamepadTestStarted;
+    private static int padStatesIn;
+    private static (int X, int Y, int W, int F) lastPadIn;
+
+    /// <summary>
+    /// Controller sharing test (--gamepad): 1) act as a PC with a controller and drive the app's virtual copy,
+    /// 2) claim to be the active PC and log the app's controller states, 3) hand control back, 4) send rumble.
+    /// </summary>
+    private static async Task GamepadScript(Action<DATA> send, ID host)
+    {
+        await Task.Delay(1500);
+        Log("PAD    phase 1: sending controller 1 (A held, left stick sweeping, right trigger 200) for 4 s.");
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        while (sw.ElapsedMilliseconds < 4000)
+        {
+            short lx = (short)((sw.ElapsedMilliseconds % 2000) * 16 - 16000);
+            var p = new DATA { Type = PackageType.GamepadState, Des = host };
+            p.Md.X = 0 | (0x1000 << 8) | (0 << 24);
+            p.Md.Y = (ushort)lx | (12345 << 16);
+            p.Md.WheelDelta = 0;
+            p.Md.dwFlags = 200;
+            send(p);
+            await Task.Delay(10);
+        }
+
+        Log("PAD    phase 1 done; going silent (the app's copy should rest at neutral within 1.5 s).");
+        await Task.Delay(2500);
+
+        Log("PAD    phase 2: announcing this PC as active for 6 s; the app should forward its real controllers here.");
+        var a = new DATA { Type = PackageType.GamepadActive, Des = ID.ALL };
+        a.Md.X = (int)myId;
+        send(a);
+        int before = padStatesIn;
+        await Task.Delay(6000);
+        Log($"PAD    phase 2: received {padStatesIn - before} controller states; last: slot {lastPadIn.X & 0xFF}, buttons 0x{(lastPadIn.X >> 8) & 0xFFFF:X4}, LX {(short)(lastPadIn.Y & 0xFFFF)}, LY {(short)(lastPadIn.Y >> 16)}, LT {(lastPadIn.X >> 24) & 0xFF}, RT {lastPadIn.F}");
+
+        Log("PAD    phase 3: rumble to the app's controller 1 (large 160) for 0.6 s.");
+        var r = new DATA { Type = PackageType.GamepadRumble, Des = host };
+        r.Md.X = 0;
+        r.Md.Y = 160;
+        r.Md.WheelDelta = 0;
+        send(r);
+        await Task.Delay(600);
+        r = new DATA { Type = PackageType.GamepadRumble, Des = host };
+        r.Md.X = 0;
+        send(r);
+
+        Log("PAD    phase 4: handing control back to the app's PC.");
+        a = new DATA { Type = PackageType.GamepadActive, Des = ID.ALL };
+        a.Md.X = (int)host;
+        send(a);
+        int after = padStatesIn;
+        await Task.Delay(1500);
+        Log($"PAD    phase 4: {padStatesIn - after} states after handing back (the last should be neutral): last buttons 0x{(lastPadIn.X >> 8) & 0xFFFF:X4}, LX {(short)(lastPadIn.Y & 0xFFFF)}");
+        Log("PAD    test script finished.");
     }
 
     private static DATA ReadFrame(Stream stream)

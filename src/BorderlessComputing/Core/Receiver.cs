@@ -200,6 +200,27 @@ internal static class Receiver
                 MouseCapture.OnRemoteState(package.Src, package.Md.X == 1);
                 break;
 
+            // Borderless Computing: controller sharing (see GamepadShare).
+            case PackageType.GamepadActive:
+                GamepadShare.OnActiveAnnounced(package.Src, (ID)package.Md.X);
+                break;
+
+            case PackageType.GamepadState:
+                if (package.Des == Common.MachineID)
+                {
+                    GamepadShare.OnRemoteState(package.Src, package.Md);
+                }
+
+                break;
+
+            case PackageType.GamepadRumble:
+                if (package.Des == Common.MachineID)
+                {
+                    GamepadShare.OnRumble(package.Md);
+                }
+
+                break;
+
             case PackageType.NextMachine:
                 Logger.LogDebug("PackageType.NextMachine received!");
 

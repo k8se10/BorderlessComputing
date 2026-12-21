@@ -1022,6 +1022,31 @@ namespace MouseWithoutBorders.Class
 
         internal int TcpPort => _properties.TCPPort.Value;
 
+        // Borderless Computing: see GamepadShare.
+        internal bool ShareControllers
+        {
+            get
+            {
+                lock (_loadingSettingsLock)
+                {
+                    return _properties.ShareControllers;
+                }
+            }
+
+            set
+            {
+                lock (_loadingSettingsLock)
+                {
+                    _properties.ShareControllers = value;
+                }
+
+                if (!PauseInstantSaving)
+                {
+                    SaveSettings();
+                }
+            }
+        }
+
         // Borderless Computing: see MouseCapture.
         internal bool GamingMode
         {

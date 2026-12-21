@@ -41,6 +41,27 @@
                 </StackPanel>
             </Border>
 
+            <TextBlock Text="Game controllers" Style="{StaticResource SectionTitle}" Margin="4,26,0,10" />
+            <Border Style="{StaticResource StaticCard}" Padding="8">
+                <StackPanel>
+                    <c:SettingRow Glyph="&#xE7FC;" Title="Share controllers" Description="Controllers follow you: plugged into one PC, they work on whichever PC you're on. Games on the other PCs see a standard Xbox controller, with rumble.">
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShareControllers}" />
+                    </c:SettingRow>
+                    <TextBlock Text="{Binding ControllersProblem}" TextWrapping="Wrap" Margin="56,0,16,10" Foreground="{StaticResource WarningBrush}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasControllersProblem}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </StackPanel>
+            </Border>
+
             <TextBlock Text="Clipboard and files" Style="{StaticResource SectionTitle}" Margin="4,26,0,10" />
             <Border Style="{StaticResource StaticCard}" Padding="8">
                 <StackPanel>

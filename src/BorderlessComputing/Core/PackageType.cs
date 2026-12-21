@@ -33,6 +33,15 @@ internal enum PackageType // : int
     // Borderless Computing: the controlled PC reports whether its foreground app holds the mouse (Md.X = 1 or 0).
     CaptureState = 60,
 
+    // Borderless Computing: controller sharing (GamepadShare). Which PC is active (Md.X = machine ID, sent to all).
+    GamepadActive = 61,
+
+    // Borderless Computing: one shared controller's state, sent to the active PC (see GamepadShare for the layout).
+    GamepadState = 62,
+
+    // Borderless Computing: rumble for a shared controller, sent back to the PC it's plugged into.
+    GamepadRumble = 63,
+
     Clipboard = 69,
     ClipboardDragDrop = 70,
     ClipboardDragDropEnd = 71,

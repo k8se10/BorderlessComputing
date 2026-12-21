@@ -76,6 +76,10 @@ namespace Microsoft.PowerToys.Settings.UI.Library
         [JsonConverter(typeof(BoolPropertyJsonConverter))]
         public bool GamingMode { get; set; }
 
+        // Borderless Computing: share game controllers with whichever PC is active (default on).
+        [JsonConverter(typeof(BoolPropertyJsonConverter))]
+        public bool ShareControllers { get; set; }
+
         [JsonConverter(typeof(BoolPropertyJsonConverter))]
         public bool ValidateRemoteMachineIP { get; set; }
 
@@ -195,6 +199,7 @@ namespace Microsoft.PowerToys.Settings.UI.Library
             HideMouseAtScreenEdge = true;
             DrawMouseCursor = true;
             RespectMouseCapture = true;
+            ShareControllers = true;
             ValidateRemoteMachineIP = false;
             SameSubnetOnly = false;
             BlockScreenSaverOnOtherMachines = true;

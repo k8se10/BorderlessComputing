@@ -72,6 +72,13 @@ namespace MouseWithoutBorders.Class
                 return;
             }
 
+            // Borderless Computing: run by the uninstaller so no controller stays hidden from games (see HidHideControl).
+            if (takeoverArgs.Length > 1 && takeoverArgs[1] == Class.HidHideControl.RestoreArg)
+            {
+                Class.HidHideControl.Restore();
+                return;
+            }
+
 
             if (PowerToys.GPOWrapper.GPOWrapper.GetConfiguredMouseWithoutBordersEnabledValue() == PowerToys.GPOWrapper.GpoRuleConfigured.Disabled)
             {

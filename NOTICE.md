@@ -12,6 +12,11 @@ files under `src/Compat/Shims` replace PowerToys components (Group Policy, telem
 
 The Borderless Computing logo and icon (`assets/`) are this project's own artwork, not part of the upstream MIT-licensed code.
 
+## Libraries
+
+- **Nefarius.ViGEm.Client 1.21.256** (NuGet), Copyright (c) Nefarius Software Solutions e.U. MIT License.
+  Source: https://github.com/nefarius/ViGEm.NET. Used for controller sharing (virtual Xbox controllers).
+
 ## Bundled third-party installers
 
 The setup program (`BorderlessComputing-<version>-x64-setup.exe`) includes these official, signed installers,

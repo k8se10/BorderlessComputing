@@ -71,6 +71,16 @@ public sealed class SettingsViewModel : ObservableObject
         set => Apply(options with { GamingMode = value });
     }
 
+    public bool ShareControllers
+    {
+        get => options.ShareControllers;
+        set => Apply(options with { ShareControllers = value });
+    }
+
+    public string? ControllersProblem => options.ControllersProblem;
+
+    public bool HasControllersProblem => !string.IsNullOrEmpty(options.ControllersProblem);
+
     public bool MoveRelatively
     {
         get => options.MoveRelatively;

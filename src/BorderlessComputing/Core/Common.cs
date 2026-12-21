@@ -242,6 +242,9 @@ internal static class Common
         {
             MachineStuff.desMachineID = value;
             MachineStuff.DesMachineName = MachineStuff.NameFromID(MachineStuff.desMachineID);
+
+            // Borderless Computing: controllers follow the active PC. Only records it; GamepadShare's thread announces it.
+            GamepadShare.NoteLocalSwitch(value);
         }
     }
 
@@ -1280,6 +1283,7 @@ internal static class Common
                     : !WinAPI.IsCurrentSessionAllowed() ? "Borderless Computing can't run in a Remote Desktop session. Use it on the PC's own screen."
                     : $"This PC couldn't open its connection ports ({tcpPort}/{tcpPort + 1}). Another app may be using them. Check the log in About.";
                 P2PIntegration.EnsureStarted(tcpPort);
+                GamepadShare.EnsureStarted();
             }
 
             if (Sk != null)

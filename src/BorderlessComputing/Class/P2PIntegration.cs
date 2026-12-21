@@ -17,7 +17,7 @@ namespace MouseWithoutBorders.Class
     /// </summary>
     internal static class P2PIntegration
     {
-        private static readonly string DataDirectory = Path.Combine(
+        internal static readonly string DataDirectory = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BorderlessComputing");
 
         internal static string ConfigPath => Path.Combine(DataDirectory, "p2p.json");

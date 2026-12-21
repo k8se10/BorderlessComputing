@@ -105,6 +105,12 @@ namespace MouseWithoutBorders.Class
             Setting.Values.MoveMouseRelatively = o.MoveRelatively;
             Setting.Values.RespectMouseCapture = o.RespectMouseCapture;
             Setting.Values.GamingMode = o.GamingMode;
+            if (Setting.Values.ShareControllers != o.ShareControllers)
+            {
+                Setting.Values.ShareControllers = o.ShareControllers;
+                GamepadShare.Restart();
+            }
+
             Setting.Values.ShareClipboard = o.ShareClipboard;
             Setting.Values.TransferFile = o.ShareClipboard && o.TransferFiles;
             Setting.Values.BlockScreenSaver = o.BlockScreenSaver;
@@ -275,6 +281,8 @@ namespace MouseWithoutBorders.Class
                 MoveRelatively = s.MoveMouseRelatively,
                 RespectMouseCapture = s.RespectMouseCapture,
                 GamingMode = s.GamingMode,
+                ShareControllers = s.ShareControllers,
+                ControllersProblem = s.ShareControllers ? GamepadShare.Problem : null,
                 ShareClipboard = s.ShareClipboard,
                 TransferFiles = s.TransferFile,
                 DrawMouseCursor = s.DrawMouse,

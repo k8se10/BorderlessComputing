@@ -48,6 +48,12 @@ public sealed record EngineOptions
     /// <summary>Checks game mouse capture 3x as often, so switching and Alt+Tab react faster.</summary>
     public bool GamingMode { get; init; }
 
+    /// <summary>Game controllers follow the active PC: plugged into one PC, usable on whichever PC you're on.</summary>
+    public bool ShareControllers { get; init; } = true;
+
+    /// <summary>Why controller sharing can't fully work on this PC (plain words), or null. Read-only status.</summary>
+    public string? ControllersProblem { get; init; }
+
     public bool BlockScreenSaver { get; init; } = true;
 
     public bool SameSubnetOnly { get; init; }
