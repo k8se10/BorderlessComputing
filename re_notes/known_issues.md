@@ -11,6 +11,8 @@
 | #10 | Stuck offline when another app holds ports 15100/15101 | Resolved |
 | #11 | Controller sharing: limits and verification | Partially Resolved |
 | #12 | UAC prompt on a controlled PC disconnects it | Partially Resolved |
+| #13 | Drag windows across PCs | Roadmap Idea |
+| #14 | Your PCs as one modular computer | Roadmap Idea |
 | #6 | Settings saves silently lost; own saves re-read and raced | Resolved |
 | #7 | Respect mouse capture: games shouldn't switch PCs at the edge (v0.5.1) | Partially Resolved |
 | #8 | Game input on the controlled PC (v0.5.1) | Partially Resolved |
@@ -130,3 +132,15 @@ Still open:
 **Still open:** the UAC prompt itself can't be clicked from another PC. That needs service mode (issue #1): a SYSTEM service, installed with admin rights, that runs a copy on the secure desktop.
 
 **Round 2 (2026-12-21, two real PCs):** the user tested a controller shared from the dev PC to their stream PC in a real game: "awesome low latency and practically seamless".
+
+## issue #13 — Drag windows across PCs
+
+**Status:** Roadmap Idea
+
+Suggested by the user (2026-12-21): drag a window off one PC's screen and have it carry on on the next PC, "within reason". Each PC runs its own apps, so the window can't literally move. Possible shapes: stream the window's pixels to the other PC and send input back (a remote window), or reopen the same document or URL there (handoff) for apps that support it. Builds on the existing P2P link.
+
+## issue #14 — Your PCs as one modular computer
+
+**Status:** Roadmap Idea
+
+Suggested by the user (2026-12-21): consolidate all your PCs into one large, modular "mega PC". Each keeps its own OS, but together they act as one machine, as long as they're on and networked. Building blocks this project already has or plans: one mouse, keyboard and clipboard (done), shared game controllers (v0.5.3), file transfer, windows across PCs (issue #13). Later layers could include shared audio, a launcher that runs an app on whichever PC suits it, and shared storage. Each layer stays peer-to-peer, per the locked architecture.
