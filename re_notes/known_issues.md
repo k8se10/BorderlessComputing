@@ -110,7 +110,6 @@ Two bugs together. 1) "Connect over the internet" defaulted to off, so PCs on di
 Built in v0.5.3 (`Class/GamepadShare.cs`, `Class/HidHideControl.cs`, packets 61-63). Works for Xbox-style (XInput) controllers.
 
 Still open:
-- **Not yet verified between two real PCs.** Verified on one PC against the simulated second PC (see the round below).
 - **Wheels, pedals, shifters and other DirectInput/HID devices** aren't shared yet. They need a virtual HID device on the receiving PC, which needs our own signed driver (planned through OSSign).
 - **Raw input isn't hidden by HidHide.** Games that read controllers through raw input (some SDL-based ones) can still see the real controller next to its copy.
 - **Peers on 0.5.2 or older** log "Invalid package received!" for the new packets. Harmless, and it stops once every PC runs 0.5.3.
@@ -129,3 +128,5 @@ Still open:
 **Fix (v0.5.3):** without service mode, the app keeps its connections while another desktop is active, and the port is chosen once per run with a non-exclusive bind test. Not yet verified on the remote PC.
 
 **Still open:** the UAC prompt itself can't be clicked from another PC. That needs service mode (issue #1): a SYSTEM service, installed with admin rights, that runs a copy on the secure desktop.
+
+**Round 2 (2026-12-21, two real PCs):** the user tested a controller shared from the dev PC to their stream PC in a real game: "awesome low latency and practically seamless".
