@@ -97,6 +97,19 @@ public sealed class MainViewModel : ObservableObject
 
     public void Stop() => timer.Stop();
 
+    /// <summary>"0.5.0-beta" becomes "0.5.0 Beta".</summary>
+    internal static string FormatVersion(string version)
+    {
+        int dash = version.IndexOf('-', StringComparison.Ordinal);
+        if (dash < 0 || dash == version.Length - 1)
+        {
+            return version;
+        }
+
+        string label = version[(dash + 1)..];
+        return version[..dash] + " " + char.ToUpperInvariant(label[0]) + label[1..];
+    }
+
     public void Refresh()
     {
         EngineSnapshot snapshot;
@@ -113,7 +126,7 @@ public sealed class MainViewModel : ObservableObject
         Devices.Update(snapshot);
         Connection.Update(snapshot);
         Settings.Update(snapshot);
-        About.Version = snapshot.Version;
+        About.Version = FormatVersion(snapshot.Version);
 
         var others = snapshot.Layout.Where(d => d != null && d.State != DeviceState.ThisPc).ToList();
         int connected = others.Count(d => d!.State == DeviceState.Connected);

@@ -91,6 +91,57 @@ public sealed class DevicesViewModel : ObservableObject
 
         CopyKeyCommand = new RelayCommand(CopyKey);
         ToggleRevealCommand = new RelayCommand(() => RevealKey = !RevealKey);
+        RequestRemoveCommand = new RelayCommand(p => RequestRemove(p as DeviceSlot));
+        ConfirmRemoveCommand = new RelayCommand(ConfirmRemove);
+        CancelRemoveCommand = new RelayCommand(() => PendingRemoval = null);
+    }
+
+    public ICommand RequestRemoveCommand { get; }
+
+    public ICommand ConfirmRemoveCommand { get; }
+
+    public ICommand CancelRemoveCommand { get; }
+
+    private DeviceSlot? pendingRemoval;
+
+    /// <summary>The PC the "Are you sure?" dialog is asking about, or null when it's closed.</summary>
+    public DeviceSlot? PendingRemoval
+    {
+        get => pendingRemoval;
+        private set
+        {
+            if (Set(ref pendingRemoval, value))
+            {
+                OnPropertyChanged(nameof(IsConfirmingRemoval));
+                OnPropertyChanged(nameof(RemovalTitle));
+            }
+        }
+    }
+
+    public bool IsConfirmingRemoval => pendingRemoval != null;
+
+    public string RemovalTitle => pendingRemoval == null ? string.Empty : $"Remove {pendingRemoval.Name}?";
+
+    public void RequestRemove(DeviceSlot? slot)
+    {
+        if (slot != null && !slot.IsEmpty && !slot.IsThisPc)
+        {
+            PendingRemoval = slot;
+        }
+    }
+
+    private void ConfirmRemove()
+    {
+        var slot = pendingRemoval;
+        PendingRemoval = null;
+        if (slot == null || slot.IsEmpty || slot.IsThisPc)
+        {
+            return;
+        }
+
+        slot.Name = null;
+        slot.IsActive = false;
+        SaveLayout();
     }
 
     public ObservableCollection<DeviceSlot> Slots { get; } = [];

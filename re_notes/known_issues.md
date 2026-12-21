@@ -8,6 +8,8 @@
 | #4 | Mouse moves share a reliable stream with everything else | Open |
 | #5 | P2P transport not yet verified between two real PCs | Partially Resolved |
 | #6 | Settings saves silently lost; own saves re-read and raced | Resolved |
+| #7 | Respect mouse capture: games shouldn't switch PCs at the edge (v0.5.1) | Roadmap Idea |
+| #8 | Game input on the controlled PC (v0.5.1) | Roadmap Idea |
 
 ---
 
@@ -58,3 +60,19 @@ The transport passes 13 automated tests: unit tests, a real hole punch plus QUIC
 **Root cause (upstream).** `Settings.SaveSettingsToJson` retries a failed write up to 5 times, but it called `SettingsUtils.SaveSettings`, which logs and swallows `IOException`. The retry loop never ran, and a save that hit a sharing violation was lost. MWB's settings watcher also re-read the file after every one of its own saves. With heartbeats saving every couple of seconds, that read kept colliding with the next write (41 failures in 40 s), and a reload could restore an older layout (seen as an empty machine matrix).
 
 **Fix (2026-12-21, `Class/Setting.cs`, marked `// Borderless Computing:`).** Saves use `SaveSettingsOrThrow`, so the existing retries work. The watcher skips reloading when the file matches the JSON we last wrote, and still reloads external edits. Result: 2 transient failures in 40 s, both retried. A candidate to propose upstream.
+
+## issue #7 — Respect mouse capture: games shouldn't switch PCs at the edge (v0.5.1)
+
+**Status:** Roadmap Idea
+
+**Problem (inherited from upstream MWB).** MWB treats every screen edge as a place to switch PCs, even when the foreground app has captured or confined the mouse. Games (relative/raw input, confined cursor) switch to the other PC mid-game when the cursor reaches an edge.
+
+**Wanted behaviour (user's direction, 2026-12-21): "make it just like a normal mouse."** If an app has captured the mouse, edge switching is off. The user leaves the game the normal Windows way (Alt+Tab, Win key, the game releasing the cursor), and switching works again as soon as the capture ends. The switch hotkeys still work while captured. Never trap the mouse: the moment capture ends, normal behaviour returns.
+
+**Likely signals to check (verify each before relying on it):** `GetClipCursor` returning a rectangle smaller than the virtual screen (the cursor is confined); the foreground GUI thread's capture window (`GetGUIThreadInfo` `hwndCapture`); the cursor being hidden (`GetCursorInfo`) while the foreground app is active. Upstream's existing `DisableEasyMouseWhenForegroundWindowIsFullscreen` (fullscreen-only, with an excluded-apps list) is the natural place to extend.
+
+## issue #8 — Game input on the controlled PC (v0.5.1)
+
+**Status:** Roadmap Idea
+
+**Problem.** Playing a game on the *other* PC through Borderless Computing works poorly. MWB sends absolute positions by default, while games read relative/raw motion. "Relative mouse movement" exists but isn't tuned for games. Needs investigation: how injected input reaches raw-input games, whether relative mode should switch on automatically when the controlled PC's foreground app captures the mouse (the same signals as issue #7), and the latency of the reliable stream (issue #4).

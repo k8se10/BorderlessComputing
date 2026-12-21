@@ -5,6 +5,10 @@
     <LangVersion>latest</LangVersion>
     <Platforms>x64;ARM64</Platforms>
     <Product>Borderless Computing</Product>
+    <!-- Release version. InformationalVersion is what users see (About page, installer). -->
+    <Version>0.5.0</Version>
+    <InformationalVersion>0.5.0-beta</InformationalVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Company>Borderless Computing</Company>
     <Copyright>Copyright (C) Microsoft Corporation and Borderless Computing contributors. MIT License.</Copyright>
     <NeutralLanguage>en-US</NeutralLanguage>
@@ -12,7 +16,7 @@
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     <NoWarn>$(NoWarn);CA1416;SYSLIB1054;WFO1000</NoWarn>
     <!-- App, helper and service go into one folder so they can find each other at runtime. -->
-    <OutputPath Condition="!$(MSBuildProjectName.EndsWith('Tests')) and ('$(OutputType)' != 'Library' or '$(MSBuildProjectName)' == 'BorderlessComputing.Compat' or '$(MSBuildProjectName)' == 'BorderlessComputing.P2P')">$(MSBuildThisFileDirectory)..\artifacts\bin\$(Configuration)\</OutputPath>
+    <OutputPath Condition="!$(MSBuildProjectName.EndsWith('Tests')) and !$(MSBuildProjectName.EndsWith('Preview')) and ('$(OutputType)' != 'Library' or '$(MSBuildProjectName)' == 'BorderlessComputing.Compat' or '$(MSBuildProjectName)' == 'BorderlessComputing.P2P')">$(MSBuildThisFileDirectory)..\artifacts\bin\$(Configuration)\</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
   </PropertyGroup>

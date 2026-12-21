@@ -1,0 +1,22 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+  <!--
+    Borderless Computing MSI. WiX 5 (MS-RL). WiX 6+ needs its maintenance-fee EULA accepted, which hasn't been done.
+    Build after publishing the app: see build-release.ps1 in the repo root.
+  -->
+  <PropertyGroup>
+    <OutputName>BorderlessComputing-$(ProductVersionLabel)-x64</OutputName>
+    <OutputType>Package</OutputType>
+    <Platform>x64</Platform>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <ProductVersionLabel Condition="'$(ProductVersionLabel)' == ''">0.5.0-beta</ProductVersionLabel>
+    <ProductVersion Condition="'$(ProductVersion)' == ''">0.5.0</ProductVersion>
+    <PublishDir Condition="'$(PublishDir)' == ''">$(MSBuildThisFileDirectory)..\artifacts\publish\BorderlessComputing</PublishDir>
+    <DefineConstants>PublishDir=$(PublishDir);ProductVersion=$(ProductVersion)</DefineConstants>
+    <!-- Per-user installs keep files in the user profile. These ICEs only apply to per-machine layouts. -->
+    <SuppressIces>ICE38;ICE64;ICE91</SuppressIces>
+    <OutputPath>$(MSBuildThisFileDirectory)..\artifacts\release\</OutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="WixToolset.Util.wixext" Version="5.0.2" />
+  </ItemGroup>
+</Project>

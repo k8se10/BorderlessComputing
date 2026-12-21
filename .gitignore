@@ -1,6 +1,8 @@
 # Build output
 bin/
 obj/
+installer/bin/
+installer/obj/
 artifacts/
 *.user
 .vs/

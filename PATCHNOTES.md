@@ -1,15 +1,17 @@
 # Patch Notes
 
-## Unreleased — Pre-alpha (2026-12-21) — Standalone fork
+## v0.5.0 — Beta (2026-12-21) — First beta: across networks, new look
 
 **Summary:** Borderless Computing starts as a direct fork of Mouse Without Borders from Microsoft PowerToys. It now builds and runs on its own, with no PowerToys install, runner or settings app. It can now also connect PCs on different networks directly, peer to peer, using a small Cloudflare Worker only to help them find each other. See the sections below for details.
 
 ### What's New
 1. **All-new interface.** The 2009-era WinForms windows (layout grid, setup wizard, about box) are replaced by a modern WPF window in the Borderless Computing brand: dark navy with purple and orange, a custom title bar, Windows 11 rounded corners and smooth animations. **Devices** shows your PCs as cards you drag to arrange, with live status (connected, connecting, offline), how each one is reached, and a glow on the PC you're controlling. **Connection** turns the internet link on or off and shows relay, network and per-PC link status. It also holds the security key: copy, show, create new, or enter a key from another PC. **Settings** has every option in plain language, with animated switches. The tray menu uses the same dark styling. First run opens the Devices page with the key and three steps to add another PC, instead of the old wizard.
-2. **Standalone build.** `BorderlessComputing.exe` and `BorderlessComputing.Helper.exe` build from `BorderlessComputing.slnx` with no PowerToys dependency.
-3. **No telemetry.** All PowerToys telemetry calls are no-ops.
-4. **Logo and app icon.** New Borderless Computing logo (`assets/logo.png`). The app and helper executables use the "BC" mark as their icon. The tray icon is a tight BC tile (`assets/tray.ico`, readable at 16 px), drawn at the system's tray size, with brand-coloured state markers: an orange outline while controlling all PCs, and purple, orange or red corner dots for clipboard activity and errors.
-5. **Own identity.** Executable, named pipe, service and event names use Borderless Computing. Settings live in `%LOCALAPPDATA%\BorderlessComputing`. Received files go to `Desktop\Borderless Computing`.
+2. **Remove PCs from your layout.** Hover a PC card and a small round × appears in its corner, iOS-style. Clicking it asks "Remove …?" in a dialog that springs in, and explains that creating a new key blocks a removed PC for good.
+3. **Installer.** `BorderlessComputing-0.5.0-beta-x64.msi` installs for the current user (no admin prompt) with the .NET runtime included, adds a Start menu shortcut, starts with Windows, launches when setup finishes, and closes a running copy before upgrading. A portable zip is also provided.
+4. **Standalone build.** `BorderlessComputing.exe` and `BorderlessComputing.Helper.exe` build from `BorderlessComputing.slnx` with no PowerToys dependency.
+5. **No telemetry.** All PowerToys telemetry calls are no-ops.
+6. **Logo and app icon.** New Borderless Computing logo (`assets/logo.png`). The app and helper executables use the "BC" mark as their icon. The tray icon is a tight BC tile (`assets/tray.ico`, readable at 16 px), drawn at the system's tray size, with brand-coloured state markers: an orange outline while controlling all PCs, and purple, orange or red corner dots for clipboard activity and errors.
+7. **Own identity.** Executable, named pipe, service and event names use Borderless Computing. Settings live in `%LOCALAPPDATA%\BorderlessComputing`. Received files go to `Desktop\Borderless Computing`.
 
 ### Fixed
 1. **Settings saves could be silently lost.** Upstream's save retries never ran because the save helper swallowed the error, and MWB re-read its own saves, which collided with the next save. Saves now retry properly and our own writes aren't reloaded (issue #6).

@@ -20,6 +20,31 @@ public partial class DevicesPage : UserControl
     {
         InitializeComponent();
         Loaded += (_, _) => AnimateCardsIn();
+        RemoveDialog.IsVisibleChanged += (_, e) =>
+        {
+            if (e.NewValue is true)
+            {
+                SpringIn();
+            }
+        };
+    }
+
+    /// <summary>The dialog springs in from slightly small, with a little overshoot.</summary>
+    private void SpringIn()
+    {
+        var ease = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.35 };
+        var grow = new DoubleAnimation(0.88, 1, TimeSpan.FromMilliseconds(320)) { EasingFunction = ease };
+        DialogScale.BeginAnimation(ScaleTransform.ScaleXProperty, grow);
+        DialogScale.BeginAnimation(ScaleTransform.ScaleYProperty, grow);
+        Focus();
+    }
+
+    private void OnDialogBackdropClick(object sender, MouseButtonEventArgs e)
+    {
+        if (ViewModel?.CancelRemoveCommand.CanExecute(null) == true)
+        {
+            ViewModel.CancelRemoveCommand.Execute(null);
+        }
     }
 
     private DevicesViewModel? ViewModel => DataContext as DevicesViewModel;

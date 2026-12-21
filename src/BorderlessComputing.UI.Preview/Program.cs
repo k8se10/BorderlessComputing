@@ -58,8 +58,27 @@ internal static class Program
             Console.WriteLine($"Rendered {names[i]}");
         }
 
+        // The remove confirmation, as it looks when you click a card's x.
+        window.ShowPage(0);
+        Pump(TimeSpan.FromMilliseconds(400));
+        vm.Devices.RequestRemove(vm.Devices.Slots[2]);
+        Pump(TimeSpan.FromMilliseconds(600));
+        SaveShot(window, Path.Combine(folder, "5-remove-confirm.png"));
+        Console.WriteLine("Rendered remove-confirm");
+
         window.Close();
         return 0;
+    }
+
+    private static void SaveShot(Window window, string path)
+    {
+        var root = (FrameworkElement)window.Content;
+        var bitmap = new RenderTargetBitmap((int)root.ActualWidth, (int)root.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+        bitmap.Render(root);
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        using var stream = File.Create(path);
+        encoder.Save(stream);
     }
 
     private static void Pump(TimeSpan duration)

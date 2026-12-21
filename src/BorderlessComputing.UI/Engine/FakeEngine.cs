@@ -45,7 +45,7 @@ public sealed class FakeEngine : IEngine
                 internet,
                 "Strict NAT (mobile hotspot). Direct links work toward most home networks.",
                 internet ? [new PeerLinkInfo("SIM-PC", "Direct over the internet", true), new PeerLinkInfo("LAPTOP", "Finding a path", false)] : []),
-            "0.1.0-pre");
+            "0.5.0-beta");
     }
 
     public void SetLayout(IReadOnlyList<string?> newSlots, bool newOneRow)

@@ -33,11 +33,23 @@ them **peer-to-peer over the internet**:
 | `src/Compat` | The few PowerToys pieces MWB needed, vendored or stubbed |
 | `relay/` | Cloudflare Worker: rendezvous and signalling only (optional TURN credentials, off by default) |
 
+## Install
+
+Download `BorderlessComputing-0.5.0-beta-x64.msi` from the releases and run it. It installs for your user only (no
+admin prompt), includes everything it needs, and starts with Windows. Requires Windows 11 (x64). The beta isn't
+code-signed yet, so Windows SmartScreen may ask you to confirm ("More info", then "Run anyway").
+
+To link a second PC: install it there too. On the first PC, copy the security key (Devices page). On the second PC,
+paste it under Connection, Security key, "Use this key". Turn on "Connect over the internet" on both if they're on
+different networks.
+
 ## Build
 
 ```powershell
 dotnet build BorderlessComputing.slnx -c Debug -p:Platform=x64
 # output: artifacts\bin\Debug\BorderlessComputing.exe
+
+./build-release.ps1   # self-contained MSI + portable zip + SHA256SUMS in artifacts\release
 ```
 
 ## Using the internet connection
@@ -78,7 +90,7 @@ artifacts\bin\Debug\BorderlessComputing.SimPeer.exe --relay http://localhost:878
 
 ## Status
 
-Pre-alpha. The standalone fork and the peer-to-peer transport build and pass their automated tests. The
+**Beta (v0.5.0).** The standalone fork, the peer-to-peer transport and the new interface build and pass their automated tests. The
 real app has been verified end to end against a simulated second PC on one machine. It has not yet been
 verified between two real PCs. Known limits are tracked in
 [re_notes/known_issues.md](re_notes/known_issues.md).
