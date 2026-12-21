@@ -337,16 +337,27 @@ namespace MouseWithoutBorders.Class
         private int KeyboardHookProc(int nCode, int wParam, IntPtr lParam)
         {
             Event.InputEventCount++;
-            if (!RealData)
+            keyboardHookStruct = LParamToKeyboardHookStruct(lParam);
+
+            // Borderless Computing: upstream let every key through locally while RealData was false, and RealData is a
+            // single flag that injected mouse moves also clear until the next real mouse event. Real keystrokes could
+            // then stay on this PC while another PC was being controlled (Alt+Tab, Win). Only skip keys Windows marks
+            // as injected; keys from a physical keyboard are always processed.
+            const int LlkhfInjected = 0x10;
+            if (!RealData && (keyboardHookStruct.Flags & LlkhfInjected) != 0)
             {
                 return NativeMethods.CallNextHookEx(hKeyboardHook, nCode, wParam, lParam);
             }
 
             Event.RealInputEventCount++;
 
-            keyboardHookStruct = LParamToKeyboardHookStruct(lParam);
             hookCallbackKeybdData.dwFlags = keyboardHookStruct.Flags;
             hookCallbackKeybdData.wVk = (short)keyboardHookStruct.VkCode;
+
+            if ((nCode < 0 || KeyboardEvent == null) && Common.DesMachineID != Common.MachineID && Common.DesMachineID is not ID.ALL and not ID.NONE)
+            {
+                LogLocalKeyWhileRemote(keyboardHookStruct.VkCode, nCode < 0 ? "Windows passed it to the hook with nCode < 0" : "no keyboard handler");
+            }
 
             if (nCode >= 0 && KeyboardEvent != null)
             {
@@ -366,6 +377,21 @@ namespace MouseWithoutBorders.Class
             {
                 return 1;
             }
+        }
+
+        // Borderless Computing: diagnostics for keys that stay on this PC while another PC is controlled.
+        private static long lastLeakLog;
+
+        private static void LogLocalKeyWhileRemote(int vkCode, string why)
+        {
+            long now = Environment.TickCount64;
+            if (now - lastLeakLog < 2000)
+            {
+                return;
+            }
+
+            lastLeakLog = now;
+            _ = System.Threading.Tasks.Task.Run(() => Logger.Log($"Key 0x{vkCode:X2} stayed on this PC while controlling another PC: {why}."));
         }
 
         private bool ProcessKeyEx(int vkCode, int flags, KEYBDDATA hookCallbackKeybdData)
