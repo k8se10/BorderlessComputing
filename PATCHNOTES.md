@@ -1,12 +1,13 @@
 # Patch Notes
 
-## v0.5.3 — Beta (in progress) — Replaces Mouse Without Borders
+## v0.5.3 — Beta (in progress) — Controllers follow you; replaces Mouse Without Borders
 
-**Summary:** The installer now takes over from Mouse Without Borders, so the two never fight over the same ports and input. Running both is what kept PCs offline in 0.5.1 (issue #10). A new setup program also includes the drivers that controller sharing will use.
+**Summary:** Game controllers now follow you between PCs: plug one into any PC and it works on whichever PC you're on, with rumble, and no game ever sees it unplug. A new setup program includes the drivers this needs. The installer also takes over from Mouse Without Borders, which kept PCs offline in 0.5.1 (issue #10).
 
 ### What's New
-1. **The installer replaces Mouse Without Borders.** It turns off PowerToys' Mouse Without Borders (restarting PowerToys, whose other tools stay as they were) and uninstalls the standalone Microsoft Garage version (Windows asks for admin rights once). On a silent install the standalone version is stopped but not removed.
-2. **One setup program with every prerequisite.** `BorderlessComputing-<version>-x64-setup.exe` installs ViGEmBus (virtual controllers) and HidHide (hides a shared controller from games on its own PC) if they're missing, then the app. It asks for admin rights once, only when it installs them, and skips them when they're already present (for example from DSX or DS4Windows). HidHide may ask for a restart. The plain `.msi` is still available.
+1. **Share controllers.** A controller plugged into one PC works on whichever PC your keyboard and mouse are on. Every PC that uses it has a virtual Xbox controller that stays plugged in. Only the active PC's copy moves; the others rest. Switching moves nothing, so games never see a controller unplug. Rumble goes back to the real controller. On the controller's own PC, HidHide hides the real one from games, so they only see the copy, and is put back when the app exits or is uninstalled. When you switch away, the previous PC's copy is set to rest, and a copy that hears nothing for 1.5 s rests by itself. On by default (Settings, Game controllers). Xbox-style (XInput) controllers only for now. See issue #11.
+2. **The installer replaces Mouse Without Borders.** It turns off PowerToys' Mouse Without Borders (restarting PowerToys, whose other tools stay as they were) and uninstalls the standalone Microsoft Garage version (Windows asks for admin rights once). On a silent install the standalone version is stopped but not removed.
+3. **One setup program with every prerequisite.** `BorderlessComputing-<version>-x64-setup.exe` installs ViGEmBus (virtual controllers) and HidHide (hides a shared controller from games on its own PC) if they're missing, then the app. It asks for admin rights once, only when it installs them, and skips them when they're already present (for example from DSX or DS4Windows). HidHide may ask for a restart. The plain `.msi` is still available.
 
 ### Groundwork
 1. **Controller sharing feasibility (this PC, SCUF controller).** The app can read controllers in the background without taking them away from games (XInput and raw input). A ViGEmBus virtual controller appeared to games in 13 ms, read back exactly through XInput, and passed rumble back. HidHide hid the real controller from XInput and Windows.Gaming.Input apps while the app still saw it. Raw input isn't hidden by HidHide.

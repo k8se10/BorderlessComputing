@@ -67,7 +67,32 @@ namespace MouseWithoutBorders.Class
             return result;
         }
 
-        /// <summary>The XInput (XUSB) device a controller's HID interface belongs to, or null.</summary>
+        /// <summary>
+        /// A controller's HID device plus every parent that is the same controller (same VID/PID), up to its XInput
+        /// (XUSB) device. XInput reads the XUSB device, so hiding only the HID side wouldn't hide it from XInput games.
+        /// For a wired Xbox 360-style pad: HID\VID_045E&amp;PID_028E&amp;IG_00 -> USB\VID_045E&amp;PID_028E&amp;IG_00 -> USB\VID_045E&amp;PID_028E.
+        /// </summary>
+        internal static List<string> ControllerChain(string instance)
+        {
+            var chain = new List<string> { instance };
+            var match = System.Text.RegularExpressions.Regex.Match(instance, @"VID_[0-9A-F]{4}&PID_[0-9A-F]{4}", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            string current = instance;
+            for (int i = 0; i < 4 && match.Success; i++)
+            {
+                string parent = ParentInstance(current);
+                if (parent == null || !parent.Contains(match.Value, StringComparison.OrdinalIgnoreCase))
+                {
+                    break;
+                }
+
+                chain.Add(parent);
+                current = parent;
+            }
+
+            return chain;
+        }
+
+        /// <summary>The parent device's instance path, or null.</summary>
         internal static string ParentInstance(string instance)
         {
             if (CM_Locate_DevNodeW(out uint node, instance, 0) != 0 || CM_Get_Parent(out uint parent, node, 0) != 0)

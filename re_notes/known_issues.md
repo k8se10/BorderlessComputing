@@ -9,6 +9,7 @@
 | #5 | P2P transport not yet verified between two real PCs | Partially Resolved |
 | #9 | v0.5.0: pairing appeared to do nothing | Resolved |
 | #10 | Stuck offline when another app holds ports 15100/15101 | Resolved |
+| #11 | Controller sharing: limits and verification | Partially Resolved |
 | #6 | Settings saves silently lost; own saves re-read and raced | Resolved |
 | #7 | Respect mouse capture: games shouldn't switch PCs at the edge (v0.5.1) | Partially Resolved |
 | #8 | Game input on the controlled PC (v0.5.1) | Partially Resolved |
@@ -100,3 +101,18 @@ Two bugs together. 1) "Connect over the internet" defaulted to off, so PCs on di
 **Fix (v0.5.2):** `P2PIntegration.ChooseTcpPort` picks the next free pair (step 100). P2P starts whether or not the local sockets open. `LocalProblem` (port failure, Remote Desktop) and `TunnelStatus.Problem` (no QUIC, i.e. Windows 10) are shown in the UI. Reproduced on the dev PC by holding 15100/15101: 0.5.2 switched to 15200/15201 and reached the relay 0.4 s after start.
 
 **Round 2 (2026-12-21):** confirmed by the user: Mouse Without Borders was running on the second PC. After installing 0.5.2 the two PCs connected. Follow-up in v0.5.3: the installer runs `BorderlessComputing.exe --replace-mwb` (`Class/MwbTakeover.cs`) to turn off PowerToys' MWB (`enabled.MouseWithoutBorders` in `%LOCALAPPDATA%\Microsoft\PowerToys\settings.json`, with the PowerToys runner stopped first and restarted after, since it rewrites that file from memory) and to uninstall the standalone Garage MWB (`msiexec /x`, elevated, after this install releases the Windows Installer lock).
+
+## issue #11 — Controller sharing: limits and verification
+
+**Status:** Partially Resolved
+
+Built in v0.5.3 (`Class/GamepadShare.cs`, `Class/HidHideControl.cs`, packets 61-63). Works for Xbox-style (XInput) controllers.
+
+Still open:
+- **Not yet verified between two real PCs.** Verified on one PC against the simulated second PC (see the round below).
+- **Wheels, pedals, shifters and other DirectInput/HID devices** aren't shared yet. They need a virtual HID device on the receiving PC, which needs our own signed driver (planned through OSSign).
+- **Raw input isn't hidden by HidHide.** Games that read controllers through raw input (some SDL-based ones) can still see the real controller next to its copy.
+- **Peers on 0.5.2 or older** log "Invalid package received!" for the new packets. Harmless, and it stops once every PC runs 0.5.3.
+- **Without HidHide,** games on the controller's own PC also see the real controller while another PC is active. Settings says so.
+
+**Round 1 (2026-12-21, dev PC, SCUF controller, SimPeer --gamepad over the live relay):** a remote controller appeared to games as a virtual pad 0.3 s after its first state, with exact values (A held, right trigger 200, moving stick). It rested 1.5 s after the remote went silent. With the simulated PC active, 1,678 states in 6 s went there, and games here saw the local copy at exact rest within 50 ms of the switch and live again within 20 ms of the switch back. HidHide hid all three levels of the SCUF (HID, its USB interface, its XUSB device), so games saw only the copy. Every hidden device was restored on exit, after a forced close (on the next start), and by the uninstaller. Bugs found and fixed before release: the app copied its own virtual controllers (their XInput slots weren't yet known as ours), only the HID side was hidden (XInput reads the XUSB device two levels up), and the setup cached already-installed prerequisites, which needed admin rights for nothing.

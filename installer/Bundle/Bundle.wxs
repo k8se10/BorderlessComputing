@@ -19,6 +19,8 @@
     <util:RegistrySearch Id="FindViGEmBus" Root="HKLM" Key="SYSTEM\CurrentControlSet\Services\ViGEmBus" Result="exists" Variable="ViGEmBusPresent" Bitness="always64" />
     <util:RegistrySearch Id="FindHidHide" Root="HKLM" Key="SYSTEM\CurrentControlSet\Services\HidHide" Result="exists" Variable="HidHidePresent" Bitness="always64" />
 
+    <!-- Cache="remove": a prerequisite that's already installed is skipped entirely. With "keep", Burn copied it into
+         the per-machine package cache anyway, which needs admin rights for nothing (and failed with /quiet). -->
     <Chain>
       <!-- ViGEmBus 1.22.0 (BSD-3-Clause, Nefarius Software Solutions e.U.): virtual game controllers. -->
       <ExePackage Id="ViGEmBus"
@@ -26,7 +28,7 @@
                   DisplayName="ViGEmBus (virtual game controllers)"
                   DetectCondition="ViGEmBusPresent"
                   InstallArguments="/exenoui /qn /norestart"
-                  PerMachine="yes" Permanent="yes" Vital="yes" />
+                  PerMachine="yes" Permanent="yes" Vital="yes" Cache="remove" />
 
       <!-- HidHide 1.5.230 (MIT, Eric Korff de Gidts and Benjamin Hoeglinger-Stelzer): hides a shared controller
            from games on its own PC while another PC is using it. May ask for a restart. -->
@@ -35,7 +37,7 @@
                   DisplayName="HidHide (controller hiding)"
                   DetectCondition="HidHidePresent"
                   InstallArguments="/exenoui /qn /norestart"
-                  PerMachine="yes" Permanent="yes" Vital="yes" />
+                  PerMachine="yes" Permanent="yes" Vital="yes" Cache="remove" />
 
       <!-- The app itself (per-user). BC_ALLOW_PROMPT lets the Mouse Without Borders takeover ask for admin rights. -->
       <MsiPackage Id="BorderlessComputing" SourceFile="$(MsiPath)">

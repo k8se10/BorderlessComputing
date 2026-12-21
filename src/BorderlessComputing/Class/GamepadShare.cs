@@ -258,6 +258,9 @@ namespace MouseWithoutBorders.Class
                 {
                     Mirrors[slot] = CreateMirror(slot);
                     HideRealControllers();
+
+                    // The new virtual controller now holds an XInput slot too: start the next pass with it known as ours.
+                    return;
                 }
 
                 Mirrors[slot]?.Submit(localActive ? state : default);
@@ -362,11 +365,7 @@ namespace MouseWithoutBorders.Class
                     {
                         foreach (string instance in added)
                         {
-                            OwnDevices.Add(instance);
-                            if (HidHideControl.ParentInstance(instance) is string parent)
-                            {
-                                OwnDevices.Add(parent);
-                            }
+                            OwnDevices.UnionWith(HidHideControl.ControllerChain(instance));
                         }
 
                         break;
@@ -377,28 +376,24 @@ namespace MouseWithoutBorders.Class
             }
 
             OwnTargets.Add(target);
+            if (userIndex is >= 0 and < MaxPads)
+            {
+                OwnSlotSet.Add(userIndex);
+            }
+            else
+            {
+                Logger.Log("Controller sharing: a virtual controller got no XInput slot (all 4 are in use).");
+            }
+
             return target;
         }
 
         private static readonly List<IXbox360Controller> OwnTargets = [];
 
-        private static HashSet<int> OwnSlots()
-        {
-            var slots = new HashSet<int>();
-            foreach (IXbox360Controller t in OwnTargets)
-            {
-                try
-                {
-                    slots.Add(t.UserIndex);
-                }
-                catch (Exception)
-                {
-                    // not assigned yet
-                }
-            }
+        // XInput slots taken by our own virtual controllers, recorded as each one is created (never read them as real ones).
+        private static readonly HashSet<int> OwnSlotSet = [];
 
-            return slots;
-        }
+        private static HashSet<int> OwnSlots() => OwnSlotSet;
 
         /// <summary>Hides every real XInput controller (and its XUSB device) from games here; never our own virtual ones.</summary>
         private static void HideRealControllers()
@@ -411,11 +406,7 @@ namespace MouseWithoutBorders.Class
                     continue;
                 }
 
-                hide.Add(instance);
-                if (HidHideControl.ParentInstance(instance) is string parent && !OwnDevices.Contains(parent))
-                {
-                    hide.Add(parent);
-                }
+                hide.AddRange(HidHideControl.ControllerChain(instance).Where(d => !OwnDevices.Contains(d)));
             }
 
             if (hide.Count > 0)
@@ -448,6 +439,7 @@ namespace MouseWithoutBorders.Class
             }
 
             OwnTargets.Clear();
+            OwnSlotSet.Clear();
             OwnDevices.Clear();
             RemotePads.Clear();
             Array.Clear(Mirrors);
