@@ -51,9 +51,15 @@
     </Feature>
 
     <!-- Launch the app when a fresh install or upgrade finishes. -->
+    <!-- Borderless Computing replaces Mouse Without Borders: turn off PowerToys' copy and remove the standalone one
+         (issue #10). Runs after this install has finished; it waits for Windows Installer to be free before removing. -->
+    <CustomAction Id="ReplaceMwb" Directory="INSTALLFOLDER" ExeCommand="&quot;[INSTALLFOLDER]BorderlessComputing.exe&quot; --replace-mwb" Return="asyncNoWait" Impersonate="yes" />
+    <CustomAction Id="ReplaceMwbSilent" Directory="INSTALLFOLDER" ExeCommand="&quot;[INSTALLFOLDER]BorderlessComputing.exe&quot; --replace-mwb --silent" Return="asyncNoWait" Impersonate="yes" />
     <CustomAction Id="LaunchApp" Directory="INSTALLFOLDER" ExeCommand="&quot;[INSTALLFOLDER]BorderlessComputing.exe&quot;" Return="asyncNoWait" Impersonate="yes" />
     <InstallExecuteSequence>
-      <Custom Action="LaunchApp" After="InstallFinalize" Condition="NOT REMOVE" />
+      <Custom Action="ReplaceMwb" After="InstallFinalize" Condition="NOT REMOVE AND UILevel &gt; 3" />
+      <Custom Action="ReplaceMwbSilent" After="ReplaceMwb" Condition="NOT REMOVE AND UILevel &lt;= 3" />
+      <Custom Action="LaunchApp" After="ReplaceMwbSilent" Condition="NOT REMOVE" />
     </InstallExecuteSequence>
   </Package>
 </Wix>

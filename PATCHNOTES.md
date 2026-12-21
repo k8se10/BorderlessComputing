@@ -1,5 +1,16 @@
 # Patch Notes
 
+## v0.5.3 — Beta (in progress) — Replaces Mouse Without Borders
+
+**Summary:** The installer now takes over from Mouse Without Borders, so the two never fight over the same ports and input. Running both is what kept PCs offline in 0.5.1 (issue #10).
+
+### What's New
+1. **The installer replaces Mouse Without Borders.** It turns off PowerToys' Mouse Without Borders (restarting PowerToys, whose other tools stay as they were) and uninstalls the standalone Microsoft Garage version (Windows asks for admin rights once). On a silent install the standalone version is stopped but not removed.
+
+### Documentation
+1. **Issue #10 confirmed.** On the second PC, the original Mouse Without Borders holding ports 15100/15101 was the cause. With 0.5.2 the PCs connected.
+
+
 ## v0.5.2 — Beta (2026-12-21) — Connects even when another app holds the ports
 
 **Summary:** Fixes PCs stuck on "Internet connection is off" or "Looking for your PC". If another app (typically PowerToys' Mouse Without Borders, or the original) was using ports 15100/15101, Borderless Computing never opened its connections and never went online. It now moves to a free port pair, and it says on screen whenever something stops it from connecting.

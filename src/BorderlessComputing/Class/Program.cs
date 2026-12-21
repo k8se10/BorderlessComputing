@@ -64,6 +64,14 @@ namespace MouseWithoutBorders.Class
             ManagedCommon.Logger.InitializeLogger("\\Logs");
             Logger.Log(Application.ProductName + " Started!");
 
+            // Borderless Computing: run by the installer to take over from Mouse Without Borders, then exit.
+            string[] takeoverArgs = Environment.GetCommandLineArgs();
+            if (takeoverArgs.Length > 1 && takeoverArgs[1] == Class.MwbTakeover.Arg)
+            {
+                Class.MwbTakeover.Run(allowUninstallPrompt: !takeoverArgs.Contains("--silent"));
+                return;
+            }
+
 
             if (PowerToys.GPOWrapper.GPOWrapper.GetConfiguredMouseWithoutBordersEnabledValue() == PowerToys.GPOWrapper.GpoRuleConfigured.Disabled)
             {
