@@ -42,8 +42,9 @@ dotnet build BorderlessComputing.slnx -c Debug -p:Platform=x64
 
 ## Using the internet connection
 
-The internet transport is off by default. To turn it on, use the Connection page, or on each PC edit
-`%LOCALAPPDATA%\BorderlessComputing\p2p.json`:
+The internet transport is off by default. Turn it on from the Connection page. The project's public relay
+is built in as the default address, so there's nothing else to configure. To use your own relay, change the
+address there, or in `%LOCALAPPDATA%\BorderlessComputing\p2p.json`:
 
 ```json
 { "enabled": true, "relayUrl": "https://borderless-computing-relay.officialk8.workers.dev" }

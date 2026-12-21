@@ -11,10 +11,16 @@ namespace BorderlessComputing.P2P;
 /// </summary>
 public sealed class P2PConfig
 {
+    /// <summary>The project's public rendezvous relay (Cloudflare Workers free tier). Used when no other is set.</summary>
+    public const string DefaultRelayUrl = "https://borderless-computing-relay.officialk8.workers.dev";
+
     public bool Enabled { get; set; }
 
-    /// <summary>The rendezvous Worker, e.g. https://borderless-computing-relay.example.workers.dev</summary>
-    public string RelayUrl { get; set; } = string.Empty;
+    /// <summary>The rendezvous Worker. Empty means <see cref="DefaultRelayUrl"/>.</summary>
+    public string RelayUrl { get; set; } = DefaultRelayUrl;
+
+    /// <summary>The relay actually used: the configured one, or the default when none is set.</summary>
+    public string EffectiveRelayUrl => string.IsNullOrWhiteSpace(RelayUrl) ? DefaultRelayUrl : RelayUrl.Trim();
 
     public static P2PConfig Load(string path)
     {
@@ -46,7 +52,7 @@ public sealed class P2PConfig
     {
         uri = null;
         return Enabled
-            && Uri.TryCreate(RelayUrl, UriKind.Absolute, out uri)
+            && Uri.TryCreate(EffectiveRelayUrl, UriKind.Absolute, out uri)
             && uri.Scheme is "https" or "wss" or "http" or "ws";
     }
 }

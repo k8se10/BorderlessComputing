@@ -40,7 +40,7 @@ namespace MouseWithoutBorders.Class
 
             P2PConfig config = P2PConfig.Load(P2PConfigPath);
             var links = tunnel.Peers.Select(p => new PeerLinkInfo(p.Name, p.Path, p.Linked)).ToList();
-            var internet = new InternetStatus(config.Enabled, config.RelayUrl ?? string.Empty, tunnel.RelayConnected, tunnel.NatSummary, links);
+            var internet = new InternetStatus(config.Enabled, config.EffectiveRelayUrl, tunnel.RelayConnected, tunnel.NatSummary, links);
 
             return new EngineSnapshot(me, layout, Setting.Values.MatrixOneRow, ActiveMachineName(), ReadOptions(), internet, System.Windows.Forms.Application.ProductVersion);
         }
