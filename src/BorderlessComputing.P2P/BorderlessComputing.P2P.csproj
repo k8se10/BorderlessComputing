@@ -7,5 +7,6 @@
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="BorderlessComputing.P2P.Tests" />
+    <InternalsVisibleTo Include="BorderlessComputing.SimPeer" />
   </ItemGroup>
 </Project>

@@ -839,45 +839,22 @@ internal static class MachineStuff
 
     internal static void ShowMachineMatrix()
     {
-        if (!Setting.Values.ShowOriginalUI)
-        {
-            return;
-        }
-
+        // Borderless Computing: the standalone app always uses its own (new) UI. Upstream returned early unless
+        // ShowOriginalUI was set, because inside PowerToys the PowerToys Settings app replaced this window.
         if (!WinAPI.IsCurrentSessionAllowed())
         {
             Common.ShowToolTip(Application.ProductName + " cannot be used in a remote desktop or virtual machine session.", 5000);
         }
 
-#if NEW_SETTINGS_FORM
-        Common.ShowSetupForm();
-#else
-        if (Setting.Values.FirstRun && !Setting.Values.IsPairingKeyModeMismatch && !Common.AtLeastOneSocketConnected())
+        // The old multi-page setup wizard is replaced by the Devices page, which shows the security key and how to
+        // add another PC. Reading MyKey creates a key on first run.
+        if (Setting.Values.FirstRun)
         {
-            MachineStuff.ShowSetupForm();
+            _ = Setting.Values.MyKey;
+            Setting.Values.FirstRun = false;
         }
-        else
-        {
-            PowerToysTelemetry.Log.WriteEvent(new MouseWithoutBorders.Telemetry.MouseWithoutBordersOldUIOpenedEvent());
 
-            if (Common.MatrixForm == null)
-            {
-                Common.MatrixForm = new FrmMatrix();
-                Common.MatrixForm.Show();
-
-                if (Common.MainForm != null)
-                {
-                    Common.MainForm.NotifyIcon.Visible = false;
-                    Common.MainForm.NotifyIcon.Visible = Setting.Values.ShowOriginalUI;
-                }
-            }
-            else
-            {
-                Common.MatrixForm.WindowState = FormWindowState.Normal;
-                Common.MatrixForm.Activate();
-            }
-        }
-#endif
+        UiHost.Show();
     }
 
     private static string[] mcMatrix;

@@ -74,6 +74,10 @@ namespace MouseWithoutBorders
         internal FrmScreen()
         {
             InitializeComponent();
+
+            // Borderless Computing: dark brand styling for the tray menu.
+            MainMenu.Renderer = new BrandMenuRenderer();
+            MainMenu.Font = new System.Drawing.Font("Segoe UI", 9.5f);
             Text = Setting.Values.MyID;
             NotifyIcon.BalloonTipText = Application.ProductName;
             NotifyIcon.BalloonTipTitle = Application.ProductName;
@@ -623,66 +627,9 @@ namespace MouseWithoutBorders
         {
             try
             {
-                Graphics g;
-                Pen p;
-                Bitmap bm = Images.notify_default;
-
-                /*
-                if (curIcon == Common.ICON_ONE)
-                {
-                    string[] x = Common.MachineMatrix;
-                    Graphics g = Graphics.FromImage(bm);
-                    if (x != null)
-                    {
-                        for (int i = 0; i < Common.MAX_MACHINE; i++)
-                        {
-                            if (x[i].Trim().Length > 0) g.FillEllipse(
-                                #if DEBUG
-                                Brushes.White,
-                                #else
-                                Brushes.Salmon,
-                                #endif
-                                3 + (i % 2) * 16, 3 + (i / 2) * 16, 10, 10);
-                        }
-                    }
-                    g.Dispose();
-                }
-                */
-
-                if (CurIcon != Common.ICON_ONE)
-                {
-                    p = new Pen(Color.Red, 2);
-                    g = Graphics.FromImage(bm);
-                    g.DrawRectangle(p, 1, 1, bm.Width - 2, bm.Height - 2);
-                    g.Dispose();
-                }
-
-                if (iconCode == Common.ICON_SMALL_CLIPBOARD)
-                {
-                    g = Graphics.FromImage(bm);
-                    g.FillEllipse(Brushes.Blue, 8, 8, 16, 16);
-                    g.Dispose();
-                }
-                else if (iconCode == Common.ICON_BIG_CLIPBOARD)
-                {
-                    g = Graphics.FromImage(bm);
-                    g.FillEllipse(Brushes.Yellow, 8, 8, 16, 16);
-                    g.Dispose();
-                }
-                else if (iconCode == Common.ICON_ERROR)
-                {
-                    g = Graphics.FromImage(bm);
-                    g.FillEllipse(Brushes.Red, 8, 8, 16, 16);
-                    g.Dispose();
-                }
-
-#if DEBUG
-                p = new Pen(Color.White, 4);
-                g = Graphics.FromImage(bm);
-                g.DrawRectangle(p, 6, 6, bm.Width - 12, bm.Height - 12);
-                g.Dispose();
-                p.Dispose();
-#endif
+                // Borderless Computing: the BC mark with brand-coloured state overlays (see BrandTrayIcon).
+                // Upstream drew red/blue/yellow shapes on notify_default.bmp, plus a white frame in Debug builds.
+                Bitmap bm = BrandTrayIcon.Render(iconCode, CurIcon != Common.ICON_ONE);
 
                 Logger.LogDebug($"Changing icon to {iconCode}.");
 
@@ -968,14 +915,8 @@ namespace MouseWithoutBorders
 
         private void MenuAbout_Click(object sender, EventArgs e)
         {
-            if (Common.AboutForm == null)
-            {
-                _ = (Common.AboutForm = new FrmAbout()).ShowDialog();
-            }
-            else
-            {
-                Common.AboutForm.Activate();
-            }
+            // Borderless Computing: About is a page in the new window.
+            UiHost.Show(UiHost.AboutPage);
         }
 
 #if SHOW_ON_WINLOGON

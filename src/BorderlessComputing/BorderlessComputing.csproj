@@ -4,6 +4,8 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <UseWindowsForms>true</UseWindowsForms>
+    <!-- Borderless Computing: the new UI is WPF, hosted in this WinForms process. -->
+    <UseWPF>true</UseWPF>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
     <AssemblyName>BorderlessComputing</AssemblyName>
@@ -179,6 +181,11 @@
   <ItemGroup>
     <ProjectReference Include="..\Compat\BorderlessComputing.Compat.csproj" />
     <ProjectReference Include="..\BorderlessComputing.P2P\BorderlessComputing.P2P.csproj" />
+    <ProjectReference Include="..\BorderlessComputing.UI\BorderlessComputing.UI.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Borderless Computing: the tray icon (BC mark), drawn at the system tray size with state overlays. -->
+    <EmbeddedResource Include="TrayIcon.ico" LogicalName="BorderlessComputing.TrayIcon.ico" />
   </ItemGroup>
   <ItemGroup>
     <Compile Remove="Control\Machine2.Designer.cs" />

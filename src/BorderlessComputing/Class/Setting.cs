@@ -55,6 +55,9 @@ namespace MouseWithoutBorders.Class
         private long _saveSequence;
         private long _lastWrittenSequence;
 
+        // Borderless Computing: the exact JSON we last wrote, so the file watcher can ignore our own saves.
+        private string _lastWrittenJson;
+
         private MouseWithoutBordersProperties _properties;
         private MouseWithoutBordersSettings _settings;
 
@@ -72,6 +75,15 @@ namespace MouseWithoutBorders.Class
 
         private void UpdateSettingsFromJson()
         {
+            // Borderless Computing: every save fires this watcher. Re-reading our own write was pointless and raced
+            // with the next save (heartbeats save every couple of seconds), which could lose saves and reset the layout.
+            // Only reload when the file differs from what we last wrote (i.e. something else changed it).
+            string lastWritten = System.Threading.Volatile.Read(ref _lastWrittenJson);
+            if (lastWritten != null && string.Equals(TryReadSettingsFile(), lastWritten, StringComparison.Ordinal))
+            {
+                return;
+            }
+
             try
             {
                 if (!_settingsUtils.SettingsExists("MouseWithoutBorders"))
@@ -213,7 +225,11 @@ namespace MouseWithoutBorders.Class
                                 return;
                             }
 
-                            _settingsUtils.SaveSettings(serializedSettings, MouseWithoutBordersSettings.ModuleName);
+                            // Borderless Computing: SaveSettings logs and swallows IOException, so the retry loop
+                            // below never ran and a save that hit a sharing violation was silently lost.
+                            // SaveSettingsOrThrow lets the retries work.
+                            System.Threading.Volatile.Write(ref _lastWrittenJson, serializedSettings);
+                            _settingsUtils.SaveSettingsOrThrow(serializedSettings, MouseWithoutBordersSettings.ModuleName);
                             _lastWrittenSequence = sequence;
                         }
 
@@ -237,6 +253,22 @@ namespace MouseWithoutBorders.Class
                 System.Threading.CancellationToken.None,
                 TaskCreationOptions.None,
                 _saveScheduler);
+        }
+
+        // Borderless Computing: read without blocking a concurrent writer (null if unavailable).
+        private string TryReadSettingsFile()
+        {
+            try
+            {
+                string path = _settingsUtils.GetSettingsFilePath(MouseWithoutBordersSettings.ModuleName);
+                using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                using var reader = new StreamReader(stream);
+                return reader.ReadToEnd();
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                return null;
+            }
         }
 
         internal Settings(IPairingKeyCodec pairingKeyCodec)
@@ -1258,18 +1290,9 @@ namespace MouseWithoutBorders.Class
 
         internal bool ShowOriginalUI
         {
-            get
-            {
-                if (GPOWrapper.GetConfiguredMwbUseOriginalUserInterfaceValue() == GpoRuleConfigured.Disabled)
-                {
-                    return false;
-                }
-
-                lock (_loadingSettingsLock)
-                {
-                    return _properties.ShowOriginalUI;
-                }
-            }
+            // Borderless Computing: there is no PowerToys Settings app, so the app's own tray icon and windows are
+            // always on. Upstream hid them unless this setting was enabled.
+            get => true;
 
             set
             {

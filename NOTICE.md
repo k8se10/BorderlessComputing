@@ -10,6 +10,8 @@ Files under `src/Compat/Settings` and `src/Compat/Shims/ManagedCommonLogger.cs` 
 PowerToys (`src/settings-ui/Settings.UI.Library`, `src/common/ManagedCommon`) and trimmed. The other
 files under `src/Compat/Shims` replace PowerToys components (Group Policy, telemetry, interop).
 
+The Borderless Computing logo and icon (`assets/`) are this project's own artwork, not part of the upstream MIT-licensed code.
+
 Borderless Computing collects **no telemetry**. The PowerToys telemetry calls are no-ops.
 
 The name "Borderless Computing" was inspired by Borderless Gaming. This project is **not affiliated**

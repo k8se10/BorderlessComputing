@@ -30,7 +30,8 @@ namespace MouseWithoutBorders.Core;
 internal static class Helper
 {
     internal const string HELPER_FORM_TEXT = "Mouse without Borders Helper";
-    internal const string HelperProcessName = "PowerToys.MouseWithoutBordersHelper";
+    // Borderless Computing: our helper executable's name.
+    internal const string HelperProcessName = "BorderlessComputing.Helper";
 #pragma warning disable SA1307 // Accessible fields should begin with upper-case letter
     internal static bool signalHelperToExit;
     internal static bool signalWatchDogToExit;

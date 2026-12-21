@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Test tool: a headless "second PC" that joins over the P2P transport and speaks MWB's real wire protocol
+    (it compiles MWB's own packet and AuthenticatedStream sources). It logs the input it receives instead of
+    injecting it, so the real app can be tested end to end on a single machine.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>BorderlessComputing.SimPeer</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <NoWarn>$(NoWarn);CS0649;CS0169;CS8600;CS8602;CS8618</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\BorderlessComputing\Core\DATA.cs" Link="Mwb\DATA.cs" />
+    <Compile Include="..\BorderlessComputing\Core\Package.cs" Link="Mwb\Package.cs" />
+    <Compile Include="..\BorderlessComputing\Core\PackageMonitor.cs" Link="Mwb\PackageMonitor.cs" />
+    <Compile Include="..\BorderlessComputing\Core\PackageType.cs" Link="Mwb\PackageType.cs" />
+    <Compile Include="..\BorderlessComputing\Core\ID.cs" Link="Mwb\ID.cs" />
+    <Compile Include="..\BorderlessComputing\Core\MOUSEDATA.cs" Link="Mwb\MOUSEDATA.cs" />
+    <Compile Include="..\BorderlessComputing\Core\KEYBDDATA.cs" Link="Mwb\KEYBDDATA.cs" />
+    <Compile Include="..\BorderlessComputing\Core\ClipboardPostAction.cs" Link="Mwb\ClipboardPostAction.cs" />
+    <Compile Include="..\BorderlessComputing\Core\AuthenticatedStream.cs" Link="Mwb\AuthenticatedStream.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\BorderlessComputing.P2P\BorderlessComputing.P2P.csproj" />
+    <ProjectReference Include="..\Compat\BorderlessComputing.Compat.csproj" />
+  </ItemGroup>
+</Project>

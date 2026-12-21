@@ -110,6 +110,7 @@ internal sealed class TunnelManager : IAsyncDisposable
     private readonly Timer scheduler;
     private int nextTunnelHost;
     private int disposed;
+    private NatInfo? lastNat;
 
     public TunnelManager(TunnelOptions options)
     {
@@ -141,6 +142,30 @@ internal sealed class TunnelManager : IAsyncDisposable
     }
 
     public string DeviceId => deviceId;
+
+    public TunnelStatus GetStatus()
+    {
+        var peerList = peers.Values
+            .Select(p =>
+            {
+                var link = p.Link;
+                bool linked = link?.IsAlive == true;
+                string path = linked ? link!.PathDescription : p.Present ? (p.Session != null ? "Finding a path" : p.Failures > 0 ? "No direct path yet, retrying" : "Waiting") : "Offline";
+                return new TunnelPeerStatus(p.Name, linked, path);
+            })
+            .OrderBy(p => p.Name, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        return new TunnelStatus(true, relay.IsConnected, DescribeNat(lastNat), peerList);
+    }
+
+    private static string DescribeNat(NatInfo? nat) => nat switch
+    {
+        null => "Not checked yet.",
+        { Known: false, Mapped: null } => "Couldn't reach the address checker. Only local links are possible.",
+        { Known: false } => "Behind a router. Direct links usually work.",
+        { MappingIndependent: true } => "Friendly NAT. Direct links should work almost everywhere.",
+        _ => "Strict NAT (common on mobile hotspots and some ISPs). Direct links work toward most home networks.",
+    };
 
     public void Start()
     {
@@ -445,6 +470,7 @@ internal sealed class TunnelManager : IAsyncDisposable
         var ct = session.Cancel.Token;
         using var punchSocket = new PunchSocket();
         var mine = await CandidateGatherer.GatherAsync(punchSocket, ct).ConfigureAwait(false);
+        lastNat = mine.Nat;
         await SendAsync(peer, session, Offer, mine).ConfigureAwait(false);
 
         var answerEnvelope = await ExpectAsync(session, Answer, ct).ConfigureAwait(false);
@@ -480,6 +506,7 @@ internal sealed class TunnelManager : IAsyncDisposable
         var theirs = offer.ReadBody<PeerAddresses>() ?? throw new InvalidDataException("Empty offer.");
         using var punchSocket = new PunchSocket();
         var mine = await CandidateGatherer.GatherAsync(punchSocket, ct).ConfigureAwait(false);
+        lastNat = mine.Nat;
         await SendAsync(peer, session, Answer, mine with { CertificateHash = certificateHash }).ConfigureAwait(false);
 
         using (new HolePuncher(punchSocket, secrets.SignalKey, session.Id, CandidateGatherer.PunchTargets(theirs)))

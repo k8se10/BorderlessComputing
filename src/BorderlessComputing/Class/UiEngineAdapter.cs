@@ -1,0 +1,234 @@
+// Copyright (c) Borderless Computing contributors
+// Licensed under the MIT license. See the LICENSE file in the project root.
+
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+
+using BorderlessComputing.P2P;
+using BorderlessComputing.UI.Engine;
+using MouseWithoutBorders.Core;
+
+namespace MouseWithoutBorders.Class
+{
+    /// <summary>
+    /// Borderless Computing: connects the new UI (BorderlessComputing.UI) to MWB's engine. Every change goes through
+    /// the same calls the original settings window (frmMatrix) used, so behaviour matches upstream.
+    /// Always called on MWB's UI thread.
+    /// </summary>
+    internal sealed class UiEngineAdapter : IEngine
+    {
+        private static readonly string DataDirectory = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BorderlessComputing");
+
+        private static string P2PConfigPath => Path.Combine(DataDirectory, "p2p.json");
+
+        public EngineSnapshot GetSnapshot()
+        {
+            string me = Common.MachineName?.Trim() ?? string.Empty;
+            string[] matrix = MachineStuff.MachineMatrix ?? Array.Empty<string>();
+            TunnelStatus tunnel = PeerTunnel.GetStatus();
+
+            var layout = new List<Device>();
+            for (int i = 0; i < MachineStuff.MAX_MACHINE; i++)
+            {
+                string name = i < matrix.Length ? matrix[i]?.Trim() : null;
+                layout.Add(string.IsNullOrEmpty(name) ? null : DescribeDevice(name, me, tunnel));
+            }
+
+            P2PConfig config = P2PConfig.Load(P2PConfigPath);
+            var links = tunnel.Peers.Select(p => new PeerLinkInfo(p.Name, p.Path, p.Linked)).ToList();
+            var internet = new InternetStatus(config.Enabled, config.RelayUrl ?? string.Empty, tunnel.RelayConnected, tunnel.NatSummary, links);
+
+            return new EngineSnapshot(me, layout, Setting.Values.MatrixOneRow, ActiveMachineName(), ReadOptions(), internet, System.Windows.Forms.Application.ProductVersion);
+        }
+
+        public void SetLayout(IReadOnlyList<string> slots, bool oneRow)
+        {
+            string[] st = new string[MachineStuff.MAX_MACHINE];
+            for (int i = 0; i < st.Length; i++)
+            {
+                st[i] = i < slots.Count ? slots[i] ?? string.Empty : string.Empty;
+            }
+
+            MachineStuff.MachineMatrix = st;
+            Setting.Values.MatrixOneRow = oneRow;
+            MachineStuff.SendMachineMatrix();
+        }
+
+        public void SetOptions(EngineOptions o)
+        {
+            bool wrapChanged = Setting.Values.MatrixCircle != o.WrapMouse;
+            Setting.Values.EasyMouse = (int)(o.EdgeSwitching switch
+            {
+                EdgeSwitching.Off => EasyMouseOption.Disable,
+                EdgeSwitching.WithCtrl => EasyMouseOption.Ctrl,
+                EdgeSwitching.WithShift => EasyMouseOption.Shift,
+                _ => EasyMouseOption.Enable,
+            });
+            Setting.Values.MatrixCircle = o.WrapMouse;
+            Setting.Values.HideMouse = o.HideMouseAtEdge;
+            Setting.Values.BlockMouseAtCorners = o.BlockCorners;
+            Setting.Values.MoveMouseRelatively = o.MoveRelatively;
+            Setting.Values.ShareClipboard = o.ShareClipboard;
+            Setting.Values.TransferFile = o.ShareClipboard && o.TransferFiles;
+            Setting.Values.BlockScreenSaver = o.BlockScreenSaver;
+            Setting.Values.SameSubNetOnly = o.SameSubnetOnly;
+            Setting.Values.ReverseLookup = o.ValidateRemoteIp;
+            if (!(Setting.Values.DrawMouse = o.DrawMouseCursor))
+            {
+                CustomCursor.ShowFakeMouseCursor(int.MinValue, int.MinValue);
+            }
+
+            if (wrapChanged)
+            {
+                MachineStuff.SendMachineMatrix();
+            }
+        }
+
+        public void SetInternet(bool enabled, string relayUrl)
+        {
+            var config = P2PConfig.Load(P2PConfigPath);
+            config.Enabled = enabled;
+            config.RelayUrl = relayUrl ?? string.Empty;
+            config.Save(P2PConfigPath);
+            P2PIntegration.EnsureStarted(Common.Sk?.TcpPort ?? Setting.Values.TcpPort);
+        }
+
+        public string GetPairingKey() => Encryption.MyKey ?? string.Empty;
+
+        public string GenerateNewPairingKey()
+        {
+            string key = Encryption.CreateRandomKey();
+            ApplyKey(key, generated: true);
+            return key;
+        }
+
+        public string SetPairingKey(string key)
+        {
+            if (!Encryption.IsKeyValid(key, out string error))
+            {
+                return error;
+            }
+
+            ApplyKey(key, generated: false);
+            return null;
+        }
+
+        public void Reconnect()
+        {
+            Common.LastReconnectByHotKeyTime = Common.GetTick();
+            InitAndCleanup.PleaseReopenSocket = InitAndCleanup.REOPEN_WHEN_HOTKEY;
+        }
+
+        public void OpenLogsFolder()
+        {
+            string logs = Path.Combine(DataDirectory, "Logs");
+            Directory.CreateDirectory(logs);
+            Process.Start(new ProcessStartInfo("explorer.exe", "\"" + logs + "\"") { UseShellExecute = true });
+        }
+
+        private static void ApplyKey(string key, bool generated)
+        {
+            // Same sequence as frmMatrix's new-key and OK handlers.
+            Setting.Values.MyKey = key;
+            Encryption.MyKey = key;
+            Encryption.GeneratedKey = generated;
+            SocketStuff.InvalidKeyFound = false;
+            InitAndCleanup.ReopenSocketDueToReadError = true;
+            Common.ReopenSockets(true);
+        }
+
+        private static Device DescribeDevice(string name, string me, TunnelStatus tunnel)
+        {
+            if (name.Equals(me, StringComparison.OrdinalIgnoreCase))
+            {
+                return new Device(name, DeviceState.ThisPc, "Your keyboard and mouse");
+            }
+
+            SocketStatus best = SocketStatus.NA;
+            SocketStuff sk = Common.Sk;
+            if (sk != null)
+            {
+                lock (sk.TcpSocketsLock)
+                {
+                    foreach (TcpSk t in sk.TcpSockets)
+                    {
+                        if (t != null && name.Equals(t.MachineName, StringComparison.OrdinalIgnoreCase) && Rank(t.Status) > Rank(best))
+                        {
+                            best = t.Status;
+                        }
+                    }
+                }
+            }
+
+            var link = tunnel.Peers.FirstOrDefault(p => p.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+            if (best == SocketStatus.Connected)
+            {
+                return new Device(name, DeviceState.Connected, link is { Linked: true } ? link.Path : "Same network");
+            }
+
+            if (best is SocketStatus.Resolving or SocketStatus.Connecting or SocketStatus.Handshaking || link != null)
+            {
+                return new Device(name, DeviceState.Connecting, link?.Path ?? "Looking on this network");
+            }
+
+            return new Device(name, DeviceState.Offline, best == SocketStatus.InvalidKey ? "Security key doesn't match" : "Not found");
+        }
+
+        private static int Rank(SocketStatus status) => status switch
+        {
+            SocketStatus.Connected => 4,
+            SocketStatus.Handshaking => 3,
+            SocketStatus.Connecting or SocketStatus.Resolving => 2,
+            SocketStatus.InvalidKey => 1,
+            _ => 0,
+        };
+
+        private static string ActiveMachineName()
+        {
+            ID active = Common.DesMachineID;
+            if (active is ID.NONE or ID.ALL)
+            {
+                return null;
+            }
+
+            var found = MachineStuff.MachinePool.TryFindMachineByID(active);
+            return found.Count > 0 ? found[0].Name : null;
+        }
+
+        private static EngineOptions ReadOptions()
+        {
+            var s = Setting.Values;
+            return new EngineOptions
+            {
+                EdgeSwitching = (EasyMouseOption)s.EasyMouse switch
+                {
+                    EasyMouseOption.Disable => EdgeSwitching.Off,
+                    EasyMouseOption.Ctrl => EdgeSwitching.WithCtrl,
+                    EasyMouseOption.Shift => EdgeSwitching.WithShift,
+                    _ => EdgeSwitching.Always,
+                },
+                WrapMouse = s.MatrixCircle,
+                HideMouseAtEdge = s.HideMouse,
+                BlockCorners = s.BlockMouseAtCorners,
+                MoveRelatively = s.MoveMouseRelatively,
+                ShareClipboard = s.ShareClipboard,
+                TransferFiles = s.TransferFile,
+                DrawMouseCursor = s.DrawMouse,
+                BlockScreenSaver = s.BlockScreenSaver,
+                SameSubnetOnly = s.SameSubNetOnly,
+                ValidateRemoteIp = s.ReverseLookup,
+                Shortcuts = new[]
+                {
+                    new Shortcut("Control all PCs at once", s.HotKeySwitch2AllPC?.ToString() ?? string.Empty),
+                    new Shortcut("Turn edge switching on or off", s.HotKeyToggleEasyMouse?.ToString() ?? string.Empty),
+                    new Shortcut("Lock all PCs", s.HotKeyLockMachine?.ToString() ?? string.Empty),
+                    new Shortcut("Reconnect", s.HotKeyReconnect?.ToString() ?? string.Empty),
+                }.Where(x => !string.IsNullOrWhiteSpace(x.Keys)).ToList(),
+            };
+        }
+    }
+}

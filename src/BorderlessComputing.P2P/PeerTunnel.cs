@@ -70,8 +70,23 @@ public static class PeerTunnel
         old?.DisposeAsync().AsTask().Wait(TimeSpan.FromSeconds(5));
     }
 
-    public static bool IsTunnelAddress(IPAddress? address) =>
-        address != null && address.AddressFamily == AddressFamily.InterNetwork && address.GetAddressBytes() is [127, 77, _, _];
+    public static TunnelStatus GetStatus() => Volatile.Read(ref current)?.GetStatus() ?? TunnelStatus.Off;
+
+    public static bool IsTunnelAddress(IPAddress? address)
+    {
+        if (address == null)
+        {
+            return false;
+        }
+
+        // Dual-stack listeners (like MWB's) report IPv4 peers as IPv4-mapped IPv6 (::ffff:127.77.x.y).
+        if (address.IsIPv4MappedToIPv6)
+        {
+            address = address.MapToIPv4();
+        }
+
+        return address.AddressFamily == AddressFamily.InterNetwork && address.GetAddressBytes() is [127, 77, _, _];
+    }
 
     /// <summary>The tunnel address for a peer with a live direct link, by MWB machine name.</summary>
     public static bool TryGetTunnelAddress(string machineName, out IPAddress? address)

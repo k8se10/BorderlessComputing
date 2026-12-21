@@ -43,6 +43,26 @@ internal sealed class PeerLink : IAsyncDisposable
 
     public IPEndPoint Remote { get; }
 
+    /// <summary>Plain-language description of the path, for the UI.</summary>
+    public string PathDescription => IsPrivate(Remote.Address) ? "Same network" : "Direct over the internet";
+
+    private static bool IsPrivate(IPAddress address)
+    {
+        if (address.IsIPv4MappedToIPv6)
+        {
+            address = address.MapToIPv4();
+        }
+
+        if (IPAddress.IsLoopback(address) || address.IsIPv6LinkLocal || address.IsIPv6SiteLocal || address.IsIPv6UniqueLocal)
+        {
+            return true;
+        }
+
+        byte[] b = address.GetAddressBytes();
+        return address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork
+            && (b[0] == 10 || (b[0] == 172 && b[1] >= 16 && b[1] <= 31) || (b[0] == 192 && b[1] == 168) || (b[0] == 100 && b[1] >= 64 && b[1] <= 127) || (b[0] == 169 && b[1] == 254));
+    }
+
     public bool IsAlive => !closed.IsCancellationRequested;
 
     /// <summary>Raised once, when the connection dies (idle timeout, peer closed, network gone).</summary>

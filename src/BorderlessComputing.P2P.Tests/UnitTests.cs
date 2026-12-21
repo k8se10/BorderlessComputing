@@ -126,6 +126,7 @@ public sealed class PairingAndPunchTests
     public void TunnelAddressesAreRecognised()
     {
         Assert.IsTrue(PeerTunnel.IsTunnelAddress(IPAddress.Parse("127.77.0.1")));
+        Assert.IsTrue(PeerTunnel.IsTunnelAddress(IPAddress.Parse("::ffff:127.77.0.1")), "dual-stack listeners report mapped addresses");
         Assert.IsFalse(PeerTunnel.IsTunnelAddress(IPAddress.Parse("127.0.0.1")));
         Assert.IsFalse(PeerTunnel.IsTunnelAddress(IPAddress.Parse("192.168.1.1")));
     }

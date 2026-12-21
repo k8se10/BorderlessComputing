@@ -36,6 +36,12 @@ public sealed class P2PConfig
         return new P2PConfig();
     }
 
+    public void Save(string path)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, JsonSerializer.Serialize(this, new JsonSerializerOptions(P2PJson.Options) { WriteIndented = true }));
+    }
+
     public bool TryGetRelayUri(out Uri? uri)
     {
         uri = null;

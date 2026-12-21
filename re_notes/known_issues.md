@@ -6,7 +6,8 @@
 | #2 | Peer pipe signing check falls back to "unsigned is fine" | Open |
 | #3 | No direct path when both NATs are symmetric with random ports | Open |
 | #4 | Mouse moves share a reliable stream with everything else | Open |
-| #5 | P2P transport not yet verified between two real PCs | Open |
+| #5 | P2P transport not yet verified between two real PCs | Partially Resolved |
+| #6 | Settings saves silently lost; own saves re-read and raced | Resolved |
 
 ---
 
@@ -42,8 +43,18 @@ The tunnel carries each MWB connection as one reliable, ordered QUIC stream. On 
 
 ## issue #5 — P2P transport not yet verified between two real PCs
 
-**Status:** Open
+**Status:** Partially Resolved
+
+**2026-12-21, single-PC test with a simulated peer.** The real `BorderlessComputing.exe` ran on the dev PC against `BorderlessComputing.SimPeer`, a headless second PC that speaks MWB's real protocol (it compiles MWB's own packet and `AuthenticatedStream` sources), through a local `cf dev` relay. Verified: relay discovery, authenticated hole punch (about 0.1 s), QUIC link (about 0.25 s), MWB's encrypted handshake in both directions (about 50 ms), switching at the screen edge in both directions, mouse moves and clicks reaching the peer, `ReleaseAllKeys` on switching back, clipboard text push, and automatic reconnect after an app restart (about 0.5 s). Still to verify: keyboard input, a second real PC, a real internet path (the test used a same-machine LAN candidate), and the reference hotspot setup.
 
 The transport passes 13 automated tests: unit tests, a real hole punch plus QUIC loopback, certificate-pinning rejection, and a full two-manager run through a local copy of the relay that tunnels a socket end to end. The app-level path (MWB dialling a peer through the tunnel, switching machines, clipboard) has not run between two real machines yet. Per the production-readiness rules, it isn't done until it has, including on the reference hotspot setup.
 
 **To test:** deploy the relay, then on both PCs set `%LOCALAPPDATA%\BorderlessComputing\p2p.json` to `{"enabled": true, "relayUrl": "https://<relay>"}`. Use the same security key on both and add each PC's name to the other's machine matrix, as with normal MWB.
+
+## issue #6 — Settings saves silently lost; own saves re-read and raced
+
+**Status:** Resolved
+
+**Root cause (upstream).** `Settings.SaveSettingsToJson` retries a failed write up to 5 times, but it called `SettingsUtils.SaveSettings`, which logs and swallows `IOException`. The retry loop never ran, and a save that hit a sharing violation was lost. MWB's settings watcher also re-read the file after every one of its own saves. With heartbeats saving every couple of seconds, that read kept colliding with the next write (41 failures in 40 s), and a reload could restore an older layout (seen as an empty machine matrix).
+
+**Fix (2026-12-21, `Class/Setting.cs`, marked `// Borderless Computing:`).** Saves use `SaveSettingsOrThrow`, so the existing retries work. The watcher skips reloading when the file matches the JSON we last wrote, and still reloads external edits. Result: 2 transient failures in 40 s, both retried. A candidate to propose upstream.

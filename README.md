@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logo.png" alt="Borderless Computing logo" width="320">
+</p>
+
 # Borderless Computing
 
 Use one mouse and keyboard across several PCs, **even when they're on different networks**.
@@ -22,6 +26,9 @@ them **peer-to-peer over the internet**:
 | `src/BorderlessComputing.Helper` | Clipboard and drag-and-drop helper process |
 | `src/BorderlessComputing.P2P` | Peer-to-peer transport: rendezvous client, NAT traversal, QUIC tunnel |
 | `src/BorderlessComputing.P2P.Tests` | Transport tests (unit, loopback QUIC, end-to-end through a relay) |
+| `src/BorderlessComputing.UI` | The app's interface (WPF, brand theme). Talks to the engine through `IEngine` |
+| `src/BorderlessComputing.UI.Preview` | Runs the interface with sample data, or renders each page to PNG (`--render <folder>`) |
+| `src/BorderlessComputing.SimPeer` | Test tool: a simulated second PC for testing the real app on one machine |
 | `src/BorderlessComputing.Service` | Optional Windows service (forked, not wired up yet) |
 | `src/Compat` | The few PowerToys pieces MWB needed, vendored or stubbed |
 | `relay/` | Cloudflare Worker: rendezvous and signalling only (optional TURN credentials, off by default) |
@@ -54,10 +61,25 @@ dotnet test src/BorderlessComputing.P2P.Tests -c Debug -p:Platform=x64
 $env:BC_TEST_RELAY_URL = "http://localhost:8787"; dotnet test src/BorderlessComputing.P2P.Tests -c Debug -p:Platform=x64
 ```
 
+## Testing on one PC
+
+`BorderlessComputing.SimPeer` acts as a second PC. It joins over the P2P transport, speaks MWB's protocol, and prints the mouse, keyboard and clipboard traffic it receives.
+
+```powershell
+cd relay; npx cf dev --port 8787            # local relay (leave running)
+$key = "<16+ character test key>"
+artifacts\bin\Debug\BorderlessComputing.SimPeer.exe --write-host-config --relay http://localhost:8787 --key $key
+artifacts\bin\Debug\BorderlessComputing.exe
+artifacts\bin\Debug\BorderlessComputing.SimPeer.exe --relay http://localhost:8787 --key $key --name SIM-PC
+```
+
+`--write-host-config` only writes settings when none exist yet. Add `SIM-PC` to the layout (it's auto-added when the layout is empty), then push the mouse past the edge.
+
 ## Status
 
 Pre-alpha. The standalone fork and the peer-to-peer transport build and pass their automated tests. The
-internet path has not yet been verified between two real PCs. Known limits are tracked in
+real app has been verified end to end against a simulated second PC on one machine. It has not yet been
+verified between two real PCs. Known limits are tracked in
 [re_notes/known_issues.md](re_notes/known_issues.md).
 
 ## License and credits

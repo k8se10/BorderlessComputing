@@ -1,0 +1,95 @@
+<UserControl x:Class="BorderlessComputing.UI.Views.SettingsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:BorderlessComputing.UI.Controls">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,8,0">
+        <StackPanel Margin="0,0,0,32">
+            <TextBlock Text="Settings" Style="{StaticResource PageTitle}" />
+            <TextBlock Text="Changes apply instantly on every connected PC." Style="{StaticResource PageSubtitle}" />
+
+            <TextBlock Text="Switching" Style="{StaticResource SectionTitle}" Margin="4,26,0,10" />
+            <Border Style="{StaticResource StaticCard}" Padding="8">
+                <StackPanel>
+                    <c:SettingRow Glyph="&#xE962;" Title="Switch PCs at screen edges" Description="When moving the pointer past an edge takes you to the next PC.">
+                        <Border Background="{StaticResource NavyBrush}" CornerRadius="10" Padding="3" BorderBrush="{StaticResource StrokeBrush}" BorderThickness="1">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton Style="{StaticResource Segment}" GroupName="Edge" IsChecked="{Binding EdgeAlways}" Content="Always" />
+                                <RadioButton Style="{StaticResource Segment}" GroupName="Edge" IsChecked="{Binding EdgeCtrl}" Content="Hold Ctrl" />
+                                <RadioButton Style="{StaticResource Segment}" GroupName="Edge" IsChecked="{Binding EdgeShift}" Content="Hold Shift" />
+                                <RadioButton Style="{StaticResource Segment}" GroupName="Edge" IsChecked="{Binding EdgeOff}" Content="Off" />
+                            </StackPanel>
+                        </Border>
+                    </c:SettingRow>
+                    <c:SettingRow Glyph="&#xE8EE;" Title="Wrap around" Description="Going past the last PC brings you back to the first.">
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding WrapMouse}" />
+                    </c:SettingRow>
+                    <c:SettingRow Glyph="&#xE740;" Title="Don't switch at corners" Description="Avoids accidental switches when reaching for corner buttons.">
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding BlockCorners}" />
+                    </c:SettingRow>
+                    <c:SettingRow Glyph="&#xE7C9;" Title="Park the pointer at the edge" Description="Hide this PC's pointer at the screen edge while you control another PC.">
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding HideMouseAtEdge}" />
+                    </c:SettingRow>
+                    <c:SettingRow Glyph="&#xE8AB;" Title="Relative mouse movement" Description="Try this if the pointer jumps between PCs with different screen sizes or scaling.">
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding MoveRelatively}" />
+                    </c:SettingRow>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="Clipboard and files" Style="{StaticResource SectionTitle}" Margin="4,26,0,10" />
+            <Border Style="{StaticResource StaticCard}" Padding="8">
+                <StackPanel>
+                    <c:SettingRow Glyph="&#xE77F;" Title="Share clipboard" Description="Copy on one PC, paste on another. Text and images.">
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShareClipboard}" />
+                    </c:SettingRow>
+                    <c:SettingRow Glyph="&#xE8B7;" Title="Transfer files" Description="Copy a file on one PC and paste it on another." IsEnabled="{Binding ShareClipboard}">
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding TransferFiles}" />
+                    </c:SettingRow>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="Display" Style="{StaticResource SectionTitle}" Margin="4,26,0,10" />
+            <Border Style="{StaticResource StaticCard}" Padding="8">
+                <StackPanel>
+                    <c:SettingRow Glyph="&#xE8B0;" Title="Show a pointer on mouseless PCs" Description="Draws a cursor on PCs that have no mouse plugged in.">
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding DrawMouseCursor}" />
+                    </c:SettingRow>
+                    <c:SettingRow Glyph="&#xE708;" Title="Keep other PCs awake" Description="Stops screen savers on the PCs you're using.">
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding BlockScreenSaver}" />
+                    </c:SettingRow>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="Local network" Style="{StaticResource SectionTitle}" Margin="4,26,0,10" />
+            <Border Style="{StaticResource StaticCard}" Padding="8">
+                <StackPanel>
+                    <c:SettingRow Glyph="&#xE839;" Title="Same subnet only" Description="Only connect to PCs on this subnet over the local network. Internet links aren't affected.">
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding SameSubnetOnly}" />
+                    </c:SettingRow>
+                    <c:SettingRow Glyph="&#xE72E;" Title="Verify PC addresses" Description="Check that a PC's name matches its network address before connecting locally.">
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ValidateRemoteIp}" />
+                    </c:SettingRow>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="Shortcuts" Style="{StaticResource SectionTitle}" Margin="4,26,0,10" />
+            <Border Style="{StaticResource StaticCard}" Padding="20,10">
+                <ItemsControl ItemsSource="{Binding Shortcuts}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding Action}" Style="{StaticResource Body}" VerticalAlignment="Center" />
+                                <Border Grid.Column="1" CornerRadius="7" Background="{StaticResource NavyBrush}" BorderBrush="{StaticResource StrokeBrush}" BorderThickness="1" Padding="10,4">
+                                    <TextBlock Text="{Binding Keys}" FontFamily="Cascadia Mono, Consolas" FontSize="12.5" Foreground="{StaticResource OrangeBrush}" />
+                                </Border>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
