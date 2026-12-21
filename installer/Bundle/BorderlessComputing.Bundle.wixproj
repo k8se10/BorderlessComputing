@@ -1,0 +1,22 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+  <!--
+    Borderless Computing setup (WiX Burn bundle): installs the game-device prerequisites when they're missing
+    (ViGEmBus, HidHide: official signed installers, downloaded and checked by build-release.ps1), then the MSI.
+  -->
+  <PropertyGroup>
+    <OutputName>BorderlessComputing-$(ProductVersionLabel)-x64-setup</OutputName>
+    <OutputType>Bundle</OutputType>
+    <Platform>x64</Platform>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <ProductVersionLabel Condition="'$(ProductVersionLabel)' == ''">0.5.3-beta</ProductVersionLabel>
+    <ProductVersion Condition="'$(ProductVersion)' == ''">0.5.3</ProductVersion>
+    <MsiPath Condition="'$(MsiPath)' == ''">$(MSBuildThisFileDirectory)..\..\artifacts\release\BorderlessComputing-$(ProductVersionLabel)-x64.msi</MsiPath>
+    <PrereqDir Condition="'$(PrereqDir)' == ''">$(MSBuildThisFileDirectory)..\prereqs</PrereqDir>
+    <DefineConstants>ProductVersion=$(ProductVersion);MsiPath=$(MsiPath);PrereqDir=$(PrereqDir)</DefineConstants>
+    <OutputPath>$(MSBuildThisFileDirectory)..\..\artifacts\release\</OutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="WixToolset.Bal.wixext" Version="5.0.2" />
+    <PackageReference Include="WixToolset.Util.wixext" Version="5.0.2" />
+  </ItemGroup>
+</Project>

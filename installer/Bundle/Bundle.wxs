@@ -1,0 +1,46 @@
+<!-- Borderless Computing setup: prerequisites for sharing game controllers across PCs, then the app. -->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
+  <Bundle Name="Borderless Computing"
+          Manufacturer="Borderless Computing"
+          Version="$(ProductVersion)"
+          UpgradeCode="C9ACF17B-8F21-4D52-9871-66DBC6BE9FE7"
+          IconSourceFile="..\..\src\BorderlessComputing\Logo.ico"
+          AboutUrl="https://github.com/k8se10/BorderlessComputing">
+
+    <BootstrapperApplication>
+      <bal:WixStandardBootstrapperApplication Theme="hyperlinkLicense"
+                                              LicenseUrl="https://github.com/k8se10/BorderlessComputing/blob/main/NOTICE.md"
+                                              ShowVersion="yes" />
+    </BootstrapperApplication>
+
+    <!-- Already installed (for example by DSX or DS4Windows)? Then leave it alone. -->
+    <util:RegistrySearch Id="FindViGEmBus" Root="HKLM" Key="SYSTEM\CurrentControlSet\Services\ViGEmBus" Result="exists" Variable="ViGEmBusPresent" Bitness="always64" />
+    <util:RegistrySearch Id="FindHidHide" Root="HKLM" Key="SYSTEM\CurrentControlSet\Services\HidHide" Result="exists" Variable="HidHidePresent" Bitness="always64" />
+
+    <Chain>
+      <!-- ViGEmBus 1.22.0 (BSD-3-Clause, Nefarius Software Solutions e.U.): virtual game controllers. -->
+      <ExePackage Id="ViGEmBus"
+                  SourceFile="$(PrereqDir)\ViGEmBus_1.22.0_x64_x86_arm64.exe"
+                  DisplayName="ViGEmBus (virtual game controllers)"
+                  DetectCondition="ViGEmBusPresent"
+                  InstallArguments="/exenoui /qn /norestart"
+                  PerMachine="yes" Permanent="yes" Vital="yes" />
+
+      <!-- HidHide 1.5.230 (MIT, Eric Korff de Gidts and Benjamin Hoeglinger-Stelzer): hides a shared controller
+           from games on its own PC while another PC is using it. May ask for a restart. -->
+      <ExePackage Id="HidHide"
+                  SourceFile="$(PrereqDir)\HidHide_1.5.230_x64.exe"
+                  DisplayName="HidHide (controller hiding)"
+                  DetectCondition="HidHidePresent"
+                  InstallArguments="/exenoui /qn /norestart"
+                  PerMachine="yes" Permanent="yes" Vital="yes" />
+
+      <!-- The app itself (per-user). BC_ALLOW_PROMPT lets the Mouse Without Borders takeover ask for admin rights. -->
+      <MsiPackage Id="BorderlessComputing" SourceFile="$(MsiPath)">
+        <MsiProperty Name="BC_ALLOW_PROMPT" Value="1" />
+      </MsiPackage>
+    </Chain>
+  </Bundle>
+</Wix>

@@ -1,4 +1,5 @@
-# Builds the Borderless Computing release: self-contained app, MSI installer, portable zip and checksums.
+# Builds the Borderless Computing release: self-contained app, MSI installer, setup bundle (with the game-device
+# prerequisites), portable zip and checksums.
 # Usage: pwsh ./build-release.ps1        Output: artifacts\release\
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
@@ -22,14 +23,35 @@ if ($LASTEXITCODE) { throw 'publish (helper) failed' }
 dotnet build installer/BorderlessComputing.Installer.wixproj -c Release -p:PublishDir=$publish -p:ProductVersionLabel=$label
 if ($LASTEXITCODE) { throw 'installer build failed' }
 
+# Game-device prerequisites for the setup bundle: official signed installers, pinned by SHA-256.
+$prereqs = Join-Path $PSScriptRoot 'installer\prereqs'
+New-Item -ItemType Directory -Force $prereqs | Out-Null
+$pinned = @(
+    @{ Repo = 'nefarius/ViGEmBus'; Tag = 'v1.22.0';   File = 'ViGEmBus_1.22.0_x64_x86_arm64.exe'; Sha = '89220a7865076b342892f98865f3499fb7c4cfd673159e89d352c360fd014c6a' },
+    @{ Repo = 'nefarius/HidHide';  Tag = 'v1.5.230.0'; File = 'HidHide_1.5.230_x64.exe';           Sha = 'f4bbbcb82e6258641b887c74bc81c4c5f66e4aa811808dfc304347687b7605f6' }
+)
+$sha = [System.Security.Cryptography.SHA256]::Create()
+function Get-Sha256($path) {
+    $stream = [System.IO.File]::OpenRead($path)
+    try { ([System.BitConverter]::ToString($sha.ComputeHash($stream))).Replace('-', '').ToLower() } finally { $stream.Dispose() }
+}
+foreach ($p in $pinned) {
+    $path = Join-Path $prereqs $p.File
+    if (-not (Test-Path $path)) {
+        gh release download $p.Tag --repo $p.Repo --pattern $p.File --dir $prereqs
+        if ($LASTEXITCODE) { throw "download of $($p.File) failed" }
+    }
+    if ((Get-Sha256 $path) -ne $p.Sha) { Remove-Item $path -Force; throw "$($p.File) does not match its pinned SHA-256" }
+}
+
+dotnet build installer/Bundle/BorderlessComputing.Bundle.wixproj -c Release -p:ProductVersionLabel=$label
+if ($LASTEXITCODE) { throw 'setup bundle build failed' }
+
 $zip = Join-Path $release "BorderlessComputing-$label-x64-portable.zip"
 if (Test-Path $zip) { Remove-Item $zip }
 Compress-Archive -Path (Join-Path $publish '*') -DestinationPath $zip
 
-$sha = [System.Security.Cryptography.SHA256]::Create()
-Get-ChildItem $release -File | Where-Object { $_.Extension -in '.msi', '.zip' } | ForEach-Object {
-    $stream = [System.IO.File]::OpenRead($_.FullName)
-    try { $hash = ([System.BitConverter]::ToString($sha.ComputeHash($stream))).Replace('-', '').ToLower() } finally { $stream.Dispose() }
-    "$hash  $($_.Name)"
+Get-ChildItem $release -File | Where-Object { $_.Extension -in '.msi', '.zip', '.exe' } | ForEach-Object {
+    "$(Get-Sha256 $_.FullName)  $($_.Name)"
 } | Set-Content (Join-Path $release 'SHA256SUMS.txt')
 Get-ChildItem $release -File | Format-Table Name, @{n='MB';e={[math]::Round($_.Length / 1MB, 1)}}

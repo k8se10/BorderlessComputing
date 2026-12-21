@@ -20,3 +20,4 @@ node_modules/
 # Internal steering docs (mirrored), never committed
 CLAUDE.md
 AGENTS.md
+installer/prereqs/

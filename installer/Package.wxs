@@ -57,8 +57,8 @@
     <CustomAction Id="ReplaceMwbSilent" Directory="INSTALLFOLDER" ExeCommand="&quot;[INSTALLFOLDER]BorderlessComputing.exe&quot; --replace-mwb --silent" Return="asyncNoWait" Impersonate="yes" />
     <CustomAction Id="LaunchApp" Directory="INSTALLFOLDER" ExeCommand="&quot;[INSTALLFOLDER]BorderlessComputing.exe&quot;" Return="asyncNoWait" Impersonate="yes" />
     <InstallExecuteSequence>
-      <Custom Action="ReplaceMwb" After="InstallFinalize" Condition="NOT REMOVE AND UILevel &gt; 3" />
-      <Custom Action="ReplaceMwbSilent" After="ReplaceMwb" Condition="NOT REMOVE AND UILevel &lt;= 3" />
+      <Custom Action="ReplaceMwb" After="InstallFinalize" Condition="NOT REMOVE AND (UILevel &gt; 3 OR BC_ALLOW_PROMPT = &quot;1&quot;)" />
+      <Custom Action="ReplaceMwbSilent" After="ReplaceMwb" Condition="NOT REMOVE AND UILevel &lt;= 3 AND NOT BC_ALLOW_PROMPT = &quot;1&quot;" />
       <Custom Action="LaunchApp" After="ReplaceMwbSilent" Condition="NOT REMOVE" />
     </InstallExecuteSequence>
   </Package>

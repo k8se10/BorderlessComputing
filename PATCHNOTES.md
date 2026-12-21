@@ -2,10 +2,14 @@
 
 ## v0.5.3 — Beta (in progress) — Replaces Mouse Without Borders
 
-**Summary:** The installer now takes over from Mouse Without Borders, so the two never fight over the same ports and input. Running both is what kept PCs offline in 0.5.1 (issue #10).
+**Summary:** The installer now takes over from Mouse Without Borders, so the two never fight over the same ports and input. Running both is what kept PCs offline in 0.5.1 (issue #10). A new setup program also includes the drivers that controller sharing will use.
 
 ### What's New
 1. **The installer replaces Mouse Without Borders.** It turns off PowerToys' Mouse Without Borders (restarting PowerToys, whose other tools stay as they were) and uninstalls the standalone Microsoft Garage version (Windows asks for admin rights once). On a silent install the standalone version is stopped but not removed.
+2. **One setup program with every prerequisite.** `BorderlessComputing-<version>-x64-setup.exe` installs ViGEmBus (virtual controllers) and HidHide (hides a shared controller from games on its own PC) if they're missing, then the app. It asks for admin rights once, only when it installs them, and skips them when they're already present (for example from DSX or DS4Windows). HidHide may ask for a restart. The plain `.msi` is still available.
+
+### Groundwork
+1. **Controller sharing feasibility (this PC, SCUF controller).** The app can read controllers in the background without taking them away from games (XInput and raw input). A ViGEmBus virtual controller appeared to games in 13 ms, read back exactly through XInput, and passed rumble back. HidHide hid the real controller from XInput and Windows.Gaming.Input apps while the app still saw it. Raw input isn't hidden by HidHide.
 
 ### Documentation
 1. **Issue #10 confirmed.** On the second PC, the original Mouse Without Borders holding ports 15100/15101 was the cause. With 0.5.2 the PCs connected.

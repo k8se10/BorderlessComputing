@@ -21,7 +21,7 @@
 
 ## Get started
 
-1. **Install** the latest `BorderlessComputing-…-x64.msi` from [Releases](https://github.com/k8se10/BorderlessComputing/releases) on each PC. It installs for your user only (no admin prompt) and starts with Windows. The beta isn't code-signed yet, so SmartScreen may ask you to confirm: **More info**, then **Run anyway**.
+1. **Install** the latest `BorderlessComputing-…-x64-setup.exe` from [Releases](https://github.com/k8se10/BorderlessComputing/releases) on each PC. It includes everything: the app, plus ViGEmBus and HidHide for controller sharing (coming next). Those two install only if they're missing, with one admin prompt. The app itself installs for your user and starts with Windows. The plain `.msi` installs the app alone, with no admin prompt. The beta isn't code-signed yet, so SmartScreen may ask you to confirm: **More info**, then **Run anyway**.
 2. **Add a PC:** click an open spot on the **Devices** page. Enter that PC's code here, or this PC's code there. PCs with the same code find each other on any network and appear by themselves.
 3. **Arrange** them to match your desk, then push the mouse past a screen edge.
 
@@ -35,7 +35,7 @@ Mouse Without Borders came out of Microsoft Garage in 2011. It's still brilliant
 
 ## Credits
 
-Built on [Mouse Without Borders](https://github.com/microsoft/PowerToys/tree/main/src/modules/MouseWithoutBorders) by Truong Do and Microsoft Garage, MIT licence (see [NOTICE.md](NOTICE.md)). Cards set in [Isotherm Sans](https://github.com/k8se10/isotherm-sans). The name was inspired by Borderless Gaming. Not affiliated with Microsoft, PowerToys or Borderless Gaming.
+Built on [Mouse Without Borders](https://github.com/microsoft/PowerToys/tree/main/src/modules/MouseWithoutBorders) by Truong Do and Microsoft Garage, MIT licence (see [NOTICE.md](NOTICE.md)). The setup includes [ViGEmBus](https://github.com/nefarius/ViGEmBus) (BSD-3-Clause) and [HidHide](https://github.com/nefarius/HidHide) (MIT) by Nefarius Software Solutions. Cards set in [Isotherm Sans](https://github.com/k8se10/isotherm-sans). The name was inspired by Borderless Gaming. Not affiliated with Microsoft, PowerToys or Borderless Gaming.
 
 <p align="center">
 <a href="https://www.youtube.com/@officialk8yt"><img src="https://img.shields.io/badge/OfficialK8-ff4b3e?style=for-the-badge&logo=youtube&logoColor=0f1214" alt="OfficialK8 on YouTube"></a>
