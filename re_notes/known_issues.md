@@ -144,3 +144,5 @@ Suggested by the user (2026-12-21): drag a window off one PC's screen and have i
 **Status:** Roadmap Idea
 
 Suggested by the user (2026-12-21): consolidate all your PCs into one large, modular "mega PC". Each keeps its own OS, but together they act as one machine, as long as they're on and networked. Building blocks this project already has or plans: one mouse, keyboard and clipboard (done), shared game controllers (v0.5.3), file transfer, windows across PCs (issue #13). Later layers could include shared audio, a launcher that runs an app on whichever PC suits it, and shared storage. Each layer stays peer-to-peer, per the locked architecture.
+
+**Design note (user, 2026-12-21):** Windows already has much of the plumbing (network drives, SMB shares, RDP and RemoteApp, audio redirection). Prefer using it over rebuilding it. Borderless Computing's part is making it work across networks over the direct link, and setting it up automatically. To verify before relying on it: SMB client alternative ports on Windows 11 (to route SMB through the tunnel), and RemoteApp on client editions (unofficial).
