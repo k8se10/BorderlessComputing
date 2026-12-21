@@ -1,0 +1,20 @@
+# Build output
+bin/
+obj/
+artifacts/
+*.user
+.vs/
+
+# Upstream reference checkout (PowerToys sparse clone), not part of this repo
+upstream/
+
+# Cloudflare / Node
+node_modules/
+.cloudflare/
+.wrangler/
+.dev.vars
+.env
+
+# Internal steering docs (mirrored), never committed
+CLAUDE.md
+AGENTS.md

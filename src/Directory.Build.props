@@ -1,0 +1,19 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <LangVersion>latest</LangVersion>
+    <Platforms>x64;ARM64</Platforms>
+    <Product>Borderless Computing</Product>
+    <Company>Borderless Computing</Company>
+    <Copyright>Copyright (C) Microsoft Corporation and Borderless Computing contributors. MIT License.</Copyright>
+    <NeutralLanguage>en-US</NeutralLanguage>
+    <Nullable>disable</Nullable>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <NoWarn>$(NoWarn);CA1416;SYSLIB1054;WFO1000</NoWarn>
+    <!-- App, helper and service go into one folder so they can find each other at runtime. -->
+    <OutputPath Condition="'$(OutputType)' != 'Library' or '$(MSBuildProjectName)' == 'BorderlessComputing.Compat'">$(MSBuildThisFileDirectory)..\artifacts\bin\$(Configuration)\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+  </PropertyGroup>
+</Project>

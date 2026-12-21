@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The few PowerToys types MWB needs: vendored settings classes (MIT) plus no-op stand-ins. -->
+  <PropertyGroup>
+    <RootNamespace>Microsoft.PowerToys.Settings.UI.Library</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="System.IO.Abstractions" Version="23.1.1" />
+  </ItemGroup>
+</Project>
