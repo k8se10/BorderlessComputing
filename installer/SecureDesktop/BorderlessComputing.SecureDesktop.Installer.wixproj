@@ -1,0 +1,15 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+  <!-- Borderless Computing Secure Desktop service: per machine, Program Files, LocalSystem. Chained by the setup bundle. -->
+  <PropertyGroup>
+    <OutputName>BorderlessComputing-SecureDesktop-$(ProductVersionLabel)-x64</OutputName>
+    <OutputType>Package</OutputType>
+    <Platform>x64</Platform>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <ProductVersionLabel Condition="'$(ProductVersionLabel)' == ''">0.5.3-beta</ProductVersionLabel>
+    <ProductVersion Condition="'$(ProductVersion)' == ''">0.5.3</ProductVersion>
+    <PublishDir Condition="'$(PublishDir)' == ''">$(MSBuildThisFileDirectory)..\..\artifacts\publish\SecureDesktop</PublishDir>
+    <DefineConstants>PublishDir=$(PublishDir);ProductVersion=$(ProductVersion)</DefineConstants>
+    <SuppressIces>ICE61</SuppressIces>
+    <OutputPath>$(MSBuildThisFileDirectory)..\..\artifacts\installer-parts\</OutputPath>
+  </PropertyGroup>
+</Project>

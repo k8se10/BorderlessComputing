@@ -51,6 +51,12 @@ public sealed record EngineOptions
     /// <summary>Game controllers follow the active PC: plugged into one PC, usable on whichever PC you're on.</summary>
     public bool ShareControllers { get; init; } = true;
 
+    /// <summary>Other PCs can answer UAC prompts and the lock screen on this PC (needs the Secure Desktop service).</summary>
+    public bool SecureDesktopControl { get; init; } = true;
+
+    /// <summary>Why secure-desktop control can't work on this PC (plain words), or null. Read-only status.</summary>
+    public string? SecureDesktopProblem { get; init; }
+
     /// <summary>Why controller sharing can't fully work on this PC (plain words), or null. Read-only status.</summary>
     public string? ControllersProblem { get; init; }
 

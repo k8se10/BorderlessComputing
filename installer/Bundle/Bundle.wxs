@@ -10,8 +10,9 @@
           AboutUrl="https://github.com/k8se10/BorderlessComputing">
 
     <BootstrapperApplication>
-      <bal:WixStandardBootstrapperApplication Theme="hyperlinkLicense"
-                                              LicenseUrl="https://github.com/k8se10/BorderlessComputing/blob/main/NOTICE.md"
+      <!-- The notice page must be accepted before installing: it states what the Secure Desktop service allows. -->
+      <bal:WixStandardBootstrapperApplication Theme="rtfLicense"
+                                              LicenseFile="Notice.rtf"
                                               ShowVersion="yes" />
     </BootstrapperApplication>
 
@@ -38,6 +39,9 @@
                   DetectCondition="HidHidePresent"
                   InstallArguments="/exenoui /qn /norestart"
                   PerMachine="yes" Permanent="yes" Vital="yes" Cache="remove" />
+
+      <!-- Secure Desktop service (per machine, Program Files): other PCs can answer UAC prompts and the lock screen. -->
+      <MsiPackage Id="SecureDesktop" SourceFile="$(SecureDesktopMsiPath)" />
 
       <!-- The app itself (per-user). BC_ALLOW_PROMPT lets the Mouse Without Borders takeover ask for admin rights. -->
       <MsiPackage Id="BorderlessComputing" SourceFile="$(MsiPath)">

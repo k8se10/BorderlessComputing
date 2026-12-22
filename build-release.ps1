@@ -48,6 +48,14 @@ foreach ($p in $pinned) {
     if ((Get-Sha256 $path) -ne $p.Sha) { Remove-Item $path -Force; throw "$($p.File) does not match its pinned SHA-256" }
 }
 
+# Secure Desktop service: one self-contained, single-file exe in Program Files, installed by its own per-machine MSI.
+$sdPublish = Join-Path $PSScriptRoot 'artifacts\publish\SecureDesktop'
+if (Test-Path $sdPublish) { Remove-Item $sdPublish -Recurse -Force }
+dotnet publish src/BorderlessComputing.SecureDesktop/BorderlessComputing.SecureDesktop.csproj -c Release -r win-x64 --self-contained true -p:Platform=x64 "-p:FileVersion=$fileVersion" -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -p:SatelliteResourceLanguages=en -o $sdPublish
+if ($LASTEXITCODE) { throw 'publish (secure desktop) failed' }
+dotnet build installer/SecureDesktop/BorderlessComputing.SecureDesktop.Installer.wixproj -c Release -p:PublishDir=$sdPublish -p:ProductVersionLabel=$label
+if ($LASTEXITCODE) { throw 'secure desktop installer build failed' }
+
 dotnet build installer/Bundle/BorderlessComputing.Bundle.wixproj -c Release -p:ProductVersionLabel=$label
 if ($LASTEXITCODE) { throw 'setup bundle build failed' }
 

@@ -1,0 +1,15 @@
+{\rtf1\ansi\deff0{\fonttbl{\f0 Segoe UI;}}\fs18
+\b Borderless Computing - please read before installing\b0\par\par
+Borderless Computing shares one mouse, keyboard, clipboard and game controllers between your PCs, directly over your network or the internet.\par\par
+\b What this setup installs\b0\par\par
+- Borderless Computing for your user account, starting with Windows.\par\par
+- If they're missing: ViGEmBus (virtual game controllers, BSD-3-Clause) and HidHide (controller hiding, MIT), by Nefarius Software Solutions.\par\par
+- The Borderless Computing Secure Desktop service, in Program Files, running as LocalSystem. Windows asks for administrator rights once.\par\par
+\b What the Secure Desktop service means for security\b0\par\par
+UAC prompts and the lock screen run on Windows' secure desktop, which normally blocks other programs from clicking or typing there. This service lets your paired PCs click and type into UAC prompts and the lock screen on this PC, like Microsoft's Mouse Without Borders in service mode. That means:\par\par
+- Anyone using one of your paired PCs can approve UAC prompts on this PC.\par\par
+- Any program running as you on a paired PC that can read your pairing code could connect as one of your PCs and approve its own UAC prompt, gaining administrator rights without you clicking anything.\par\par
+You can turn this off at any time in Settings: Control UAC prompts and the lock screen. Uninstalling Borderless Computing removes the service.\par\par
+\b License\b0\par\par
+Borderless Computing is a fork of Mouse Without Borders (Microsoft PowerToys), MIT License. Full notices: https://github.com/k8se10/BorderlessComputing/blob/main/NOTICE.md\par\par
+}

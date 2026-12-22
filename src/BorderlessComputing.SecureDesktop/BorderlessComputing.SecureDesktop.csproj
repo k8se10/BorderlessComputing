@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Borderless Computing secure-desktop service and helper (one exe, two roles). Installed per machine in Program Files
+    by its own MSI (installer/SecureDesktop). The service runs as LocalSystem and only starts the helper on the
+    secure desktop (UAC prompts, lock screen). The helper only injects mouse and keyboard input passed to it by the
+    signed-in user's Borderless Computing over a local pipe. No network, no UI, no settings parsing as SYSTEM.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>BorderlessComputing.SecureDesktop</AssemblyName>
+    <RootNamespace>BorderlessComputing.SecureDesktop</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ApplicationIcon>..\BorderlessComputing\Logo.ico</ApplicationIcon>
+    <!-- Its own output folder: it's installed separately, not next to the app. -->
+    <OutputPath>$(MSBuildThisFileDirectory)..\..\artifacts\bin-securedesktop\$(Configuration)\</OutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.0" />
+  </ItemGroup>
+</Project>

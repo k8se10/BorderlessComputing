@@ -1022,6 +1022,31 @@ namespace MouseWithoutBorders.Class
 
         internal int TcpPort => _properties.TCPPort.Value;
 
+        // Borderless Computing: see SecureDesktopClient.
+        internal bool SecureDesktopControl
+        {
+            get
+            {
+                lock (_loadingSettingsLock)
+                {
+                    return _properties.SecureDesktopControl;
+                }
+            }
+
+            set
+            {
+                lock (_loadingSettingsLock)
+                {
+                    _properties.SecureDesktopControl = value;
+                }
+
+                if (!PauseInstantSaving)
+                {
+                    SaveSettings();
+                }
+            }
+        }
+
         // Borderless Computing: see GamepadShare.
         internal bool ShareControllers
         {

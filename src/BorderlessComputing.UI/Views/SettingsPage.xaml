@@ -26,6 +26,21 @@
                     <c:SettingRow Glyph="&#xE945;" Title="Gaming mode" Description="Checks for games holding the mouse 3x as often, so Alt+Tab, switching and raw movement react 3x faster. Uses a little more CPU.">
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding GamingMode}" IsEnabled="{Binding RespectMouseCapture}" />
                     </c:SettingRow>
+                    <c:SettingRow Glyph="&#xE72E;" Title="Control UAC prompts and the lock screen" Description="Other PCs can click and type into UAC prompts and the lock screen on this PC, like Mouse Without Borders' service mode. Paired PCs, and any program on this PC that can read your pairing code, could also approve UAC prompts.">
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding SecureDesktopControl}" />
+                    </c:SettingRow>
+                    <TextBlock Text="{Binding SecureDesktopProblem}" TextWrapping="Wrap" Margin="56,0,16,10" Foreground="{StaticResource WarningBrush}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasSecureDesktopProblem}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
                     <c:SettingRow Glyph="&#xE8EE;" Title="Wrap around" Description="Going past the last PC brings you back to the first.">
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding WrapMouse}" />
                     </c:SettingRow>

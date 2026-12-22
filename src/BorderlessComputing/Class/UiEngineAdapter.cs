@@ -105,6 +105,7 @@ namespace MouseWithoutBorders.Class
             Setting.Values.MoveMouseRelatively = o.MoveRelatively;
             Setting.Values.RespectMouseCapture = o.RespectMouseCapture;
             Setting.Values.GamingMode = o.GamingMode;
+            Setting.Values.SecureDesktopControl = o.SecureDesktopControl;
             if (Setting.Values.ShareControllers != o.ShareControllers)
             {
                 Setting.Values.ShareControllers = o.ShareControllers;
@@ -282,6 +283,8 @@ namespace MouseWithoutBorders.Class
                 RespectMouseCapture = s.RespectMouseCapture,
                 GamingMode = s.GamingMode,
                 ShareControllers = s.ShareControllers,
+                SecureDesktopControl = s.SecureDesktopControl,
+                SecureDesktopProblem = s.SecureDesktopControl ? SecureDesktopClient.Problem : null,
                 ControllersProblem = s.ShareControllers ? GamepadShare.Problem : null,
                 ShareClipboard = s.ShareClipboard,
                 TransferFiles = s.TransferFile,

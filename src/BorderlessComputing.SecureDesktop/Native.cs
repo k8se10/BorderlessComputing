@@ -1,0 +1,256 @@
+// Copyright (c) Microsoft Corporation and Borderless Computing contributors
+// Licensed under the MIT license. See the LICENSE file in the project root.
+
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Security.Principal;
+using System.Text;
+
+namespace BorderlessComputing.SecureDesktop
+{
+    internal static class Native
+    {
+        private const uint MaximumAllowed = 0x02000000;
+        private const uint TokenAllAccessNeeded = 0x0020 | 0x0008 | 0x0002 | 0x0001 | 0x0100 | 0x00020000 | 0x00020000 | 0x0080;
+        private const uint CreateUnicodeEnvironment = 0x00000400;
+        private const uint CreateNoWindow = 0x08000000;
+        private const uint DesktopReadObjects = 0x0001;
+        private const int UoiName = 2;
+
+        /// <summary>
+        /// Starts a process as SYSTEM on a desktop of a session, using a copy of that session's winlogon token.
+        /// Adapted from Mouse Without Borders' service (NativeMethods.CreateProcessAsSystemAccountOnSpecificDesktop, MIT).
+        /// </summary>
+        internal static bool StartAsSystemOnDesktop(string commandLine, string desktop, int sessionId)
+        {
+            Process winlogon = Process.GetProcessesByName("winlogon").FirstOrDefault(p => p.SessionId == sessionId);
+            if (winlogon == null)
+            {
+                Log.Write($"No winlogon in session {sessionId}.");
+                return false;
+            }
+
+            IntPtr hProcess = IntPtr.Zero, hToken = IntPtr.Zero, hDup = IntPtr.Zero, env = IntPtr.Zero;
+            try
+            {
+                hProcess = OpenProcess(MaximumAllowed, false, (uint)winlogon.Id);
+                if (hProcess == IntPtr.Zero || !OpenProcessToken(hProcess, TokenAllAccessNeeded, out hToken))
+                {
+                    Log.Write($"OpenProcessToken failed: {Marshal.GetLastWin32Error()}.");
+                    return false;
+                }
+
+                var sa = new SECURITY_ATTRIBUTES { Length = Marshal.SizeOf<SECURITY_ATTRIBUTES>() };
+                if (!DuplicateTokenEx(hToken, MaximumAllowed, ref sa, 1 /* SecurityIdentification */, 1 /* TokenPrimary */, out hDup))
+                {
+                    Log.Write($"DuplicateTokenEx failed: {Marshal.GetLastWin32Error()}.");
+                    return false;
+                }
+
+                uint flags = CreateNoWindow;
+                if (CreateEnvironmentBlock(out env, hDup, false))
+                {
+                    flags |= CreateUnicodeEnvironment;
+                }
+
+                var si = new STARTUPINFO { cb = Marshal.SizeOf<STARTUPINFO>(), lpDesktop = "winsta0\\" + desktop };
+                if (!CreateProcessAsUser(hDup, null, commandLine, ref sa, ref sa, false, flags, env, AppContext.BaseDirectory, ref si, out PROCESS_INFORMATION pi))
+                {
+                    Log.Write($"CreateProcessAsUser failed: {Marshal.GetLastWin32Error()}.");
+                    return false;
+                }
+
+                CloseHandle(pi.hThread);
+                CloseHandle(pi.hProcess);
+                return true;
+            }
+            finally
+            {
+                if (env != IntPtr.Zero)
+                {
+                    DestroyEnvironmentBlock(env);
+                }
+
+                foreach (IntPtr h in new[] { hDup, hToken, hProcess })
+                {
+                    if (h != IntPtr.Zero)
+                    {
+                        CloseHandle(h);
+                    }
+                }
+            }
+        }
+
+        /// <summary>The SID of the user signed in to a session, or null.</summary>
+        internal static string SessionUserSid(int sessionId)
+        {
+            if (!WTSQueryUserToken((uint)sessionId, out IntPtr token))
+            {
+                return null;
+            }
+
+            try
+            {
+                using var identity = new WindowsIdentity(token);
+                return identity.User?.Value;
+            }
+            finally
+            {
+                CloseHandle(token);
+            }
+        }
+
+        internal static int ActiveConsoleSession => (int)WTSGetActiveConsoleSessionId();
+
+        internal static int SessionOfPipeClient(SafeHandle pipe)
+        {
+            if (!GetNamedPipeClientProcessId(pipe, out uint pid) || !ProcessIdToSessionId(pid, out uint session))
+            {
+                return -1;
+            }
+
+            return (int)session;
+        }
+
+        /// <summary>The name of the desktop currently receiving input ("Default", "Winlogon", ...), or "".</summary>
+        internal static string InputDesktopName()
+        {
+            IntPtr desk = OpenInputDesktop(0, false, DesktopReadObjects);
+            if (desk == IntPtr.Zero)
+            {
+                return string.Empty;
+            }
+
+            try
+            {
+                var buffer = new byte[256];
+                return GetUserObjectInformation(desk, UoiName, buffer, buffer.Length, out uint needed)
+                    ? Encoding.Unicode.GetString(buffer, 0, (int)Math.Max(0, Math.Min(needed, (uint)buffer.Length)) ).TrimEnd('\0')
+                    : string.Empty;
+            }
+            finally
+            {
+                CloseDesktop(desk);
+            }
+        }
+
+        internal static bool SendKey(ushort vk, ushort scan, uint flags)
+        {
+            var input = new INPUT { type = 1 };
+            input.u.ki = new KEYBDINPUT { wVk = vk, wScan = scan, dwFlags = flags };
+            return SendInput(1, [input], Marshal.SizeOf<INPUT>()) == 1;
+        }
+
+        internal static bool SendMouse(int dx, int dy, int data, uint flags)
+        {
+            var input = new INPUT { type = 0 };
+            input.u.mi = new MOUSEINPUT { dx = dx, dy = dy, mouseData = data, dwFlags = flags };
+            return SendInput(1, [input], Marshal.SizeOf<INPUT>()) == 1;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct SECURITY_ATTRIBUTES
+        {
+            public int Length;
+            public IntPtr lpSecurityDescriptor;
+            public bool bInheritHandle;
+        }
+
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        private struct STARTUPINFO
+        {
+            public int cb;
+            public string lpReserved;
+            public string lpDesktop;
+            public string lpTitle;
+            public int dwX, dwY, dwXSize, dwYSize, dwXCountChars, dwYCountChars, dwFillAttribute, dwFlags;
+            public short wShowWindow, cbReserved2;
+            public IntPtr lpReserved2, hStdInput, hStdOutput, hStdError;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct PROCESS_INFORMATION
+        {
+            public IntPtr hProcess, hThread;
+            public uint dwProcessId, dwThreadId;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct MOUSEINPUT
+        {
+            public int dx, dy, mouseData;
+            public uint dwFlags, time;
+            public IntPtr dwExtraInfo;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct KEYBDINPUT
+        {
+            public ushort wVk, wScan;
+            public uint dwFlags, time;
+            public IntPtr dwExtraInfo;
+        }
+
+        [StructLayout(LayoutKind.Explicit)]
+        private struct InputUnion
+        {
+            [FieldOffset(0)]
+            public MOUSEINPUT mi;
+            [FieldOffset(0)]
+            public KEYBDINPUT ki;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct INPUT
+        {
+            public uint type;
+            public InputUnion u;
+        }
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern IntPtr OpenProcess(uint access, bool inherit, uint pid);
+
+        [DllImport("advapi32.dll", SetLastError = true)]
+        private static extern bool OpenProcessToken(IntPtr process, uint access, out IntPtr token);
+
+        [DllImport("advapi32.dll", SetLastError = true)]
+        private static extern bool DuplicateTokenEx(IntPtr token, uint access, ref SECURITY_ATTRIBUTES sa, int impersonation, int tokenType, out IntPtr newToken);
+
+        [DllImport("userenv.dll", SetLastError = true)]
+        private static extern bool CreateEnvironmentBlock(out IntPtr env, IntPtr token, bool inherit);
+
+        [DllImport("userenv.dll", SetLastError = true)]
+        private static extern bool DestroyEnvironmentBlock(IntPtr env);
+
+        [DllImport("advapi32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+        private static extern bool CreateProcessAsUser(IntPtr token, string app, string cmd, ref SECURITY_ATTRIBUTES pa, ref SECURITY_ATTRIBUTES ta, bool inherit, uint flags, IntPtr env, string dir, ref STARTUPINFO si, out PROCESS_INFORMATION pi);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool CloseHandle(IntPtr handle);
+
+        [DllImport("kernel32.dll")]
+        private static extern uint WTSGetActiveConsoleSessionId();
+
+        [DllImport("wtsapi32.dll", SetLastError = true)]
+        private static extern bool WTSQueryUserToken(uint session, out IntPtr token);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool GetNamedPipeClientProcessId(SafeHandle pipe, out uint pid);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool ProcessIdToSessionId(uint pid, out uint session);
+
+        [DllImport("user32.dll", SetLastError = true)]
+        private static extern IntPtr OpenInputDesktop(uint flags, bool inherit, uint access);
+
+        [DllImport("user32.dll", SetLastError = true)]
+        private static extern bool CloseDesktop(IntPtr desktop);
+
+        [DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+        private static extern bool GetUserObjectInformation(IntPtr obj, int index, byte[] info, int length, out uint needed);
+
+        [DllImport("user32.dll", SetLastError = true)]
+        private static extern uint SendInput(uint count, INPUT[] inputs, int size);
+    }
+}

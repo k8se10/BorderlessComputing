@@ -80,6 +80,10 @@ namespace Microsoft.PowerToys.Settings.UI.Library
         [JsonConverter(typeof(BoolPropertyJsonConverter))]
         public bool ShareControllers { get; set; }
 
+        // Borderless Computing: control UAC prompts and the lock screen from other PCs (default on).
+        [JsonConverter(typeof(BoolPropertyJsonConverter))]
+        public bool SecureDesktopControl { get; set; }
+
         [JsonConverter(typeof(BoolPropertyJsonConverter))]
         public bool ValidateRemoteMachineIP { get; set; }
 
@@ -200,6 +204,7 @@ namespace Microsoft.PowerToys.Settings.UI.Library
             DrawMouseCursor = true;
             RespectMouseCapture = true;
             ShareControllers = true;
+            SecureDesktopControl = true;
             ValidateRemoteMachineIP = false;
             SameSubnetOnly = false;
             BlockScreenSaverOnOtherMachines = true;

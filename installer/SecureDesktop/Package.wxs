@@ -1,0 +1,45 @@
+<!-- Borderless Computing Secure Desktop: lets other PCs answer UAC prompts and the lock screen. Per machine. -->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Borderless Computing Secure Desktop"
+           Manufacturer="Borderless Computing"
+           Version="$(ProductVersion)"
+           UpgradeCode="B6F478DD-F655-4266-885E-BC3CEAD37F55"
+           Scope="perMachine"
+           Compressed="yes">
+
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of Borderless Computing Secure Desktop is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+    <Property Id="ARPSYSTEMCOMPONENT" Value="1" />
+
+    <!-- Program Files: only administrators can change what runs as SYSTEM. -->
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="BcDir" Name="Borderless Computing">
+        <Directory Id="INSTALLFOLDER" Name="Secure Desktop">
+          <Directory Id="LogsDir" Name="Logs" />
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+
+    <Component Id="ServiceExe" Directory="INSTALLFOLDER" Guid="*">
+      <File Id="ServiceExeFile" Source="$(PublishDir)\BorderlessComputing.SecureDesktop.exe" KeyPath="yes" />
+      <ServiceInstall Id="SecureDesktopServiceInstall"
+                      Name="BorderlessComputingSecureDesktop"
+                      DisplayName="Borderless Computing Secure Desktop"
+                      Description="Lets your paired PCs answer UAC prompts and the lock screen on this PC. Starts a small helper on the secure desktop only while one is showing."
+                      Type="ownProcess" Start="auto" ErrorControl="normal" Account="LocalSystem"
+                      Arguments="--service" Vital="yes" />
+      <ServiceControl Id="SecureDesktopServiceControl" Name="BorderlessComputingSecureDesktop" Start="install" Stop="both" Remove="uninstall" Wait="yes" />
+    </Component>
+
+    <Component Id="Logs" Directory="LogsDir" Guid="*">
+      <CreateFolder />
+      <RemoveFolder Id="RemoveLogs" On="uninstall" />
+      <RegistryValue Root="HKLM" Key="Software\Borderless Computing\Secure Desktop" Name="Installed" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+
+    <Feature Id="Main" Title="Borderless Computing Secure Desktop" Level="1">
+      <ComponentRef Id="ServiceExe" />
+      <ComponentRef Id="Logs" />
+    </Feature>
+  </Package>
+</Wix>

@@ -11,8 +11,9 @@
     <ProductVersionLabel Condition="'$(ProductVersionLabel)' == ''">0.5.3-beta</ProductVersionLabel>
     <ProductVersion Condition="'$(ProductVersion)' == ''">0.5.3</ProductVersion>
     <MsiPath Condition="'$(MsiPath)' == ''">$(MSBuildThisFileDirectory)..\..\artifacts\release\BorderlessComputing-$(ProductVersionLabel)-x64.msi</MsiPath>
+    <SecureDesktopMsiPath Condition="'$(SecureDesktopMsiPath)' == ''">$(MSBuildThisFileDirectory)..\..\artifacts\installer-parts\BorderlessComputing-SecureDesktop-$(ProductVersionLabel)-x64.msi</SecureDesktopMsiPath>
     <PrereqDir Condition="'$(PrereqDir)' == ''">$(MSBuildThisFileDirectory)..\prereqs</PrereqDir>
-    <DefineConstants>ProductVersion=$(ProductVersion);MsiPath=$(MsiPath);PrereqDir=$(PrereqDir)</DefineConstants>
+    <DefineConstants>ProductVersion=$(ProductVersion);MsiPath=$(MsiPath);PrereqDir=$(PrereqDir);SecureDesktopMsiPath=$(SecureDesktopMsiPath)</DefineConstants>
     <OutputPath>$(MSBuildThisFileDirectory)..\..\artifacts\release\</OutputPath>
   </PropertyGroup>
   <ItemGroup>

@@ -13,6 +13,7 @@
 | #12 | UAC prompt on a controlled PC disconnects it | Partially Resolved |
 | #13 | Drag windows across PCs | Roadmap Idea |
 | #14 | Your PCs as one modular computer | Roadmap Idea |
+| #15 | Virtual monitor and screen streaming | Roadmap Idea |
 | #6 | Settings saves silently lost; own saves re-read and raced | Resolved |
 | #7 | Respect mouse capture: games shouldn't switch PCs at the edge (v0.5.1) | Partially Resolved |
 | #8 | Game input on the controlled PC (v0.5.1) | Partially Resolved |
@@ -146,3 +147,15 @@ Suggested by the user (2026-12-21): drag a window off one PC's screen and have i
 Suggested by the user (2026-12-21): consolidate all your PCs into one large, modular "mega PC". Each keeps its own OS, but together they act as one machine, as long as they're on and networked. Building blocks this project already has or plans: one mouse, keyboard and clipboard (done), shared game controllers (v0.5.3), file transfer, windows across PCs (issue #13). Later layers could include shared audio, a launcher that runs an app on whichever PC suits it, and shared storage. Each layer stays peer-to-peer, per the locked architecture.
 
 **Design note (user, 2026-12-21):** Windows already has much of the plumbing (network drives, SMB shares, RDP and RemoteApp, audio redirection). Prefer using it over rebuilding it. Borderless Computing's part is making it work across networks over the direct link, and setting it up automatically. To verify before relying on it: SMB client alternative ports on Windows 11 (to route SMB through the tunnel), and RemoteApp on client editions (unofficial).
+
+## issue #15 — Virtual monitor and screen streaming
+
+**Status:** Roadmap Idea
+
+Suggested by the user (2026-12-22): a "better Moonlight". A PC with no working screen (for example a laptop with a broken display, or a headless PC) gets a virtual monitor, and its picture is shown on another of your PCs. You keep using it with the shared mouse, keyboard and controllers. It gives hardware a purpose again even when its screen is gone.
+
+Pieces to check before building:
+- **Virtual monitor:** Windows' Indirect Display Driver model (IddCx) creates a monitor with no hardware. That needs a signed driver: ours via OSSign, or an existing open-source one (license to read first).
+- **Capture and encode:** Windows.Graphics.Capture or DXGI Desktop Duplication, with hardware video encoding (NVENC, AMF, Quick Sync through Media Foundation).
+- **Transport:** the existing direct P2P link, with a loss-tolerant video path (related to issue #4).
+- **Relation to issues #13 and #14:** the same streaming could later show single windows (#13).

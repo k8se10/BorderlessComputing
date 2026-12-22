@@ -328,14 +328,20 @@ namespace MouseWithoutBorders
                 // over, so closing only disconnected every PC until the prompt went away. Keep them open in that case;
                 // input can't reach the secure desktop either way, and everything works again the moment it closes.
                 bool keepConnectionsOnSecureDesktop = !Setting.Values.UseService && WinAPI.IsCurrentSessionAllowed();
+                if (WinAPI.IsMyDesktopActive())
+                {
+                    SecureDesktopClient.OnDesktopBack();
+                }
+
                 if (!WinAPI.IsMyDesktopActive() && keepConnectionsOnSecureDesktop)
                 {
                     if (!myDesktopNotActive)
                     {
-                        Logger.Log("Another desktop is active (UAC prompt or lock screen). Staying connected; input there needs service mode.");
+                        Logger.Log("Another desktop is active (UAC prompt or lock screen). Staying connected.");
                     }
 
                     myDesktopNotActive = true;
+                    SecureDesktopClient.OnSecureDesktop();
                 }
                 else if (!WinAPI.IsMyDesktopActive() || !WinAPI.IsCurrentSessionAllowed())
                 {

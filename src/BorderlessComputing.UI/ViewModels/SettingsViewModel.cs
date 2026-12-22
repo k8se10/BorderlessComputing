@@ -71,6 +71,16 @@ public sealed class SettingsViewModel : ObservableObject
         set => Apply(options with { GamingMode = value });
     }
 
+    public bool SecureDesktopControl
+    {
+        get => options.SecureDesktopControl;
+        set => Apply(options with { SecureDesktopControl = value });
+    }
+
+    public string? SecureDesktopProblem => options.SecureDesktopProblem;
+
+    public bool HasSecureDesktopProblem => !string.IsNullOrEmpty(options.SecureDesktopProblem);
+
     public bool ShareControllers
     {
         get => options.ShareControllers;
