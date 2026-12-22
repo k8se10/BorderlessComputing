@@ -30,6 +30,7 @@ internal static class Program
         }
 
         gamepadTest = options.ContainsKey("gamepad");
+        uacTest = options.ContainsKey("uac");
         if (!options.TryGetValue("relay", out string? relay) || !options.TryGetValue("key", out string? key))
         {
             Console.WriteLine("Usage: SimPeer --relay <url> --key <pairing key> [--name SIM-PC] [--width 1920 --height 1080]");
@@ -209,6 +210,15 @@ internal static class Program
             _ = Task.Run(() => GamepadScript(Send, peer.Src));
         }
 
+        if (uacTest && Interlocked.Exchange(ref uacTestStarted, 1) == 0)
+        {
+            _ = Task.Run(async () =>
+            {
+                await UacScript(Send, peer.Src);
+                Volatile.Write(ref uacTestStarted, 0);
+            });
+        }
+
         using var cts = new CancellationTokenSource();
         _ = Task.Run(async () =>
         {
@@ -239,6 +249,8 @@ internal static class Program
         finally
         {
             cts.Cancel();
+            Interlocked.Increment(ref sessionsEnded);
+            Log("SESSION ended.");
         }
     }
 
@@ -288,6 +300,93 @@ internal static class Program
                 }
 
                 break;
+        }
+    }
+
+    private static bool uacTest;
+    private static int uacTestStarted;
+    private static int sessionsEnded;
+
+    [System.Runtime.InteropServices.DllImport("user32.dll", SetLastError = true)]
+    private static extern IntPtr OpenInputDesktop(uint flags, bool inherit, uint access);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll", SetLastError = true)]
+    private static extern bool CloseDesktop(IntPtr desktop);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll", SetLastError = true, CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    private static extern bool GetUserObjectInformation(IntPtr obj, int index, char[] info, int length, out int needed);
+
+    /// <summary>True while a UAC prompt or the lock screen has input (a normal user can't open that desktop).</summary>
+    private static bool SecureDesktopActive()
+    {
+        IntPtr d = OpenInputDesktop(0, false, 0x0001 /* DESKTOP_READOBJECTS */);
+        if (d == IntPtr.Zero)
+        {
+            return true;
+        }
+
+        try
+        {
+            var buf = new char[256];
+            return GetUserObjectInformation(d, 2 /* UOI_NAME */, buf, buf.Length * 2, out _)
+                && !new string(buf).TrimEnd('\0').Equals("Default", StringComparison.OrdinalIgnoreCase);
+        }
+        finally
+        {
+            CloseDesktop(d);
+        }
+    }
+
+    /// <summary>
+    /// UAC test (--uac): act as the PC controlling the app's PC. Whenever a UAC prompt or the lock screen opens there,
+    /// stream mouse movement at it (like the stream PC got from the dev PC), and report whether the connection to the
+    /// app survived the prompt. Nothing is sent while the normal desktop is active, so the real mouse isn't taken over.
+    /// </summary>
+    private static async Task UacScript(Action<DATA> send, ID host)
+    {
+        Log("UAC    test armed: open a UAC prompt on this PC (for example run something as administrator), leave it a few seconds, then cancel it.");
+        int round = 0;
+        while (true)
+        {
+            while (!SecureDesktopActive())
+            {
+                await Task.Delay(2);
+            }
+
+            round++;
+            int endedBefore = Volatile.Read(ref sessionsEnded);
+            int sent = 0, failed = 0;
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            Log($"UAC    round {round}: secure desktop opened; streaming mouse movement at the app.");
+            while (SecureDesktopActive())
+            {
+                var p = new DATA { Type = PackageType.Mouse, Des = host };
+                p.Md.X = 32768 + (int)(Math.Sin(sw.ElapsedMilliseconds / 150.0) * 2000);
+                p.Md.Y = 32768;
+                p.Md.dwFlags = 0x200; // WM_MOUSEMOVE
+                try
+                {
+                    send(p);
+                    sent++;
+                }
+                catch (Exception)
+                {
+                    failed++;
+                }
+
+                await Task.Delay(5);
+            }
+
+            Log($"UAC    round {round}: secure desktop closed after {sw.ElapsedMilliseconds} ms; sent {sent} moves, {failed} failed to send. Checking the connection for 5 s.");
+            await Task.Delay(5000);
+            int drops = Volatile.Read(ref sessionsEnded) - endedBefore;
+            Log(drops == 0 && failed == 0
+                ? $"UAC    round {round}: PASS: the connection to the app stayed up through the prompt."
+                : $"UAC    round {round}: FAIL: {drops} connection(s) to the app dropped during the prompt.");
+            if (drops > 0 || failed > 0)
+            {
+                return; // This session is gone; the dial loop reconnects and arms a new script.
+            }
         }
     }
 
