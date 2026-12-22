@@ -142,6 +142,8 @@ Still open:
 
 **Round 2 (2026-12-21, two real PCs):** the user tested a controller shared from the dev PC to their stream PC in a real game: "awesome low latency and practically seamless".
 
+**Round (2026-12-22, two real PCs): still dropped.** The stream PC's log: "Staying connected" at the prompt, then 160 ms later `InputInjector.InjectMouseInput` threw `UnauthorizedAccessException` for a mouse move from the other PC, before the Secure Desktop helper connected (20 ms later). The exception escaped `Receiver.ProcessPackage` into `RunTcpConnection`, which closed both connections to the controlling PC. Fix: `InputSimulation.SendInputEx` catches it, drops that movement (logged at most every 10 s) and falls back to SendInput. Not yet re-tested between two PCs.
+
 ## issue #13 — Drag windows across PCs
 
 **Status:** Roadmap Idea

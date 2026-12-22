@@ -48,6 +48,8 @@ namespace MouseWithoutBorders.Class
             return injectedInput;
         }
 
+        private static long lastInjectFailLog;
+
         private static uint SendInputEx(NativeMethods.INPUT input)
         {
             Common.PaintCount = 0;
@@ -86,11 +88,29 @@ namespace MouseWithoutBorders.Class
                     input64.mi.dwExtraInfo = input.mi.dwExtraInfo;
                 }
 
+                // Borderless Computing: the WinRT injector throws (UnauthorizedAccessException) while a UAC prompt or the
+                // lock screen has input, in the moment before the Secure Desktop helper takes over. Upstream let that
+                // escape into the connection loop, which closed every connection to the PC sending the input. Drop that
+                // one movement instead and fall back to SendInput, which just fails quietly there.
+                bool injected = false;
                 if (input.type == 0 && (input.mi.dwFlags & (int)NativeMethods.MOUSEEVENTF.MOVE) != 0 && NativeMethods.InjectMouseInputAvailable)
                 {
-                    Injector.InjectMouseInput(new[] { MouseInputToInjectedInputMouseInfo(input64.mi) });
+                    try
+                    {
+                        Injector.InjectMouseInput(new[] { MouseInputToInjectedInputMouseInfo(input64.mi) });
+                        injected = true;
+                    }
+                    catch (System.Exception e) when (e is System.UnauthorizedAccessException || e is COMException)
+                    {
+                        if (System.Environment.TickCount64 - lastInjectFailLog > 10_000)
+                        {
+                            lastInjectFailLog = System.Environment.TickCount64;
+                            Logger.Log($"Mouse injection refused ({e.GetType().Name}); desktop active: {WinAPI.IsMyDesktopActive()}. Dropped it, connection kept.");
+                        }
+                    }
                 }
-                else
+
+                if (!injected)
                 {
                     NativeMethods.INPUT64[] inputs = { input64 };
                     rv = NativeMethods.SendInput64(1, inputs, Marshal.SizeOf(input64));
