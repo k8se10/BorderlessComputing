@@ -16,6 +16,7 @@
 | #15 | Virtual monitor and screen streaming | Roadmap Idea |
 | #16 | Ctrl+Alt+Del can't be sent to another PC | Partially Resolved |
 | #17 | Special keys stayed on the controlling PC | Resolved |
+| #18 | Layout by monitors, like Windows display settings | Open |
 | #6 | Settings saves silently lost; own saves re-read and raced | Resolved |
 | #7 | Respect mouse capture: games shouldn't switch PCs at the edge (v0.5.1) | Partially Resolved |
 | #8 | Game input on the controlled PC (v0.5.1) | Partially Resolved |
@@ -181,3 +182,18 @@ Ctrl+Alt+Del is Windows' secure attention sequence. No app can intercept it, so 
 **Cause:** Windows silently removes a low-level hook that misses its deadline. Upstream sent each packet from inside the hook (`SkSend`: a lock plus a socket write). Over the P2P tunnel that write can stall, and the controller-sharing thread sends through the same lock. Once removed, nothing reinstalled the hooks while the link stayed up. A separate probe hook confirmed Windows (build 26300) still delivers these keys to low-level hooks.
 
 **Fix (v0.5.3):** `Class/HookSender.cs`: the hooks queue packets for one sender thread, and a watchdog (`GetLastInputInfo` against the hook call count) reinstalls removed hooks. Verified with synthesized keys: after Ctrl+Alt+F1, every Win, Ctrl, Alt and Alt+Tab event was sent to the stream PC and swallowed locally. The key trace (`InputHook.TraceSpecialKey`, first 200 events) stays in the beta for now.
+
+## issue #18 — Layout by monitors, like Windows display settings
+
+**Status:** Open
+
+**Request (user, 2026-12-22):** a proper layout setup showing every connected PC and its monitor setup, so you define exactly where each other PC's screens go, not just left or right. "Exactly how Windows settings does it but for multiple PCs."
+
+**Design (agreed):**
+- Each PC reports its monitors (bounds, scaling, primary) and resends on display changes.
+- The layout editor draws every monitor of every PC to scale, labelled and coloured by PC. You drag a PC's monitor group anywhere; on release it snaps edge-to-edge like Windows, so screens always touch. An Identify button shows monitor numbers on every PC.
+- A PC's own monitor arrangement comes from its Windows settings; the editor only places PCs relative to each other.
+- Switching is by geometry: leaving a monitor edge goes to whichever monitor (any PC) touches that edge at that point, at the matching position, adjusted for scaling.
+- One layout shared by all PCs. MWB's machine matrix stays as the fallback for peers on older versions.
+
+**Open questions:** more than MWB's 4 PCs; which release.

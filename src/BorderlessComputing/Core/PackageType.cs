@@ -42,6 +42,12 @@ internal enum PackageType // : int
     // Borderless Computing: rumble for a shared controller, sent back to the PC it's plugged into.
     GamepadRumble = 63,
 
+    // Borderless Computing: layout by monitors (ScreenLayout). One monitor of the sender (big package).
+    MonitorInfo = 64,
+
+    // Borderless Computing: layout by monitors (ScreenLayout). One PC's offset in the shared layout (big package).
+    LayoutOffset = 65,
+
     Clipboard = 69,
     ClipboardDragDrop = 70,
     ClipboardDragDropEnd = 71,

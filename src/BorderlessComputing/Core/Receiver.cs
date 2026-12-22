@@ -213,6 +213,15 @@ internal static class Receiver
 
                 break;
 
+            // Borderless Computing: layout by monitors (see ScreenLayout).
+            case PackageType.MonitorInfo:
+                ScreenLayout.OnMonitorInfo(package);
+                break;
+
+            case PackageType.LayoutOffset:
+                ScreenLayout.OnLayoutOffset(package);
+                break;
+
             case PackageType.GamepadRumble:
                 if (package.Des == Common.MachineID)
                 {

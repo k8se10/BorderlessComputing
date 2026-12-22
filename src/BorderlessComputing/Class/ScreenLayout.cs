@@ -1,0 +1,486 @@
+// Copyright (c) Borderless Computing contributors
+// Licensed under the MIT license. See the LICENSE file in the project root.
+
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Globalization;
+using System.Linq;
+using System.Windows.Forms;
+
+using MouseWithoutBorders.Core;
+
+// Borderless Computing: new file. Layout by monitors, like Windows' Display settings but across PCs (issue #18).
+//
+// Every PC reports its monitors (PackageType.MonitorInfo). The layout is each PC's offset on one shared canvas
+// (PackageType.LayoutOffset): a point (x, y) on PC P's own desktop sits at (x + offsetX, y + offsetY) on the canvas.
+// One cursor position is tracked on that canvas. Mouse movement moves it, clamped to the monitors of every PC exactly
+// as Windows clamps the cursor to its monitors, and whichever PC owns the monitor under it is the active PC. So screens
+// can sit above, below, beside or half along each other, and only touching edges connect.
+//
+// MonitorInfo (big package, no machine name): Md.X/Md.Y/Md.WheelDelta/Md.dwFlags = left/top/right/bottom,
+// Ex0 = index, Ex1 = count, Ex2 = DPI, Ex3 = 1 if primary.
+// LayoutOffset (big package): MachineName = the PC placed, Md.X/Md.Y = its offset, Md.WheelDelta = layout revision,
+// Md.dwFlags = number of PCs in this revision.
+// Without a saved layout, PCs sit side by side in the grid's order (what MWB did), so nothing changes until you
+// arrange them. PCs on older versions never report monitors, and the grid's edge switching is used for them.
+namespace MouseWithoutBorders.Class
+{
+    internal static class ScreenLayout
+    {
+        private const long BroadcastEveryMs = 5000;
+
+        private static readonly ConcurrentDictionary<string, Monitor[]> Screens = new(StringComparer.OrdinalIgnoreCase);
+        private static readonly ConcurrentDictionary<uint, Monitor[]> Partial = new();
+        private static readonly object Gate = new();
+
+        private static volatile Layout current = Layout.Load();
+        private static long lastBroadcast;
+        private static string lastOwnSignature = string.Empty;
+
+        // The cursor on the shared canvas while another PC is active.
+        private static long gx;
+        private static long gy;
+        private static bool gValid;
+        private static int lastLocalX;
+        private static int lastLocalY;
+        private static int headingX;
+        private static int headingY;
+        private static int pendingX;
+        private static int pendingY;
+        private static bool hasPending;
+
+        internal readonly record struct Monitor(int Left, int Top, int Right, int Bottom, int Dpi, bool Primary)
+        {
+            public int Width => Right - Left;
+
+            public int Height => Bottom - Top;
+
+            public bool Contains(long x, long y) => x >= Left && x < Right && y >= Top && y < Bottom;
+        }
+
+        /// <summary>For the layout editor: every known PC with its monitors and canvas offset.</summary>
+        internal static IReadOnlyList<(string Name, Monitor[] Monitors, Point Offset, bool Self)> Snapshot()
+        {
+            RefreshOwn(false);
+            var result = new List<(string, Monitor[], Point, bool)>();
+            foreach (string name in Participants())
+            {
+                if (Screens.TryGetValue(name, out Monitor[] monitors) && TryOffset(name, out Point offset))
+                {
+                    result.Add((name, monitors, offset, string.Equals(name, Common.MachineName, StringComparison.OrdinalIgnoreCase)));
+                }
+            }
+
+            return result;
+        }
+
+        /// <summary>The editor moved PCs: save a new layout revision and send it to every PC.</summary>
+        internal static void SetOffsets(IReadOnlyDictionary<string, Point> offsets)
+        {
+            var layout = new Layout(NewRevision(), new Dictionary<string, Point>(offsets, StringComparer.OrdinalIgnoreCase));
+            current = layout;
+            layout.Save();
+            Logger.Log($"Screen layout changed (revision {layout.Revision}, {layout.Offsets.Count} PCs).");
+            BroadcastLayout();
+        }
+
+        /// <summary>Called about once a second from the UI timer: report our monitors and layout now and then.</summary>
+        internal static void Tick()
+        {
+            long now = Common.GetTick();
+            bool changed = RefreshOwn(true);
+            if (changed || now - lastBroadcast > BroadcastEveryMs)
+            {
+                lastBroadcast = now;
+                BroadcastMonitors();
+                if (current.Revision > 0)
+                {
+                    BroadcastLayout();
+                }
+            }
+        }
+
+        internal static void OnMonitorInfo(DATA p)
+        {
+            int index = p.Ex0, count = p.Ex1;
+            if (count is < 1 or > 16 || index < 0 || index >= count)
+            {
+                return;
+            }
+
+            var monitor = new Monitor(p.Md.X, p.Md.Y, p.Md.WheelDelta, p.Md.dwFlags, p.Ex2, p.Ex3 == 1);
+            if (monitor.Width is <= 0 or > 100000 || monitor.Height is <= 0 or > 100000)
+            {
+                return;
+            }
+
+            Monitor[] parts = Partial.AddOrUpdate((uint)p.Src, _ => new Monitor[count], (_, old) => old.Length == count ? old : new Monitor[count]);
+            parts[index] = monitor;
+            if (parts.All(m => m.Width > 0))
+            {
+                string name = MachineStuff.NameFromID(p.Src);
+                if (!string.IsNullOrEmpty(name))
+                {
+                    Screens[name] = parts.ToArray();
+                }
+
+                Partial.TryRemove((uint)p.Src, out _);
+            }
+        }
+
+        internal static void OnLayoutOffset(DATA p)
+        {
+            string name = p.MachineName;
+            int revision = p.Md.WheelDelta, count = p.Md.dwFlags;
+            if (string.IsNullOrEmpty(name) || revision <= 0 || count is < 1 or > 16)
+            {
+                return;
+            }
+
+            lock (Gate)
+            {
+                Layout layout = current;
+                if (revision < layout.Revision)
+                {
+                    return;
+                }
+
+                var offsets = revision == layout.Revision ? new Dictionary<string, Point>(layout.Offsets, StringComparer.OrdinalIgnoreCase) : new Dictionary<string, Point>(StringComparer.OrdinalIgnoreCase);
+                offsets[name] = new Point(p.Md.X, p.Md.Y);
+                var updated = new Layout(revision, offsets);
+                current = updated;
+                if (offsets.Count >= count)
+                {
+                    updated.Save();
+                }
+            }
+        }
+
+        /// <summary>
+        /// Mouse movement from the hook (controller side). Returns false when the layout can't be used (older PCs,
+        /// relative mode, all-PCs mode): upstream's grid switching runs then. When true, switching is handled here and
+        /// <see cref="TakePendingPosition"/> gives the position to send to the active PC.
+        /// </summary>
+        internal static bool TryMove(MOUSEDATA e, int dx, int dy)
+        {
+            hasPending = false;
+            ID des = MachineStuff.desMachineID;
+            if (des == ID.ALL || des == ID.NONE)
+            {
+                return false;
+            }
+
+            string self = Common.MachineName;
+            string active = des == Common.MachineID ? self : MachineStuff.NameFromID(des);
+            if (string.IsNullOrEmpty(active) || !Ready() || !Screens.TryGetValue(active, out Monitor[] activeScreens) || !TryOffset(active, out Point activeOffset))
+            {
+                return false;
+            }
+
+            if (des == Common.MachineID)
+            {
+                // Our own cursor is real. Switch when it's at an edge with another PC's monitor on the other side.
+                long cx = e.X + (long)activeOffset.X, cy = e.Y + (long)activeOffset.Y;
+                gx = cx;
+                gy = cy;
+                gValid = true;
+
+                // Like Windows, only cross an edge the cursor is heading into (the hook clamps the position at the
+                // edge, so remember the last direction of travel on each axis).
+                if (e.X != lastLocalX)
+                {
+                    headingX = Math.Sign(e.X - lastLocalX);
+                }
+
+                if (e.Y != lastLocalY)
+                {
+                    headingY = Math.Sign(e.Y - lastLocalY);
+                }
+
+                lastLocalX = e.X;
+                lastLocalY = e.Y;
+                foreach ((int sx, int sy) in Directions(headingX, headingY))
+                {
+                    bool heading = (sx != 0 && sx == headingX) || (sy != 0 && sy == headingY);
+                    if (!heading || activeScreens.Any(m => m.Contains(e.X + sx, e.Y + sy)))
+                    {
+                        continue;
+                    }
+
+                    if (FindOwner(cx + sx, cy + sy, self, out string target))
+                    {
+                        Switch(target, cx + sx, cy + sy);
+                        return true;
+                    }
+                }
+
+                return true;
+            }
+
+            // Another PC is active: move the canvas cursor by the raw movement, clamped like Windows does.
+            int mx = Decode(dx), my = Decode(dy);
+            if (!gValid || !Owns(active, gx, gy))
+            {
+                Monitor primary = activeScreens.FirstOrDefault(m => m.Primary);
+                primary = primary.Width > 0 ? primary : activeScreens[0];
+                gx = activeOffset.X + primary.Left + (primary.Width / 2);
+                gy = activeOffset.Y + primary.Top + (primary.Height / 2);
+                gValid = true;
+            }
+
+            if (mx != 0 || my != 0)
+            {
+                if (OnAnyMonitor(gx + mx, gy + my))
+                {
+                    gx += mx;
+                    gy += my;
+                }
+                else if (mx != 0 && OnAnyMonitor(gx + mx, gy))
+                {
+                    gx += mx;
+                }
+                else if (my != 0 && OnAnyMonitor(gx, gy + my))
+                {
+                    gy += my;
+                }
+            }
+
+            if (FindOwner(gx, gy, null, out string owner) && !string.Equals(owner, active, StringComparison.OrdinalIgnoreCase))
+            {
+                Switch(owner, gx, gy);
+                return true;
+            }
+
+            Point u = Universal(active, activeScreens, activeOffset, gx, gy);
+            pendingX = u.X;
+            pendingY = u.Y;
+            hasPending = true;
+            return true;
+        }
+
+        /// <summary>The 0-65535 position to send to the active PC for the move just handled by <see cref="TryMove"/>.</summary>
+        internal static bool TakePendingPosition(out int x, out int y)
+        {
+            x = pendingX;
+            y = pendingY;
+            bool had = hasPending;
+            hasPending = false;
+            return had;
+        }
+
+        private static void Switch(string target, long x, long y)
+        {
+            ID id = MachineStuff.IdFromName(target);
+            if (id == ID.NONE || !Common.IsEasyMouseSwitchAllowed())
+            {
+                return;
+            }
+
+            Point p;
+            if (string.Equals(target, Common.MachineName, StringComparison.OrdinalIgnoreCase))
+            {
+                TryOffset(target, out Point o);
+                p = new Point(Event.XY_BY_PIXEL + (int)(x - o.X), Event.XY_BY_PIXEL + (int)(y - o.Y));
+            }
+            else
+            {
+                if (!Screens.TryGetValue(target, out Monitor[] screens) || !TryOffset(target, out Point o))
+                {
+                    return;
+                }
+
+                p = Universal(target, screens, o, x, y);
+            }
+
+            gx = x;
+            gy = y;
+            gValid = true;
+            Core.Clipboard.HasSwitchedMachineSinceLastCopy = true;
+            Event.PrepareToSwitchToMachine(id, p);
+        }
+
+        private static Point Universal(string name, Monitor[] screens, Point offset, long x, long y)
+        {
+            int left = screens.Min(m => m.Left), top = screens.Min(m => m.Top), right = screens.Max(m => m.Right), bottom = screens.Max(m => m.Bottom);
+            long lx = x - offset.X, ly = y - offset.Y;
+            int ux = (int)Math.Clamp((lx - left) * 65535 / Math.Max(1, right - left), 0, 65535);
+            int uy = (int)Math.Clamp((ly - top) * 65535 / Math.Max(1, bottom - top), 0, 65535);
+            return new Point(ux, uy);
+        }
+
+        private static int Decode(int d) => d == 0 ? 0 : d > 0 ? d - Event.MOVE_MOUSE_RELATIVE : d + Event.MOVE_MOUSE_RELATIVE;
+
+        private static IEnumerable<(int, int)> Directions(int dx, int dy)
+        {
+            // Try the direction of travel first, so a corner goes where the mouse is heading.
+            var all = new List<(int, int)> { (-1, 0), (1, 0), (0, -1), (0, 1) };
+            return all.OrderByDescending(d => (d.Item1 * Math.Sign(dx)) + (d.Item2 * Math.Sign(dy)));
+        }
+
+        /// <summary>Every connected PC in the layout has reported its monitors (older versions never do).</summary>
+        private static bool Ready()
+        {
+            int known = 0;
+            foreach (string name in Participants())
+            {
+                bool self = string.Equals(name, Common.MachineName, StringComparison.OrdinalIgnoreCase);
+                if (!self && !Common.IsConnectedTo(MachineStuff.IdFromName(name)))
+                {
+                    continue;
+                }
+
+                if (!Screens.ContainsKey(name))
+                {
+                    return false;
+                }
+
+                known++;
+            }
+
+            return known >= 2;
+        }
+
+        private static bool OnAnyMonitor(long x, long y) => FindOwner(x, y, null, out _);
+
+        private static bool Owns(string name, long x, long y) => FindOwner(x, y, null, out string owner) && string.Equals(owner, name, StringComparison.OrdinalIgnoreCase);
+
+        private static bool FindOwner(long x, long y, string exclude, out string owner)
+        {
+            foreach (string name in Participants())
+            {
+                if ((exclude != null && string.Equals(name, exclude, StringComparison.OrdinalIgnoreCase))
+                    || !Screens.TryGetValue(name, out Monitor[] screens) || !TryOffset(name, out Point o))
+                {
+                    continue;
+                }
+
+                if (screens.Any(m => m.Contains(x - o.X, y - o.Y)) && (string.Equals(name, Common.MachineName, StringComparison.OrdinalIgnoreCase) || Common.IsConnectedTo(MachineStuff.IdFromName(name))))
+                {
+                    owner = name;
+                    return true;
+                }
+            }
+
+            owner = null;
+            return false;
+        }
+
+        /// <summary>PCs in the layout grid (MWB's limit of 4), in grid order.</summary>
+        private static IEnumerable<string> Participants() => MachineStuff.MachineMatrix.Where(n => !string.IsNullOrWhiteSpace(n)).Select(n => n.Trim());
+
+        private static bool TryOffset(string name, out Point offset)
+        {
+            if (current.Revision > 0 && current.Offsets.TryGetValue(name, out offset))
+            {
+                return true;
+            }
+
+            // No saved layout (or this PC isn't in it): side by side in grid order, tops aligned, like MWB's one row.
+            int x = 0;
+            foreach (string n in Participants())
+            {
+                if (!Screens.TryGetValue(n, out Monitor[] screens))
+                {
+                    continue;
+                }
+
+                int left = screens.Min(m => m.Left), right = screens.Max(m => m.Right), top = screens.Min(m => m.Top);
+                if (string.Equals(n, name, StringComparison.OrdinalIgnoreCase))
+                {
+                    offset = new Point(x - left, -top);
+                    return true;
+                }
+
+                x += right - left;
+            }
+
+            offset = Point.Empty;
+            return false;
+        }
+
+        private static bool RefreshOwn(bool notify)
+        {
+            Monitor[] own = Screen.AllScreens.Select(s => new Monitor(s.Bounds.Left, s.Bounds.Top, s.Bounds.Right, s.Bounds.Bottom, 96, s.Primary)).ToArray();
+            string signature = string.Join(";", own.Select(m => $"{m.Left},{m.Top},{m.Right},{m.Bottom},{m.Primary}"));
+            Screens[Common.MachineName] = own;
+            if (signature == lastOwnSignature)
+            {
+                return false;
+            }
+
+            lastOwnSignature = signature;
+            if (notify)
+            {
+                Logger.Log($"Monitors on this PC: {own.Length} ({signature}).");
+            }
+
+            return true;
+        }
+
+        private static void BroadcastMonitors()
+        {
+            if (!Screens.TryGetValue(Common.MachineName, out Monitor[] own))
+            {
+                return;
+            }
+
+            for (int i = 0; i < own.Length; i++)
+            {
+                var p = new DATA { Type = PackageType.MonitorInfo, Des = ID.ALL };
+                p.Md.X = own[i].Left;
+                p.Md.Y = own[i].Top;
+                p.Md.WheelDelta = own[i].Right;
+                p.Md.dwFlags = own[i].Bottom;
+                p.Ex0 = i;
+                p.Ex1 = own.Length;
+                p.Ex2 = own[i].Dpi;
+                p.Ex3 = own[i].Primary ? 1 : 0;
+                Common.SkSend(p, null);
+            }
+        }
+
+        private static void BroadcastLayout()
+        {
+            Layout layout = current;
+            foreach (KeyValuePair<string, Point> entry in layout.Offsets)
+            {
+                var p = new DATA { Type = PackageType.LayoutOffset, Des = ID.ALL, MachineName = entry.Key };
+                p.Md.X = entry.Value.X;
+                p.Md.Y = entry.Value.Y;
+                p.Md.WheelDelta = layout.Revision;
+                p.Md.dwFlags = layout.Offsets.Count;
+                Common.SkSend(p, null);
+            }
+        }
+
+        private static int NewRevision() => (int)Math.Max(current.Revision + 1, (DateTimeOffset.UtcNow.ToUnixTimeSeconds() - 1_790_000_000L));
+
+        private sealed record Layout(int Revision, Dictionary<string, Point> Offsets)
+        {
+            internal static Layout Load()
+            {
+                var offsets = new Dictionary<string, Point>(StringComparer.OrdinalIgnoreCase);
+                string text = Setting.Values.ScreenLayout ?? string.Empty;
+                string[] parts = text.Split(';', StringSplitOptions.RemoveEmptyEntries);
+                int revision = parts.Length > 0 && int.TryParse(parts[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out int r) ? r : 0;
+                foreach (string entry in parts.Skip(1))
+                {
+                    string[] f = entry.Split('|');
+                    if (f.Length == 3 && int.TryParse(f[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int x) && int.TryParse(f[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out int y))
+                    {
+                        offsets[f[0]] = new Point(x, y);
+                    }
+                }
+
+                return new Layout(offsets.Count > 0 ? revision : 0, offsets);
+            }
+
+            internal void Save()
+            {
+                Setting.Values.ScreenLayout = Revision.ToString(CultureInfo.InvariantCulture) + ";" + string.Join(";", Offsets.Select(o => $"{o.Key}|{o.Value.X.ToString(CultureInfo.InvariantCulture)}|{o.Value.Y.ToString(CultureInfo.InvariantCulture)}"));
+            }
+        }
+    }
+}

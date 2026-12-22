@@ -84,6 +84,9 @@ namespace Microsoft.PowerToys.Settings.UI.Library
         [JsonConverter(typeof(BoolPropertyJsonConverter))]
         public bool SecureDesktopControl { get; set; }
 
+        // Borderless Computing: layout by monitors: "revision;name|x|y;..." (see ScreenLayout).
+        public string ScreenLayout { get; set; } = string.Empty;
+
         [JsonConverter(typeof(BoolPropertyJsonConverter))]
         public bool ValidateRemoteMachineIP { get; set; }
 

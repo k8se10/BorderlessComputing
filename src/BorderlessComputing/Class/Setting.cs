@@ -1022,6 +1022,31 @@ namespace MouseWithoutBorders.Class
 
         internal int TcpPort => _properties.TCPPort.Value;
 
+        // Borderless Computing: see ScreenLayout.
+        internal string ScreenLayout
+        {
+            get
+            {
+                lock (_loadingSettingsLock)
+                {
+                    return _properties.ScreenLayout ?? string.Empty;
+                }
+            }
+
+            set
+            {
+                lock (_loadingSettingsLock)
+                {
+                    _properties.ScreenLayout = value;
+                }
+
+                if (!PauseInstantSaving)
+                {
+                    SaveSettings();
+                }
+            }
+        }
+
         // Borderless Computing: see SecureDesktopClient.
         internal bool SecureDesktopControl
         {

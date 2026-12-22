@@ -60,6 +60,19 @@ internal sealed class DATA
     [FieldOffset(sizeof(PackageType) + (3 * sizeof(uint)))]
     internal ClipboardPostAction PostAction;
 
+    // Borderless Computing: four extra numbers for packages that don't carry a machine name (they share its bytes).
+    [FieldOffset(sizeof(PackageType) + (7 * sizeof(uint)))]
+    internal int Ex0;
+
+    [FieldOffset(sizeof(PackageType) + (8 * sizeof(uint)))]
+    internal int Ex1;
+
+    [FieldOffset(sizeof(PackageType) + (9 * sizeof(uint)))]
+    internal int Ex2;
+
+    [FieldOffset(sizeof(PackageType) + (10 * sizeof(uint)))]
+    internal int Ex3;
+
     [FieldOffset(sizeof(PackageType) + (7 * sizeof(uint)))]
     private long machineNameP1;
 
@@ -128,6 +141,9 @@ internal sealed class DATA
                 : Type switch
                 {
                     PackageType.Hello or PackageType.Awake or PackageType.Heartbeat or PackageType.Heartbeat_ex or PackageType.Handshake or PackageType.HandshakeAck or PackageType.ClipboardPush or PackageType.Clipboard or PackageType.ClipboardAsk or PackageType.ClipboardImage or PackageType.ClipboardText or PackageType.ClipboardDataEnd => true,
+
+                    // Borderless Computing: layout by monitors.
+                    PackageType.MonitorInfo or PackageType.LayoutOffset => true,
                     _ => (Type & PackageType.Matrix) == PackageType.Matrix,
                 };
     }

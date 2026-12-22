@@ -331,6 +331,7 @@ namespace MouseWithoutBorders
                 if (count % 10 == 0)
                 {
                     HookSender.CheckHooks();
+                    ScreenLayout.Tick();
                 }
 
                 bool keepConnectionsOnSecureDesktop = !Setting.Values.UseService && WinAPI.IsCurrentSessionAllowed();

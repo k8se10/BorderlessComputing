@@ -75,7 +75,15 @@ internal static class Event
             bool relative = Setting.Values.MoveMouseRelatively
                 || (MachineStuff.desMachineID != Common.MachineID && MouseCapture.IsHeldRemotely(MachineStuff.desMachineID));
 
-            if (isEasyMouseEnabled && Common.Sk != null && (Common.DesMachineID == Common.MachineID || !relative) && e.dwFlags == WM.WM_MOUSEMOVE)
+            // Borderless Computing: layout by monitors (issue #18). When every PC involved reports its monitors, switching
+            // follows the shared layout; otherwise (older PCs, relative mode) upstream's grid switching below runs.
+            bool byLayout = false;
+            if (isEasyMouseEnabled && Common.Sk != null && !relative && e.dwFlags == WM.WM_MOUSEMOVE)
+            {
+                byLayout = ScreenLayout.TryMove(e, dx, dy);
+            }
+
+            if (!byLayout && isEasyMouseEnabled && Common.Sk != null && (Common.DesMachineID == Common.MachineID || !relative) && e.dwFlags == WM.WM_MOUSEMOVE)
             {
                 Point p = MachineStuff.MoveToMyNeighbourIfNeeded(e.X, e.Y, MachineStuff.desMachineID);
 
@@ -111,6 +119,12 @@ internal static class Event
                 {
                     MousePackage.Md.X = dx;
                     MousePackage.Md.Y = dy;
+                }
+                else if (byLayout && ScreenLayout.TakePendingPosition(out int layoutX, out int layoutY))
+                {
+                    // Borderless Computing: the position on the active PC, from the shared layout.
+                    MousePackage.Md.X = layoutX;
+                    MousePackage.Md.Y = layoutY;
                 }
                 else
                 {
