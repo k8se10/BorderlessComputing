@@ -359,14 +359,20 @@ namespace MouseWithoutBorders.Class
                 LogLocalKeyWhileRemote(keyboardHookStruct.VkCode, nCode < 0 ? "Windows passed it to the hook with nCode < 0" : "no keyboard handler");
             }
 
+            bool processed = true;
             if (nCode >= 0 && KeyboardEvent != null)
             {
                 if (!ProcessKeyEx(keyboardHookStruct.VkCode, keyboardHookStruct.Flags, hookCallbackKeybdData))
                 {
+                    TraceSpecialKey(keyboardHookStruct, "swallowed as a hotkey");
                     return 1;
                 }
 
                 KeyboardEvent(hookCallbackKeybdData);
+            }
+            else
+            {
+                processed = false;
             }
 
             if (Common.DesMachineID == ID.NONE || Common.DesMachineID == ID.ALL || Common.DesMachineID == Common.MachineID)
@@ -375,8 +381,27 @@ namespace MouseWithoutBorders.Class
             }
             else
             {
+                TraceSpecialKey(keyboardHookStruct, processed ? "sent to the active PC and swallowed here" : "swallowed here, not sent");
                 return 1;
             }
+        }
+
+        // Borderless Computing: temporary diagnostics (v0.5.3 beta) for special keys while another PC is controlled.
+        private static int specialKeyTraces;
+
+        private static void TraceSpecialKey(KeyboardHookStruct k, string outcome)
+        {
+            bool special = k.VkCode is 0x09 or 0x10 or 0x11 or 0x12 or 0x1B or 0x5B or 0x5C or (>= 0xA0 and <= 0xA5);
+            if (!special || specialKeyTraces >= 200 || Common.DesMachineID == Common.MachineID)
+            {
+                return;
+            }
+
+            specialKeyTraces++;
+            int vk = k.VkCode, flags = k.Flags;
+            uint active = (uint)Common.DesMachineID;
+            bool real = RealData;
+            _ = System.Threading.Tasks.Task.Run(() => Logger.Log($"Key trace: vk 0x{vk:X2} {((flags & 0x80) != 0 ? "up" : "down")}, injected {((flags & 0x10) != 0 ? "yes" : "no")}, RealData {real}, active PC {active}: {outcome}."));
         }
 
         // Borderless Computing: diagnostics for keys that stay on this PC while another PC is controlled.

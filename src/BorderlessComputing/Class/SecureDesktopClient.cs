@@ -132,6 +132,7 @@ namespace MouseWithoutBorders.Class
                 }
 
                 int session = Common.CurrentProcess.SessionId;
+                string lastError = "timed out";
                 for (int i = 0; i < 20; i++)
                 {
                     var pipe = new NamedPipeClientStream(".", SecureDesktopProtocol.InputPipe(session), PipeDirection.Out);
@@ -148,11 +149,12 @@ namespace MouseWithoutBorders.Class
                     }
                     catch (Exception e) when (e is System.TimeoutException or IOException or UnauthorizedAccessException)
                     {
+                        lastError = e.GetType().Name;
                         pipe.Dispose();
                     }
                 }
 
-                Logger.Log("Secure desktop: couldn't reach the helper.");
+                Logger.Log($"Secure desktop: couldn't reach the helper ({lastError}).");
             }
             catch (Exception e) when (e is System.TimeoutException or IOException or UnauthorizedAccessException)
             {
