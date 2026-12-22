@@ -1,8 +1,8 @@
 # Patch Notes
 
-## v0.5.3 — Beta (in progress) — Controllers follow you; replaces Mouse Without Borders
+## v0.5.3 — Beta (2026-12-22) — Screens arranged like Windows, controllers follow you, UAC from any PC
 
-**Summary:** Game controllers now follow you between PCs: plug one into any PC and it works on whichever PC you're on, with rumble, and no game ever sees it unplug. A new setup program includes the drivers this needs. The installer also takes over from Mouse Without Borders, which kept PCs offline in 0.5.1 (issue #10).
+**Summary:** Arrange every PC's screens like Windows' Display settings, and the pointer crosses exactly where screens touch. Game controllers follow you between PCs with rumble, settings sync across PCs, and UAC prompts and the lock screen can be answered from another PC. The setup now includes everything these need, takes over from Mouse Without Borders, and many bugs are fixed, including special keys staying on the wrong PC and UAC prompts disconnecting PCs. Debut advert: https://www.youtube.com/watch?v=F73ULg5uCxI
 
 ### What's New
 1. **Settings sync across your PCs.** Change a setting on any PC and every connected PC follows: edge switching, wrap, corners, parking the pointer, relative movement, games keep the mouse, Gaming mode, clipboard and files, the pointer on mouseless PCs, keeping PCs awake, and controller sharing. The newest change wins, and a PC that was off catches up when it reconnects. A few stay per PC on purpose and are marked "This PC only": control of UAC prompts and the lock screen, the local network checks, and keyboard shortcuts.
@@ -18,19 +18,24 @@
 3. **Older versions disconnected from this one.** The new screen-layout messages were 64-byte packages, which an older version reads as 32 bytes, so the rest of each message corrupted its connection. They're now 32-byte packages that older versions simply skip. Tested against the v0.5.2 code.
 4. **The app opens its window after installing.** It used to start silently in the tray. Starting with Windows still goes straight to the tray.
 5. **Win, Ctrl, Alt, Alt+Tab and other keys acted on this PC while you controlled another.** Windows silently removes a keyboard or mouse hook that answers too slowly, and the hooks sent every key and mouse move over the network from inside the hook, which can stall over the internet link (and controller sharing used the same lock). The hooks now only queue input for a separate sender, and the app reinstalls them if Windows removes them anyway. The relay connection also no longer stops silently on an unexpected error.
-6. **A UAC prompt or the lock screen disconnected every PC.** Without service mode, the app closed all its connections whenever another desktop became active, and reopening could then move to a different port and restart the internet link. It now stays connected; the prompt itself still can't be controlled from another PC (that needs service mode, issue #1), and everything works again the moment it closes. See issue #12.
+6. **A UAC prompt or the lock screen disconnected every PC.** Without service mode, the app closed all its connections whenever another desktop became active, and reopening could then move to a different port and restart the internet link. It now stays connected, and the new Secure Desktop service lets you answer the prompt from another PC (see What's New). See issue #12.
 
 ### Groundwork
-1. **Controller sharing feasibility (this PC, SCUF controller).** The app can read controllers in the background without taking them away from games (XInput and raw input). A ViGEmBus virtual controller appeared to games in 13 ms, read back exactly through XInput, and passed rumble back. HidHide hid the real controller from XInput and Windows.Gaming.Input apps while the app still saw it. Raw input isn't hidden by HidHide.
+1. **Release builds are numbered per commit** (file version 0.5.3.N), so rebuilt setups always replace older files, and the MSI accepts upgrades within the same version.
+2. **Compatibility test against v0.5.2.** The v0.5.2 simulated PC, built from its git tag, stays connected to this version and skips the new message types.
+3. **Controller sharing feasibility (this PC, SCUF controller).** The app can read controllers in the background without taking them away from games (XInput and raw input). A ViGEmBus virtual controller appeared to games in 13 ms, read back exactly through XInput, and passed rumble back. HidHide hid the real controller from XInput and Windows.Gaming.Input apps while the app still saw it. Raw input isn't hidden by HidHide.
 
 ### Documentation
-1. **Issue #10 confirmed.** On the second PC, the original Mouse Without Borders holding ports 15100/15101 was the cause. With 0.5.2 the PCs connected.
+1. **Roadmap ideas recorded:** dragging windows across PCs (issue #13), your PCs as one modular computer, built on Windows' own network drives, RDP and similar where possible (issue #14), and a virtual monitor with screen streaming, so a PC without a working screen stays useful (issue #15). Windows 10 support was investigated and deferred: .NET's QUIC needs Windows 11 (issue #19).
+2. **Wording audit.** Every on-screen claim checked against what the code does (see Fixed).
+3. **Issue #10 confirmed.** On the second PC, the original Mouse Without Borders holding ports 15100/15101 was the cause. With 0.5.2 the PCs connected.
 
 ### Investigated, Not Yet Resolved
 1. **Strict NATs on both sides.** Still no direct link when both PCs are behind symmetric NATs with random ports (for example two phone hotspots). One strict side, like the reference setup, connects fine. Relaying through another of your own PCs is the planned fix (issue #3).
 2. **Mouse movement over lossy links.** Input still travels on reliable QUIC streams, so a lost packet briefly delays what's queued behind it (issue #4).
 3. **Wheels, pedals and shifters.** Controller sharing covers Xbox-style controllers only; other devices need a signed virtual-device driver. Games that read controllers through raw input can still see the real controller (issue #11).
-4. **Secure desktop and Ctrl+Alt+End** are not yet tested on a controlled PC (issues #12, #16).
+4. **Not yet tested between two PCs:** the screen arrangement (issue #18), settings sync, answering UAC prompts and the lock screen from another PC, and Ctrl+Alt+End (issues #12, #16). Each works on this PC against the simulated second PC or by its own checks.
+5. **Uninstalling** removes the Secure Desktop service (verified); removing the Ctrl+Alt+End policy and the service's folder is fixed but not yet verified.
 
 ## v0.5.2 — Beta (2026-12-21) — Connects even when another app holds the ports
 

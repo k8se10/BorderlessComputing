@@ -7,12 +7,12 @@ Borderless Computing is a direct fork of Mouse Without Borders from Microsoft Po
 ## How it works
 
 1. Each PC registers with a small **Cloudflare Worker** (`relay/`, free tier). The Worker only introduces PCs that
-   share a pairing key: it swaps their addresses and setup messages, which are signed with a key derived from the
-   pairing key.
+   share a pairing code: it swaps their addresses and setup messages, which are signed with a key derived from the
+   pairing code.
 2. The PCs try direct routes: same LAN, IPv6, then UDP hole punching (addresses found via `stun.cloudflare.com`,
    with port prediction for symmetric NATs).
 3. A QUIC connection comes up over the path that works, with its certificate pinned through the signed setup.
-   Mouse Without Borders' own connections run inside it unchanged, still encrypted with the pairing key, so the
+   Mouse Without Borders' own connections run inside it unchanged, still encrypted with the pairing code, so the
    relay never sees input, clipboard or files.
 
 Strict NATs on both sides can't punch through yet. Relaying through another of your own PCs is planned (see
@@ -29,7 +29,9 @@ Strict NATs on both sides can't punch through yet. Relaying through another of y
 | `src/BorderlessComputing.UI` | The app's interface (WPF, brand theme). Talks to the engine through `IEngine` |
 | `src/BorderlessComputing.UI.Preview` | Runs the interface with sample data, or renders each page to PNG (`--render <folder>`) |
 | `src/BorderlessComputing.SimPeer` | Test tool: a simulated second PC for testing the real app on one machine |
-| `src/BorderlessComputing.Service` | Optional Windows service (forked, not wired up yet) |
+| `src/BorderlessComputing.SecureDesktop` | Secure Desktop service and helper: lets other PCs answer UAC prompts and the lock screen (LocalSystem, Program Files) |
+| `src/BorderlessComputing.Service` | Upstream's service, forked but unused (replaced by SecureDesktop) |
+| `installer/` | WiX 5: the app MSI (per user), `SecureDesktop/` (per machine), `Bundle/` (the setup program with the prerequisites) |
 | `src/Compat` | The few PowerToys pieces MWB needed, vendored or stubbed |
 | `relay/` | Cloudflare Worker: rendezvous and signalling only (optional TURN credentials, off by default) |
 
@@ -39,22 +41,21 @@ Strict NATs on both sides can't punch through yet. Relaying through another of y
 dotnet build BorderlessComputing.slnx -c Debug -p:Platform=x64
 # output: artifacts\bin\Debug\BorderlessComputing.exe
 
-./build-release.ps1   # self-contained MSI + portable zip + SHA256SUMS in artifacts\release
+./build-release.ps1   # app MSI, Secure Desktop MSI, setup bundle, portable zip and SHA256SUMS in artifacts\release
 ```
 
 ## Internet connection settings
 
-The internet transport is off by default. Turn it on from the Connection page. The project's public relay
-is built in as the default address, so there's nothing else to configure. To use your own relay, change the
+The internet transport is on by default (Connection page). The project's public relay is built in as the
+default address, so there's nothing else to configure. To use your own relay, change the
 address there, or in `%LOCALAPPDATA%\BorderlessComputing\p2p.json`:
 
 ```json
 { "enabled": true, "relayUrl": "https://borderless-computing-relay.officialk8.workers.dev" }
 ```
 
-Use the same security key on every PC and add each PC's name to the machine layout, as with Mouse Without
-Borders. PCs with the same key find each other through the relay and connect directly. Requires Windows 11
-(QUIC).
+Use the same pairing code on every PC. PCs with the same code find each other through the relay, connect
+directly and are added to the layout by themselves. Requires Windows 11 (.NET's QUIC refuses Windows 10).
 
 ## Tests
 
@@ -76,12 +77,17 @@ artifacts\bin\Debug\BorderlessComputing.exe
 artifacts\bin\Debug\BorderlessComputing.SimPeer.exe --relay http://localhost:8787 --key $key --name SIM-PC
 ```
 
+`--gamepad` adds a controller-sharing test script (a remote controller, then this PC's controllers sent to the simulated PC, then rumble). To test compatibility with an older release, build its SimPeer from a git worktree of its tag (for example `git worktree add <dir> v0.5.2-beta`) and run it against the current app.
+
 `--write-host-config` only writes settings when none exist yet. Add `SIM-PC` to the layout (it's auto-added when the layout is empty), then push the mouse past the edge.
 
 ## Release
 
-`./build-release.ps1` publishes the app self-contained for win-x64 and builds the MSI (WiX 5, per-user, starts
-with Windows) and a portable zip, plus `SHA256SUMS.txt`, into `artifacts\release\`. The relay is deployed with
+`./build-release.ps1` publishes the app self-contained for win-x64 (file version 0.5.3.<commit count>), the
+Secure Desktop service as a single file, builds the app MSI (WiX 5, per user, starts with Windows), the Secure
+Desktop MSI (per machine) and the setup bundle, downloads and verifies (pinned SHA-256) the ViGEmBus and HidHide
+installers with `gh`, and writes a portable zip plus `SHA256SUMS.txt` into `artifacts\release\`. Rebuilt setups
+with an unchanged version replace older files thanks to the per-commit file version. The relay is deployed with
 `npx cf deploy` from `relay/`.
 
 ## README cards

@@ -100,13 +100,13 @@ def card(file, name, lines, foot, ic, color, wide=False):
 
 card("hero.svg", "Borderless Computing",
      ["One mouse and keyboard across all your PCs,", "on any network. A modern fork of Mouse Without Borders."],
-     ["v0.5.2 Beta for Windows 11", "Peer to peer. The relay only introduces your PCs", "No telemetry. MIT licensed"],
+     ["v0.5.3 Beta for Windows 11", "Peer to peer. The relay only introduces your PCs", "No telemetry. MIT licensed"],
      "screens", ORANGE, wide=True)
 card("networks.svg", "Any network", ["Direct links between PCs,", "even across the internet."],
      ["Hole punching over QUIC"], "globe", ORANGE)
 card("look.svg", "Brand new look", ["Animated, dark, simple.", "Drag your PCs into place."],
      ["Built from scratch in WPF"], "window", PURPLE)
-card("private.svg", "Private by design", ["End to end encrypted with", "your own pairing key."],
+card("private.svg", "Private by design", ["End to end encrypted with", "your own pairing code."],
      ["No telemetry, no accounts"], "lock", PURPLE)
 card("familiar.svg", "Everything you know", ["Clipboard, files, edge", "switching and shortcuts."],
      ["All of Mouse Without Borders"], "clip", ORANGE)

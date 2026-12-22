@@ -2,11 +2,14 @@
 
 | Issue | Title | Status |
 |---|---|---|
-| #1 | Service mode not wired up | Open |
+| #1 | Service mode not wired up | Resolved |
 | #2 | Peer pipe signing check falls back to "unsigned is fine" | Open |
 | #3 | No direct path when both NATs are symmetric with random ports | Open |
 | #4 | Mouse moves share a reliable stream with everything else | Open |
-| #5 | P2P transport not yet verified between two real PCs | Partially Resolved |
+| #5 | P2P transport not yet verified between two real PCs | Resolved |
+| #6 | Settings saves silently lost; own saves re-read and raced | Resolved |
+| #7 | Respect mouse capture: games shouldn't switch PCs at the edge (v0.5.1) | Partially Resolved |
+| #8 | Game input on the controlled PC (v0.5.1) | Partially Resolved |
 | #9 | v0.5.0: pairing appeared to do nothing | Resolved |
 | #10 | Stuck offline when another app holds ports 15100/15101 | Resolved |
 | #11 | Controller sharing: limits and verification | Partially Resolved |
@@ -16,19 +19,18 @@
 | #15 | Virtual monitor and screen streaming | Roadmap Idea |
 | #16 | Ctrl+Alt+Del can't be sent to another PC | Partially Resolved |
 | #17 | Special keys stayed on the controlling PC | Resolved |
-| #18 | Layout by monitors, like Windows display settings | Open |
+| #18 | Layout by monitors, like Windows display settings | Partially Resolved |
 | #19 | Windows 10: no internet links | Deferred |
-| #6 | Settings saves silently lost; own saves re-read and raced | Resolved |
-| #7 | Respect mouse capture: games shouldn't switch PCs at the edge (v0.5.1) | Partially Resolved |
-| #8 | Game input on the controlled PC (v0.5.1) | Partially Resolved |
 
 ---
 
 ## issue #1 — Service mode not wired up
 
-**Status:** Open
+**Status:** Resolved
 
-`src/BorderlessComputing.Service` (forked MWB service, used for the logon and secure desktop) is copied but has no project file in the solution and isn't built. Until it is, `UseService` mode falls back to normal mode, as upstream does when the service is missing.
+**Resolved in v0.5.3 by replacement:** the much smaller Secure Desktop service (`src/BorderlessComputing.SecureDesktop`, issue #12) handles UAC prompts and the lock screen; it only injects input on the secure desktop instead of running the whole app as SYSTEM. The forked `src/BorderlessComputing.Service` stays unused.
+
+**History:** `src/BorderlessComputing.Service` (forked MWB service, used for the logon and secure desktop) was copied without a project file and never built; `UseService` mode fell back to normal mode, as upstream does when the service is missing.
 
 ## issue #2 — Peer pipe signing check falls back to "unsigned is fine"
 
@@ -56,7 +58,7 @@ The tunnel carries each MWB connection as one reliable, ordered QUIC stream. On 
 
 ## issue #5 — P2P transport not yet verified between two real PCs
 
-**Status:** Partially Resolved
+**Status:** Resolved
 
 **2026-12-21, single-PC test with a simulated peer.** The real `BorderlessComputing.exe` ran on the dev PC against `BorderlessComputing.SimPeer`, a headless second PC that speaks MWB's real protocol (it compiles MWB's own packet and `AuthenticatedStream` sources), through a local `cf dev` relay. Verified: relay discovery, authenticated hole punch (about 0.1 s), QUIC link (about 0.25 s), MWB's encrypted handshake in both directions (about 50 ms), switching at the screen edge in both directions, mouse moves and clicks reaching the peer, `ReleaseAllKeys` on switching back, clipboard text push, and automatic reconnect after an app restart (about 0.5 s). Still to verify: keyboard input, a second real PC, a real internet path (the test used a same-machine LAN candidate), and the reference hotspot setup.
 
@@ -186,7 +188,7 @@ Ctrl+Alt+Del is Windows' secure attention sequence. No app can intercept it, so 
 
 ## issue #18 — Layout by monitors, like Windows display settings
 
-**Status:** Open
+**Status:** Partially Resolved
 
 **Request (user, 2026-12-22):** a proper layout setup showing every connected PC and its monitor setup, so you define exactly where each other PC's screens go, not just left or right. "Exactly how Windows settings does it but for multiple PCs."
 
@@ -197,10 +199,14 @@ Ctrl+Alt+Del is Windows' secure attention sequence. No app can intercept it, so 
 - Switching is by geometry: leaving a monitor edge goes to whichever monitor (any PC) touches that edge at that point, at the matching position, adjusted for scaling.
 - One layout shared by all PCs. MWB's machine matrix stays as the fallback for peers on older versions.
 
-**Open questions:** more than MWB's 4 PCs; which release.
+**Decisions:** keep MWB's 4 PCs for now; ship in v0.5.3.
+
+**Built (v0.5.3):** `Class/ScreenLayout.cs` (monitor reports, packet 64; shared offsets, packet 65, revisioned; one canvas cursor clamped to every PC's monitors; Don't switch at corners honoured), `Class/IdentifyOverlay.cs` (packet 66), `Controls/ScreenLayoutEditor.cs` (drag, snap edge-to-edge; this PC's screens fixed). All three packets are 32 bytes so older versions skip them (a 64-byte first version disconnected them; fixed and tested against the v0.5.2 SimPeer). Falls back to the grid while a connected PC hasn't reported monitors. **Not yet tested between two PCs.**
 
 ## issue #19 — Windows 10: no internet links
 
 **Status:** Deferred
 
 .NET's QUIC refuses to run on Windows 10 (`System.Net.Quic` checks for a minimum Windows build and for Schannel TLS 1.3), so direct internet links need Windows 11. Same-network use over MWB's TCP is unaffected. A fallback transport (KCP over the hole-punched UDP path) was proposed; the user decided to drop Windows 10 support for now (2026-12-22).
+
+**Issue #5, round 2 (2026-12-21/22):** verified between two real PCs over a real internet path: the dev PC, behind the reference hotspot chain (symmetric NAT), links directly with the stream PC ("Connecting QUIC to k8streampc over a direct internet path ... Direct link is up"), with switching, keyboard, mouse and controller sharing in daily use.
