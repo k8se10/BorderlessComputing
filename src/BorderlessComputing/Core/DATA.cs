@@ -140,11 +140,7 @@ internal sealed class DATA
                 ? throw new InvalidOperationException("Package type not set.")
                 : Type switch
                 {
-                    PackageType.Hello or PackageType.Awake or PackageType.Heartbeat or PackageType.Heartbeat_ex or PackageType.Handshake or PackageType.HandshakeAck or PackageType.ClipboardPush or PackageType.Clipboard or PackageType.ClipboardAsk or PackageType.ClipboardImage or PackageType.ClipboardText or PackageType.ClipboardDataEnd => true,
-
-                    // Borderless Computing: layout by monitors.
-                    PackageType.MonitorInfo or PackageType.LayoutOffset => true,
-                    _ => (Type & PackageType.Matrix) == PackageType.Matrix,
+                    PackageType.Hello or PackageType.Awake or PackageType.Heartbeat or PackageType.Heartbeat_ex or PackageType.Handshake or PackageType.HandshakeAck or PackageType.ClipboardPush or PackageType.Clipboard or PackageType.ClipboardAsk or PackageType.ClipboardImage or PackageType.ClipboardText or PackageType.ClipboardDataEnd => true,                    _ => (Type & PackageType.Matrix) == PackageType.Matrix,
                 };
     }
 

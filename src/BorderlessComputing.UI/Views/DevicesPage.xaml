@@ -191,11 +191,24 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel>
                             <TextBlock Text="Screen arrangement" Style="{StaticResource Body}" FontSize="15" FontWeight="SemiBold" />
-                            <TextBlock Text="Drag another PC's screens to where they sit around yours. The pointer crosses wherever screens touch." Style="{StaticResource Caption}" Margin="0,3,0,0" TextWrapping="Wrap" />
+                            <TextBlock Text="Place your other PCs' screens around yours. The pointer crosses wherever screens touch. This never changes any PC's Windows display settings: it only decides how your PCs connect." Style="{StaticResource Caption}" Margin="0,3,0,0" TextWrapping="Wrap" />
                         </StackPanel>
-                        <Button Grid.Column="1" Style="{StaticResource SubtleButton}" Content="Identify" Command="{Binding IdentifyScreensCommand}" VerticalAlignment="Center" ToolTip="Show each screen's PC and number on every PC" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                            <Button Style="{StaticResource SubtleButton}" Content="Identify" Command="{Binding IdentifyScreensCommand}" ToolTip="Show each screen's PC and number on every PC" />
+                            <Button Style="{StaticResource SubtleButton}" Content="Display settings" Margin="8,0,0,0" Click="OnOpenDisplaySettings" ToolTip="Arrange this PC's own screens in Windows" />
+                        </StackPanel>
                     </Grid>
                     <c:ScreenLayoutEditor x:Name="ScreenEditor" Height="260" Screens="{Binding Screens}" />
+                    <WrapPanel Margin="2,12,0,0">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,22,4">
+                            <TextBlock Text="&#xE72E;" FontFamily="{StaticResource IconFont}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <TextBlock Style="{StaticResource Caption}" VerticalAlignment="Center" Text="This PC's screens (white outline): fixed here. Arrange them in Windows' Display settings." />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                            <TextBlock Text="&#xE7C2;" FontFamily="{StaticResource IconFont}" FontSize="12" Foreground="{StaticResource OrangeBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <TextBlock Style="{StaticResource Caption}" VerticalAlignment="Center" Text="Other PCs' screens: drag to place them. They snap so screens touch." />
+                        </StackPanel>
+                    </WrapPanel>
                 </StackPanel>
             </Border>
 

@@ -19,10 +19,11 @@ using MouseWithoutBorders.Core;
 // as Windows clamps the cursor to its monitors, and whichever PC owns the monitor under it is the active PC. So screens
 // can sit above, below, beside or half along each other, and only touching edges connect.
 //
-// MonitorInfo (big package, no machine name): Md.X/Md.Y/Md.WheelDelta/Md.dwFlags = left/top/right/bottom,
-// Ex0 = index, Ex1 = count, Ex2 = DPI, Ex3 = 1 if primary.
-// LayoutOffset (big package): MachineName = the PC placed, Md.X/Md.Y = its offset, Md.WheelDelta = layout revision,
-// Md.dwFlags = number of PCs in this revision.
+// Both are normal 32-byte packages on purpose: an older version reads an unknown type as 32 bytes, so a 64-byte
+// package would leave half of itself in the stream and break the connection. Older versions just log and skip these.
+// MonitorInfo: Md.X = left | top << 16, Md.Y = right | bottom << 16 (16-bit signed each),
+// Md.WheelDelta = index | count << 8 | primary << 16.
+// LayoutOffset: Md.X = machine ID of the PC placed, Md.Y/Md.WheelDelta = its offset, Md.dwFlags = layout revision.
 // Without a saved layout, PCs sit side by side in the grid's order (what MWB did), so nothing changes until you
 // arrange them. PCs on older versions never report monitors, and the grid's edge switching is used for them.
 namespace MouseWithoutBorders.Class
@@ -111,13 +112,13 @@ namespace MouseWithoutBorders.Class
 
         internal static void OnMonitorInfo(DATA p)
         {
-            int index = p.Ex0, count = p.Ex1;
-            if (count is < 1 or > 16 || index < 0 || index >= count)
+            int index = p.Md.WheelDelta & 0xFF, count = (p.Md.WheelDelta >> 8) & 0xFF;
+            if (count is < 1 or > 16 || index >= count)
             {
                 return;
             }
 
-            var monitor = new Monitor(p.Md.X, p.Md.Y, p.Md.WheelDelta, p.Md.dwFlags, p.Ex2, p.Ex3 == 1);
+            var monitor = new Monitor((short)(p.Md.X & 0xFFFF), (short)(p.Md.X >> 16), (short)(p.Md.Y & 0xFFFF), (short)(p.Md.Y >> 16), 96, ((p.Md.WheelDelta >> 16) & 1) == 1);
             if (monitor.Width is <= 0 or > 100000 || monitor.Height is <= 0 or > 100000)
             {
                 return;
@@ -139,9 +140,9 @@ namespace MouseWithoutBorders.Class
 
         internal static void OnLayoutOffset(DATA p)
         {
-            string name = p.MachineName;
-            int revision = p.Md.WheelDelta, count = p.Md.dwFlags;
-            if (string.IsNullOrEmpty(name) || revision <= 0 || count is < 1 or > 16)
+            string name = MachineStuff.NameFromID((ID)p.Md.X);
+            int revision = p.Md.dwFlags, count = 1;
+            if (string.IsNullOrEmpty(name) || revision <= 0)
             {
                 return;
             }
@@ -155,7 +156,7 @@ namespace MouseWithoutBorders.Class
                 }
 
                 var offsets = revision == layout.Revision ? new Dictionary<string, Point>(layout.Offsets, StringComparer.OrdinalIgnoreCase) : new Dictionary<string, Point>(StringComparer.OrdinalIgnoreCase);
-                offsets[name] = new Point(p.Md.X, p.Md.Y);
+                offsets[name] = new Point(p.Md.Y, p.Md.WheelDelta);
                 var updated = new Layout(revision, offsets);
                 current = updated;
                 if (offsets.Count >= count)
@@ -433,17 +434,12 @@ namespace MouseWithoutBorders.Class
                 return;
             }
 
-            for (int i = 0; i < own.Length; i++)
+            for (int i = 0; i < Math.Min(own.Length, 16); i++)
             {
                 var p = new DATA { Type = PackageType.MonitorInfo, Des = ID.ALL };
-                p.Md.X = own[i].Left;
-                p.Md.Y = own[i].Top;
-                p.Md.WheelDelta = own[i].Right;
-                p.Md.dwFlags = own[i].Bottom;
-                p.Ex0 = i;
-                p.Ex1 = own.Length;
-                p.Ex2 = own[i].Dpi;
-                p.Ex3 = own[i].Primary ? 1 : 0;
+                p.Md.X = (own[i].Left & 0xFFFF) | (own[i].Top << 16);
+                p.Md.Y = (own[i].Right & 0xFFFF) | (own[i].Bottom << 16);
+                p.Md.WheelDelta = i | (Math.Min(own.Length, 16) << 8) | ((own[i].Primary ? 1 : 0) << 16);
                 Common.SkSend(p, null);
             }
         }
@@ -453,11 +449,17 @@ namespace MouseWithoutBorders.Class
             Layout layout = current;
             foreach (KeyValuePair<string, Point> entry in layout.Offsets)
             {
-                var p = new DATA { Type = PackageType.LayoutOffset, Des = ID.ALL, MachineName = entry.Key };
-                p.Md.X = entry.Value.X;
-                p.Md.Y = entry.Value.Y;
-                p.Md.WheelDelta = layout.Revision;
-                p.Md.dwFlags = layout.Offsets.Count;
+                ID id = MachineStuff.IdFromName(entry.Key);
+                if (id == ID.NONE)
+                {
+                    continue;
+                }
+
+                var p = new DATA { Type = PackageType.LayoutOffset, Des = ID.ALL };
+                p.Md.X = (int)id;
+                p.Md.Y = entry.Value.X;
+                p.Md.WheelDelta = entry.Value.Y;
+                p.Md.dwFlags = layout.Revision;
                 Common.SkSend(p, null);
             }
         }

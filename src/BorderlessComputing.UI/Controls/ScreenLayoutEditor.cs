@@ -147,6 +147,12 @@ public sealed class ScreenLayoutEditor : FrameworkElement
                     // The PC's name once, on its main monitor (the white outline marks this PC).
                     DrawText(dc, pc.Name, new Point(r.X + 8, r.Y + 6), 11, Color.FromRgb(0xE8, 0xE8, 0xF4), false);
                 }
+
+                // Lock on this PC's screens (set in Windows, never changed here); move on other PCs' main screen.
+                if ((pc.ThisPc || s.Primary || pc.Screens.Count == 1) && r.Width > 40 && r.Height > 30)
+                {
+                    DrawGlyph(dc, pc.ThisPc ? LockGlyph : MoveGlyph, new Point(r.Right - 16, r.Y + 13), 12, pc.ThisPc ? Color.FromRgb(0xC8, 0xC8, 0xDC) : Colors.White);
+                }
             }
         }
     }
@@ -265,6 +271,15 @@ public sealed class ScreenLayoutEditor : FrameworkElement
         double ox2 = ((ActualWidth - ((maxX - minX) * scale)) / 2) - (minX * scale);
         double oy2 = ((ActualHeight - ((maxY - minY) * scale)) / 2) - (minY * scale);
         return (scale, new Point(ox2, oy2));
+    }
+
+    private static readonly string LockGlyph = ((char)0xE72E).ToString();
+    private static readonly string MoveGlyph = ((char)0xE7C2).ToString();
+
+    private void DrawGlyph(DrawingContext dc, string glyph, Point centre, double size, Color color)
+    {
+        var ft = new FormattedText(glyph, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal), size, new SolidColorBrush(color), VisualTreeHelper.GetDpi(this).PixelsPerDip);
+        dc.DrawText(ft, new Point(centre.X - (ft.Width / 2), centre.Y - (ft.Height / 2)));
     }
 
     private void DrawText(DrawingContext dc, string text, Point at, double size, Color color, bool centred)

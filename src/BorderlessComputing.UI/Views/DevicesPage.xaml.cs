@@ -16,6 +16,17 @@ public partial class DevicesPage : UserControl
     private Point dragStart;
     private DeviceSlot? dragSlot;
 
+    private void OnOpenDisplaySettings(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ms-settings:display") { UseShellExecute = true })?.Dispose();
+        }
+        catch (System.ComponentModel.Win32Exception)
+        {
+        }
+    }
+
     public DevicesPage()
     {
         InitializeComponent();
