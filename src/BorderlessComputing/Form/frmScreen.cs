@@ -327,6 +327,12 @@ namespace MouseWithoutBorders
                 // lock screen) so its service can start a copy there on the same ports. Without service mode nothing takes
                 // over, so closing only disconnected every PC until the prompt went away. Keep them open in that case;
                 // input can't reach the secure desktop either way, and everything works again the moment it closes.
+                // Borderless Computing: reinstall the input hooks if Windows removed them (see HookSender).
+                if (count % 10 == 0)
+                {
+                    HookSender.CheckHooks();
+                }
+
                 bool keepConnectionsOnSecureDesktop = !Setting.Values.UseService && WinAPI.IsCurrentSessionAllowed();
                 if (WinAPI.IsMyDesktopActive())
                 {

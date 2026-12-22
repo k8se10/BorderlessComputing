@@ -118,12 +118,8 @@ internal static class Event
                     MousePackage.Md.Y = (e.Y - MachineStuff.primaryScreenBounds.Top) * 65535 / Common.screenHeight;
                 }
 
-                Common.SkSend(MousePackage, null);
-
-                if (MousePackage.Md.dwFlags is WM.WM_LBUTTONUP or WM.WM_RBUTTONUP)
-                {
-                    Thread.Sleep(10);
-                }
+                // Borderless Computing: never send from inside the hook (see HookSender).
+                HookSender.Enqueue(MousePackage);
 
                 NativeMethods.GetCursorPos(ref actualLastPos);
 
@@ -269,11 +265,9 @@ internal static class Event
                 KeybdPackage.Type = PackageType.Keyboard;
                 KeybdPackage.Kd = e;
                 KeybdPackage.DateTime = Common.GetTick();
-                Common.SkSend(KeybdPackage, null);
-                if (KeybdPackage.Kd.dwFlags is WM.WM_KEYUP or WM.WM_SYSKEYUP)
-                {
-                    Thread.Sleep(10);
-                }
+
+                // Borderless Computing: never send from inside the hook (see HookSender).
+                HookSender.Enqueue(KeybdPackage);
             }
         }
         catch (Exception ex)
