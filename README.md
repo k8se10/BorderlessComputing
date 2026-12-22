@@ -21,7 +21,7 @@
 
 ## Get started
 
-1. **Install** the latest `BorderlessComputing-…-x64-setup.exe` from [Releases](https://github.com/k8se10/BorderlessComputing/releases) on each PC. It includes everything: the app, plus ViGEmBus and HidHide for controller sharing. Those two install only if they're missing, with one admin prompt. The app itself installs for your user and starts with Windows. The plain `.msi` installs the app alone, with no admin prompt. The beta isn't code-signed yet, so SmartScreen may ask you to confirm: **More info**, then **Run anyway**.
+1. **Install** the latest `BorderlessComputing-…-x64-setup.exe` from [Releases](https://github.com/k8se10/BorderlessComputing/releases) on each PC. It includes everything: the app, the Secure Desktop service for UAC prompts and the lock screen, and ViGEmBus and HidHide for controller sharing. It asks for administrator rights once. The app itself installs for your user and starts with Windows. The plain `.msi` installs the app alone, with no admin prompt. The beta isn't code-signed yet, so SmartScreen may ask you to confirm: **More info**, then **Run anyway**.
 2. **Add a PC:** click an open spot on the **Devices** page. Enter that PC's code here, or this PC's code there. PCs with the same code find each other on any network and appear by themselves.
 3. **Arrange** them to match your desk, then push the mouse past a screen edge.
 
@@ -31,7 +31,7 @@ Mouse Without Borders came out of Microsoft Garage in 2011. It's still brilliant
 
 ## Status
 
-**Beta (v0.5.3).** Game controllers follow you: plugged into one PC, a controller works on whichever PC you're on, with rumble, and games never see it unplug. Games keep the mouse too: no switching at the screen edge while a game holds it, Alt+Tab out like a normal mouse, raw movement for games on the other PC, and a Gaming mode that reacts 3x faster. Controller sharing covers Xbox-style controllers (XInput); wheels, pedals and shifters are planned. Known limits are in [re_notes/known_issues.md](re_notes/known_issues.md), and changes in [PATCHNOTES.md](PATCHNOTES.md). Building from source: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+**Beta (v0.5.3).** Game controllers follow you: plugged into one PC, a controller works on whichever PC you're on, with rumble, and games never see it unplug. UAC prompts and the lock screen work from any PC (the setup explains the security trade-off). Games keep the mouse too: no switching at the screen edge while a game holds it, Alt+Tab out like a normal mouse, raw movement for games on the other PC, and a Gaming mode that reacts 3x faster. Controller sharing covers Xbox-style controllers (XInput); wheels, pedals and shifters are planned. Known limits are in [re_notes/known_issues.md](re_notes/known_issues.md), and changes in [PATCHNOTES.md](PATCHNOTES.md). Building from source: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## Credits
 

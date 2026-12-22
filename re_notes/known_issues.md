@@ -130,7 +130,9 @@ Still open:
 
 **Fix (v0.5.3):** without service mode, the app keeps its connections while another desktop is active, and the port is chosen once per run with a non-exclusive bind test. Not yet verified on the remote PC.
 
-**Still open:** the UAC prompt itself can't be clicked from another PC. That needs service mode (issue #1): a SYSTEM service, installed with admin rights, that runs a copy on the secure desktop.
+**Round 2 (v0.5.3):** the Secure Desktop service (`src/BorderlessComputing.SecureDesktop`, LocalSystem, Program Files) starts a helper on the secure desktop; the app forwards input to it over a local pipe. Installed and running on the dev PC; not yet tested against a real UAC prompt on a controlled PC.
+
+**Still open:** verifying it on the stream PC.
 
 **Round 2 (2026-12-21, two real PCs):** the user tested a controller shared from the dev PC to their stream PC in a real game: "awesome low latency and practically seamless".
 
@@ -159,3 +161,5 @@ Pieces to check before building:
 - **Capture and encode:** Windows.Graphics.Capture or DXGI Desktop Duplication, with hardware video encoding (NVENC, AMF, Quick Sync through Media Foundation).
 - **Transport:** the existing direct P2P link, with a loss-tolerant video path (related to issue #4).
 - **Relation to issues #13 and #14:** the same streaming could later show single windows (#13).
+
+**Issue #1 update (2026-12-22):** upstream's service (`src/BorderlessComputing.Service`) is replaced by the much smaller Secure Desktop service (issue #12), which only injects input on the secure desktop instead of running the whole app as SYSTEM.
