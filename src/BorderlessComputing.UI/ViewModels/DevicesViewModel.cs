@@ -263,6 +263,23 @@ public sealed class DevicesViewModel : ObservableObject
 
     public ObservableCollection<DeviceSlot> Slots { get; } = [];
 
+    private IReadOnlyList<PcScreens> screens = [];
+    private string screensSignature = string.Empty;
+
+    /// <summary>Every PC's monitors in the shared layout (the screen arrangement editor).</summary>
+    public IReadOnlyList<PcScreens> Screens
+    {
+        get => screens;
+        private set => Set(ref screens, value);
+    }
+
+    public bool HasScreens => screens.Count > 1;
+
+    public ICommand IdentifyScreensCommand => new RelayCommand(() => engine.IdentifyScreens());
+
+    /// <summary>The editor dropped a PC: save and send the new arrangement.</summary>
+    public void CommitScreenOffsets(IReadOnlyDictionary<string, (int X, int Y)> offsets) => engine.SetScreenOffsets(offsets);
+
     public bool OneRow
     {
         get => oneRow;
@@ -321,6 +338,14 @@ public sealed class DevicesViewModel : ObservableObject
 
     public void Update(EngineSnapshot snapshot)
     {
+        string signature = string.Join("|", snapshot.Screens.Select(p => $"{p.Name}:{p.OffsetX},{p.OffsetY}:" + string.Join(";", p.Screens.Select(s => $"{s.Left},{s.Top},{s.Width},{s.Height}"))));
+        if (signature != screensSignature)
+        {
+            screensSignature = signature;
+            Screens = snapshot.Screens;
+            OnPropertyChanged(nameof(HasScreens));
+        }
+
         for (int i = 0; i < Slots.Count; i++)
         {
             var device = i < snapshot.Layout.Count ? snapshot.Layout[i] : null;

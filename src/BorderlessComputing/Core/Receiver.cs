@@ -222,6 +222,10 @@ internal static class Receiver
                 ScreenLayout.OnLayoutOffset(package);
                 break;
 
+            case PackageType.LayoutIdentify:
+                Common.DoSomethingInUIThread(IdentifyOverlay.ShowAll);
+                break;
+
             case PackageType.GamepadRumble:
                 if (package.Des == Common.MachineID)
                 {

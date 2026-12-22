@@ -51,8 +51,16 @@ namespace MouseWithoutBorders.Class
             return new EngineSnapshot(me, layout, Setting.Values.MatrixOneRow, ActiveMachineName(), ReadOptions(), internet, System.Windows.Forms.Application.ProductVersion)
             {
                 Available = available,
+
+                // Borderless Computing: the screen arrangement editor (issue #18).
+                Screens = ScreenLayout.Snapshot().Select(p => new PcScreens(p.Name, p.Self, p.Offset.X, p.Offset.Y, p.Monitors.Select(m => new ScreenInfo(m.Left, m.Top, m.Width, m.Height, m.Primary)).ToList())).ToList(),
             };
         }
+
+        public void SetScreenOffsets(IReadOnlyDictionary<string, (int X, int Y)> offsets) =>
+            ScreenLayout.SetOffsets(offsets.ToDictionary(o => o.Key, o => new System.Drawing.Point(o.Value.X, o.Value.Y), StringComparer.OrdinalIgnoreCase));
+
+        public void IdentifyScreens() => ScreenLayout.Identify();
 
         public void SetLayout(IReadOnlyList<string> slots, bool oneRow)
         {

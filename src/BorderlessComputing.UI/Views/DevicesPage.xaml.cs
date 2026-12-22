@@ -20,6 +20,7 @@ public partial class DevicesPage : UserControl
     {
         InitializeComponent();
         Loaded += (_, _) => AnimateCardsIn();
+        ScreenEditor.OffsetsCommitted += offsets => (DataContext as DevicesViewModel)?.CommitScreenOffsets(offsets);
         RemoveDialog.IsVisibleChanged += (_, e) =>
         {
             if (e.NewValue is true)

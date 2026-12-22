@@ -21,6 +21,12 @@ public enum EdgeSwitching
     WithShift = 3,
 }
 
+/// <summary>One monitor of a PC, in that PC's own desktop pixels.</summary>
+public sealed record ScreenInfo(int Left, int Top, int Width, int Height, bool Primary);
+
+/// <summary>A PC's monitors and where they sit in the shared layout (canvas = own pixels + offset).</summary>
+public sealed record PcScreens(string Name, bool ThisPc, int OffsetX, int OffsetY, IReadOnlyList<ScreenInfo> Screens);
+
 /// <summary>One PC in the layout. Route is a plain-language description of how we reach it.</summary>
 public sealed record Device(string Name, DeviceState State, string Route);
 
@@ -94,6 +100,9 @@ public sealed record EngineSnapshot(
 {
     /// <summary>PCs with the same code that are linked but not in the layout (e.g. removed earlier).</summary>
     public IReadOnlyList<string> Available { get; init; } = [];
+
+    /// <summary>Every PC that has reported its monitors, placed in the shared layout (issue #18).</summary>
+    public IReadOnlyList<PcScreens> Screens { get; init; } = [];
 }
 
 /// <summary>
@@ -105,6 +114,12 @@ public interface IEngine
     EngineSnapshot GetSnapshot();
 
     void SetLayout(IReadOnlyList<string?> slots, bool oneRow);
+
+    /// <summary>Saves where each PC's monitors sit in the shared layout and sends it to every PC.</summary>
+    void SetScreenOffsets(IReadOnlyDictionary<string, (int X, int Y)> offsets);
+
+    /// <summary>Shows each monitor's PC name and number on every PC for a few seconds.</summary>
+    void IdentifyScreens();
 
     /// <summary>Puts a found PC in the layout (in <paramref name="slot"/> if free) and connects to it.</summary>
     void AddToLayout(string name, int slot);

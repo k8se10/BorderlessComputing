@@ -48,6 +48,9 @@ internal enum PackageType // : int
     // Borderless Computing: layout by monitors (ScreenLayout). One PC's offset in the shared layout (big package).
     LayoutOffset = 65,
 
+    // Borderless Computing: show every monitor's PC name and number for a few seconds (layout editor's Identify).
+    LayoutIdentify = 66,
+
     Clipboard = 69,
     ClipboardDragDrop = 70,
     ClipboardDragDropEnd = 71,

@@ -86,6 +86,13 @@ namespace MouseWithoutBorders.Class
             BroadcastLayout();
         }
 
+        /// <summary>The editor's Identify: show monitor numbers here and on every PC.</summary>
+        internal static void Identify()
+        {
+            Common.DoSomethingInUIThread(IdentifyOverlay.ShowAll);
+            Common.SkSend(new DATA { Type = PackageType.LayoutIdentify, Des = ID.ALL }, null);
+        }
+
         /// <summary>Called about once a second from the UI timer: report our monitors and layout now and then.</summary>
         internal static void Tick()
         {

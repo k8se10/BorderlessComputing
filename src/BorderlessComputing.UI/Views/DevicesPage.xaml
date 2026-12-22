@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:BorderlessComputing.UI.ViewModels"
              xmlns:e="clr-namespace:BorderlessComputing.UI.Engine"
+             xmlns:c="clr-namespace:BorderlessComputing.UI.Controls"
              Focusable="True">
     <UserControl.Resources>
         <DataTemplate x:Key="DeviceCard" DataType="{x:Type vm:DeviceSlot}">
@@ -177,6 +178,24 @@
                             </ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
                     </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- Screen arrangement (issue #18): every PC's monitors, like Windows Display settings. -->
+            <Border Style="{StaticResource StaticCard}" Margin="0,18,0,0" Padding="22,20,22,18">
+                <StackPanel>
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Screen arrangement" Style="{StaticResource Body}" FontSize="15" FontWeight="SemiBold" />
+                            <TextBlock Text="Drag another PC's screens to where they sit around yours. The pointer crosses wherever screens touch." Style="{StaticResource Caption}" Margin="0,3,0,0" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Style="{StaticResource SubtleButton}" Content="Identify" Command="{Binding IdentifyScreensCommand}" VerticalAlignment="Center" ToolTip="Show each screen's PC and number on every PC" />
+                    </Grid>
+                    <c:ScreenLayoutEditor x:Name="ScreenEditor" Height="260" Screens="{Binding Screens}" />
                 </StackPanel>
             </Border>
 

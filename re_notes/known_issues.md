@@ -17,6 +17,7 @@
 | #16 | Ctrl+Alt+Del can't be sent to another PC | Partially Resolved |
 | #17 | Special keys stayed on the controlling PC | Resolved |
 | #18 | Layout by monitors, like Windows display settings | Open |
+| #19 | Windows 10: no internet links | Deferred |
 | #6 | Settings saves silently lost; own saves re-read and raced | Resolved |
 | #7 | Respect mouse capture: games shouldn't switch PCs at the edge (v0.5.1) | Partially Resolved |
 | #8 | Game input on the controlled PC (v0.5.1) | Partially Resolved |
@@ -197,3 +198,9 @@ Ctrl+Alt+Del is Windows' secure attention sequence. No app can intercept it, so 
 - One layout shared by all PCs. MWB's machine matrix stays as the fallback for peers on older versions.
 
 **Open questions:** more than MWB's 4 PCs; which release.
+
+## issue #19 — Windows 10: no internet links
+
+**Status:** Deferred
+
+.NET's QUIC refuses to run on Windows 10 (`System.Net.Quic` checks for a minimum Windows build and for Schannel TLS 1.3), so direct internet links need Windows 11. Same-network use over MWB's TCP is unaffected. A fallback transport (KCP over the hole-punched UDP path) was proposed; the user decided to drop Windows 10 support for now (2026-12-22).

@@ -19,6 +19,8 @@ public sealed class FakeEngine : IEngine
         ],
     };
 
+    private readonly Dictionary<string, (int X, int Y)> screenOffsets = new() { ["DESKTOP"] = (0, 0), ["SIM-PC"] = (4480, 360), ["LAPTOP"] = (447, 3040) };
+
     private bool internet = true;
     private string relay = "https://borderless-computing-relay.example.workers.dev";
     private string key = "HK7PQ2VLM9XRT4NB";
@@ -48,7 +50,25 @@ public sealed class FakeEngine : IEngine
             "0.5.1-beta")
         {
             Available = slots.Contains("OFFICE-PC") ? [] : ["OFFICE-PC"],
+            Screens =
+            [
+                new PcScreens("DESKTOP", true, screenOffsets["DESKTOP"].X, screenOffsets["DESKTOP"].Y, [new ScreenInfo(0, 0, 2560, 1440, true), new ScreenInfo(2560, 360, 1920, 1080, false), new ScreenInfo(447, 1440, 2560, 1600, false)]),
+                new PcScreens("SIM-PC", false, screenOffsets["SIM-PC"].X, screenOffsets["SIM-PC"].Y, [new ScreenInfo(0, 0, 1920, 1080, true)]),
+                new PcScreens("LAPTOP", false, screenOffsets["LAPTOP"].X, screenOffsets["LAPTOP"].Y, [new ScreenInfo(0, 0, 1920, 1200, true)]),
+            ],
         };
+    }
+
+    public void SetScreenOffsets(IReadOnlyDictionary<string, (int X, int Y)> offsets)
+    {
+        foreach (var o in offsets)
+        {
+            screenOffsets[o.Key] = o.Value;
+        }
+    }
+
+    public void IdentifyScreens()
+    {
     }
 
     public void AddToLayout(string name, int slot)
