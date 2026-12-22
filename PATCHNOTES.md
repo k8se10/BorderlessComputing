@@ -19,6 +19,7 @@
 4. **The app opens its window after installing.** It used to start silently in the tray. Starting with Windows still goes straight to the tray.
 5. **Win, Ctrl, Alt, Alt+Tab and other keys acted on this PC while you controlled another.** Windows silently removes a keyboard or mouse hook that answers too slowly, and the hooks sent every key and mouse move over the network from inside the hook, which can stall over the internet link (and controller sharing used the same lock). The hooks now only queue input for a separate sender, and the app reinstalls them if Windows removes them anyway. The relay connection also no longer stops silently on an unexpected error.
 6. **A UAC prompt or the lock screen disconnected every PC.** Without service mode, the app closed all its connections whenever another desktop became active, and reopening could then move to a different port and restart the internet link. It now stays connected, and the new Secure Desktop service lets you answer the prompt from another PC (see What's New). See issue #12.
+7. **"Engine not ready" now logs its cause.** When the window can't read the app's state, the reason is written to the log (at most once a minute) instead of being dropped, so a report can include it.
 
 ### Groundwork
 1. **Release builds are numbered per commit** (file version 0.5.3.N), so rebuilt setups always replace older files, and the MSI accepts upgrades within the same version.
