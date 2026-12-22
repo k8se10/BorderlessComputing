@@ -252,5 +252,9 @@ namespace BorderlessComputing.SecureDesktop
 
         [DllImport("user32.dll", SetLastError = true)]
         private static extern uint SendInput(uint count, INPUT[] inputs, int size);
+
+        /// <summary>Raises Ctrl+Alt+Del. Works from a LocalSystem service when the SoftwareSASGeneration policy allows services.</summary>
+        [DllImport("sas.dll")]
+        internal static extern void SendSAS(bool asUser);
     }
 }

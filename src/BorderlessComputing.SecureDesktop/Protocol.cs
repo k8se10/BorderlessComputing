@@ -15,6 +15,9 @@ namespace BorderlessComputing.SecureDesktop
 
         internal const byte StartHelper = (byte)'S';
 
+        /// <summary>Control pipe: raise Ctrl+Alt+Del on this PC (Windows' SendSAS; needs the SoftwareSASGeneration policy).</summary>
+        internal const byte SendSas = (byte)'A';
+
         /// <summary>Message size: 1 type byte + 16 bytes of payload. Fixed, so nothing variable is ever parsed.</summary>
         internal const int MessageSize = 17;
 

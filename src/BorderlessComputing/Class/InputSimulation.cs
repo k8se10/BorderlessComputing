@@ -469,8 +469,12 @@ namespace MouseWithoutBorders.Class
                     case VK.END:
                         if (ctrlDown && altDown)
                         {
+                            // Borderless Computing: upstream started its (removed) service here. Ask the Secure Desktop
+                            // service to raise Ctrl+Alt+Del instead, release held keys, and don't type the End key.
                             ctrlDown = altDown = false;
-                            new ServiceController("BorderlessComputing.Service").Start(Args);
+                            eatKey = true;
+                            InitAndCleanup.ReleaseAllKeys();
+                            SecureDesktopClient.RequestCtrlAltDel();
                         }
 
                         break;

@@ -116,6 +116,31 @@ namespace MouseWithoutBorders.Class
             }
         }
 
+        /// <summary>Ctrl+Alt+End from another PC: ask the service to raise Ctrl+Alt+Del here.</summary>
+        internal static void RequestCtrlAltDel()
+        {
+            if (!Installed)
+            {
+                Logger.Log("Ctrl+Alt+End: the Secure Desktop service isn't installed, so Ctrl+Alt+Del can't be raised here.");
+                return;
+            }
+
+            _ = Task.Run(() =>
+            {
+                try
+                {
+                    using var control = new NamedPipeClientStream(".", SecureDesktopProtocol.ControlPipe, PipeDirection.InOut);
+                    control.Connect(2000);
+                    control.WriteByte(SecureDesktopProtocol.SendSas);
+                    Logger.Log(control.ReadByte() == 1 ? "Ctrl+Alt+End: raised Ctrl+Alt+Del." : "Ctrl+Alt+End: the service refused.");
+                }
+                catch (Exception e) when (e is System.TimeoutException or IOException or UnauthorizedAccessException)
+                {
+                    Logger.Log($"Ctrl+Alt+End: couldn't reach the service ({e.GetType().Name}).");
+                }
+            });
+        }
+
         private static void Connect()
         {
             try

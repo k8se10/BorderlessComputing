@@ -67,10 +67,19 @@ namespace BorderlessComputing.SecureDesktop
             int command = pipe.ReadByte();
             int session = Native.SessionOfPipeClient(pipe.SafePipeHandle);
             int console = Native.ActiveConsoleSession;
-            if (command != SecureDesktopProtocol.StartHelper || session < 0 || session != console)
+            if ((command != SecureDesktopProtocol.StartHelper && command != SecureDesktopProtocol.SendSas) || session < 0 || session != console)
             {
                 Log.Write($"Refused a request (command {command}, session {session}, console {console}).");
                 pipe.WriteByte(0);
+                return;
+            }
+
+            if (command == SecureDesktopProtocol.SendSas)
+            {
+                // Ctrl+Alt+Del can't be injected as keystrokes; only a service can raise it.
+                Native.SendSAS(false);
+                Log.Write($"Raised Ctrl+Alt+Del in session {session} (Ctrl+Alt+End from another PC).");
+                pipe.WriteByte(1);
                 return;
             }
 

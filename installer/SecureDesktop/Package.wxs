@@ -11,6 +11,12 @@
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
     <Property Id="ARPSYSTEMCOMPONENT" Value="1" />
 
+    <!-- Ctrl+Alt+End from another PC raises Ctrl+Alt+Del here through SendSAS, which Windows only allows from services
+         when this policy says so. Set it only if it isn't configured already, and remove it on uninstall. -->
+    <Property Id="SASPOLICY">
+      <RegistrySearch Id="FindSasPolicy" Root="HKLM" Key="SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" Name="SoftwareSASGeneration" Type="raw" Bitness="always64" />
+    </Property>
+
     <!-- Program Files: only administrators can change what runs as SYSTEM. -->
     <StandardDirectory Id="ProgramFiles64Folder">
       <Directory Id="BcDir" Name="Borderless Computing">
@@ -37,8 +43,13 @@
       <RegistryValue Root="HKLM" Key="Software\Borderless Computing\Secure Desktop" Name="Installed" Type="integer" Value="1" KeyPath="yes" />
     </Component>
 
+    <Component Id="SasPolicy" Directory="INSTALLFOLDER" Guid="*" Condition="NOT SASPOLICY">
+      <RegistryValue Root="HKLM" Key="SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" Name="SoftwareSASGeneration" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+
     <Feature Id="Main" Title="Borderless Computing Secure Desktop" Level="1">
       <ComponentRef Id="ServiceExe" />
+      <ComponentRef Id="SasPolicy" />
       <ComponentRef Id="Logs" />
     </Feature>
   </Package>
