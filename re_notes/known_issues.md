@@ -19,7 +19,7 @@
 | #15 | Virtual monitor and screen streaming | Roadmap Idea |
 | #16 | Ctrl+Alt+Del can't be sent to another PC | Partially Resolved |
 | #17 | Special keys stayed on the controlling PC | Resolved |
-| #18 | Layout by monitors, like Windows display settings | Partially Resolved |
+| #18 | Layout by monitors, like Windows display settings | Resolved |
 | #19 | Windows 10: no internet links | Deferred |
 
 ---
