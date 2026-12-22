@@ -8,7 +8,7 @@
 <img src="https://img.shields.io/badge/License-MIT-0f1214?style=for-the-badge&labelColor=0f1214&color=35d07f" alt="MIT licence">
 </p>
 
-<p align="center"><a href="https://www.youtube.com/watch?v=F73ULg5uCxI"><img src="https://img.shields.io/badge/Watch_the_debut_advert-ff4b3e?style=for-the-badge&logo=youtube&logoColor=0f1214" alt="Watch the Borderless Computing debut advert on YouTube"></a></p>
+<p align="center"><a href="https://www.youtube.com/watch?v=F73ULg5uCxI"><img src="https://img.youtube.com/vi/F73ULg5uCxI/maxresdefault.jpg" width="80%" alt="Watch the Borderless Computing debut advert on YouTube"></a><br><sub>▶ Watch the debut advert on YouTube</sub></p>
 
 <p align="center"><img src="assets/readme/screenshot-devices.png" width="100%" alt="The Devices page: your PCs as cards, and a screen arrangement like Windows Display settings for every PC's monitors"></p>
 
