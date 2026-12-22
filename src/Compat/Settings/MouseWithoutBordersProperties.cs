@@ -84,6 +84,14 @@ namespace Microsoft.PowerToys.Settings.UI.Library
         [JsonConverter(typeof(BoolPropertyJsonConverter))]
         public bool SecureDesktopControl { get; set; }
 
+        // Borderless Computing: sounds for connections, switching, the window and clipboard/files (default on, this PC only).
+        [JsonConverter(typeof(BoolPropertyJsonConverter))]
+        public bool PlaySounds { get; set; }
+
+        // Borderless Computing: a brief glow where the pointer arrives on a PC (default on, this PC only).
+        [JsonConverter(typeof(BoolPropertyJsonConverter))]
+        public bool SwitchGlow { get; set; }
+
         // Borderless Computing: layout by monitors: "revision;name|x|y;..." (see ScreenLayout).
         public string ScreenLayout { get; set; } = string.Empty;
 
@@ -211,6 +219,8 @@ namespace Microsoft.PowerToys.Settings.UI.Library
             RespectMouseCapture = true;
             ShareControllers = true;
             SecureDesktopControl = true;
+            PlaySounds = true;
+            SwitchGlow = true;
             ValidateRemoteMachineIP = false;
             SameSubnetOnly = false;
             BlockScreenSaverOnOtherMachines = true;

@@ -22,15 +22,15 @@ namespace MouseWithoutBorders.Class
 
         /// <param name="iconCode">The state to show (Common.ICON_*).</param>
         /// <param name="allMachines">True while controlling all PCs at once (upstream drew a red border).</param>
-        internal static Bitmap Render(int iconCode, bool allMachines)
+        /// <param name="activeSlot">Borderless Computing (v0.5.4): 1-4 shows the layout number of the PC being controlled.</param>
+        /// <param name="spinFrame">Borderless Computing (v0.5.4): 0-7 draws a spinner frame while a PC is being reached; -1 none.</param>
+        internal static Bitmap Render(int iconCode, bool allMachines, int activeSlot = 0, int spinFrame = -1)
         {
             Size size = SystemInformation.SmallIconSize;
-            using var stream = typeof(BrandTrayIcon).Assembly.GetManifestResourceStream("BorderlessComputing.TrayIcon.ico");
-            using var icon = new Icon(stream, size);
             var bm = new Bitmap(size.Width, size.Height);
             using var g = Graphics.FromImage(bm);
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.DrawIcon(icon, new Rectangle(Point.Empty, size));
+            g.DrawImage(BaseIcon(size), Point.Empty);
 
             float unit = size.Width / 16f;
             if (allMachines)
@@ -59,7 +59,56 @@ namespace MouseWithoutBorders.Class
                 g.FillEllipse(fill, r);
             }
 
+            if (spinFrame >= 0)
+            {
+                // A short gradient arc travelling round the icon.
+                using var pen = new Pen(Purple, unit * 1.6f) { StartCap = LineCap.Round, EndCap = LineCap.Round };
+                float inset = unit * 0.9f;
+                var arc = new RectangleF(inset, inset, size.Width - (2 * inset) - 1, size.Height - (2 * inset) - 1);
+                g.DrawArc(pen, arc, (spinFrame * 45) - 90, 70);
+                using var head = new Pen(Orange, unit * 1.6f) { StartCap = LineCap.Round, EndCap = LineCap.Round };
+                g.DrawArc(head, arc, (spinFrame * 45) - 30, 14);
+            }
+
+            if (activeSlot is >= 1 and <= 4)
+            {
+                // The number of the PC you're controlling, in an orange badge at the top right.
+                float d = unit * 8.5f;
+                var r = new RectangleF(size.Width - d, 0, d, d);
+                using var ring = new SolidBrush(Navy);
+                using var fill = new SolidBrush(Orange);
+                g.FillEllipse(ring, RectangleF.Inflate(r, unit * 0.6f, unit * 0.6f));
+                g.FillEllipse(fill, r);
+                using var font = new Font("Segoe UI", d * 0.62f, FontStyle.Bold, GraphicsUnit.Pixel);
+                using var text = new SolidBrush(Color.White);
+                using var format = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
+                g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+                g.DrawString(activeSlot.ToString(System.Globalization.CultureInfo.InvariantCulture), font, text, new RectangleF(r.X, r.Y + (unit * 0.3f), r.Width, r.Height), format);
+            }
+
             return bm;
+        }
+
+        private static Bitmap baseIcon;
+
+        /// <summary>The BC mark at the tray size, loaded once (the tray redraws often while animating).</summary>
+        private static Bitmap BaseIcon(Size size)
+        {
+            if (baseIcon == null || baseIcon.Size != size)
+            {
+                using var stream = typeof(BrandTrayIcon).Assembly.GetManifestResourceStream("BorderlessComputing.TrayIcon.ico");
+                using var icon = new Icon(stream, size);
+                var bm = new Bitmap(size.Width, size.Height);
+                using (var g = Graphics.FromImage(bm))
+                {
+                    g.DrawIcon(icon, new Rectangle(Point.Empty, size));
+                }
+
+                baseIcon?.Dispose();
+                baseIcon = bm;
+            }
+
+            return baseIcon;
         }
 
         private static GraphicsPath RoundedRect(RectangleF r, float radius)

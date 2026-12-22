@@ -611,6 +611,8 @@ internal static class Clipboard
                 LastClipboardEventTime = Common.GetTick();
             }
 
+            Feedback.ClipboardArrived(file: false); // Borderless Computing: sound (v0.5.4).
+
             m.Dispose();
 
             Common.SetToggleIcon(new int[Common.TOGGLE_ICONS_SIZE] { Common.ICON_SMALL_CLIPBOARD, -1, Common.ICON_SMALL_CLIPBOARD, -1 });
@@ -1111,6 +1113,9 @@ internal static class Clipboard
                             remoteMachine);
                     }
                 }
+
+                // Borderless Computing: sound (v0.5.4). A real file (not text or an image sent as one) gets the file sound.
+                Feedback.ClipboardArrived(file: tempFile != null && !fileName.StartsWith("image", StringComparison.CurrentCultureIgnoreCase) && !fileName.StartsWith("text", StringComparison.CurrentCultureIgnoreCase));
 
                 if (!string.IsNullOrWhiteSpace(toolTipText))
                 {

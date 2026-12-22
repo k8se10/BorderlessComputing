@@ -1072,6 +1072,56 @@ namespace MouseWithoutBorders.Class
             }
         }
 
+        // Borderless Computing: see Sounds. This PC only, never synced.
+        internal bool PlaySounds
+        {
+            get
+            {
+                lock (_loadingSettingsLock)
+                {
+                    return _properties.PlaySounds;
+                }
+            }
+
+            set
+            {
+                lock (_loadingSettingsLock)
+                {
+                    _properties.PlaySounds = value;
+                }
+
+                if (!PauseInstantSaving)
+                {
+                    SaveSettings();
+                }
+            }
+        }
+
+        // Borderless Computing: see SwitchCue. This PC only, never synced.
+        internal bool SwitchGlow
+        {
+            get
+            {
+                lock (_loadingSettingsLock)
+                {
+                    return _properties.SwitchGlow;
+                }
+            }
+
+            set
+            {
+                lock (_loadingSettingsLock)
+                {
+                    _properties.SwitchGlow = value;
+                }
+
+                if (!PauseInstantSaving)
+                {
+                    SaveSettings();
+                }
+            }
+        }
+
         // Borderless Computing: see SecureDesktopClient.
         internal bool SecureDesktopControl
         {

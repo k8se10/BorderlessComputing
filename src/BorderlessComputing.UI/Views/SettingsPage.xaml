@@ -113,6 +113,18 @@
                 </StackPanel>
             </Border>
 
+            <TextBlock Text="Sound and motion (this PC only)" Style="{StaticResource SectionTitle}" Margin="4,26,0,10" />
+            <Border Style="{StaticResource StaticCard}" Padding="8">
+                <StackPanel>
+                    <c:SettingRow Glyph="&#xE767;" Title="Sounds" Description="Short sounds when a PC connects or leaves, when the pointer crosses to another PC, when clipboard or files arrive, and in this window. They play on this PC and follow its volume.">
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding PlaySounds}" />
+                    </c:SettingRow>
+                    <c:SettingRow Glyph="&#xE7C2;" Title="Glow where the pointer arrives" Description="When you switch to this PC, a brief glow shows where the pointer came in. Never shown over a fullscreen app or game.">
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding SwitchGlow}" />
+                    </c:SettingRow>
+                </StackPanel>
+            </Border>
+
             <TextBlock Text="Shortcuts (this PC only)" Style="{StaticResource SectionTitle}" Margin="4,26,0,10" />
             <Border Style="{StaticResource StaticCard}" Padding="20,10">
                 <ItemsControl ItemsSource="{Binding Shortcuts}">

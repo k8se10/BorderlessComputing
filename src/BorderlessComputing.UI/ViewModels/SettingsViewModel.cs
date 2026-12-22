@@ -71,6 +71,18 @@ public sealed class SettingsViewModel : ObservableObject
         set => Apply(options with { GamingMode = value });
     }
 
+    public bool PlaySounds
+    {
+        get => options.PlaySounds;
+        set => Apply(options with { PlaySounds = value });
+    }
+
+    public bool SwitchGlow
+    {
+        get => options.SwitchGlow;
+        set => Apply(options with { SwitchGlow = value });
+    }
+
     public bool SecureDesktopControl
     {
         get => options.SecureDesktopControl;

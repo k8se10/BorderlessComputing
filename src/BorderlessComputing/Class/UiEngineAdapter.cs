@@ -135,6 +135,8 @@ namespace MouseWithoutBorders.Class
             Setting.Values.RespectMouseCapture = o.RespectMouseCapture;
             Setting.Values.GamingMode = o.GamingMode;
             Setting.Values.SecureDesktopControl = o.SecureDesktopControl;
+            Setting.Values.PlaySounds = o.PlaySounds;
+            Setting.Values.SwitchGlow = o.SwitchGlow;
             if (Setting.Values.ShareControllers != o.ShareControllers)
             {
                 Setting.Values.ShareControllers = o.ShareControllers;
@@ -217,6 +219,16 @@ namespace MouseWithoutBorders.Class
             InitAndCleanup.PleaseReopenSocket = InitAndCleanup.REOPEN_WHEN_HOTKEY;
         }
 
+        // Borderless Computing: the window's sounds (v0.5.4).
+        public void PlaySound(UiSound sound) => Sounds.Play(sound switch
+        {
+            UiSound.ToggleOn => SoundKind.ToggleOn,
+            UiSound.ToggleOff => SoundKind.ToggleOff,
+            UiSound.Success => SoundKind.Success,
+            UiSound.Error => SoundKind.Error,
+            _ => SoundKind.Click,
+        });
+
         public void OpenLogsFolder()
         {
             string logs = Path.Combine(DataDirectory, "Logs");
@@ -235,7 +247,7 @@ namespace MouseWithoutBorders.Class
             Common.ReopenSockets(true);
         }
 
-        private static Device DescribeDevice(string name, string me, TunnelStatus tunnel)
+        internal static Device DescribeDevice(string name, string me, TunnelStatus tunnel)
         {
             if (name.Equals(me, StringComparison.OrdinalIgnoreCase))
             {
@@ -313,6 +325,8 @@ namespace MouseWithoutBorders.Class
                 GamingMode = s.GamingMode,
                 ShareControllers = s.ShareControllers,
                 SecureDesktopControl = s.SecureDesktopControl,
+                PlaySounds = s.PlaySounds,
+                SwitchGlow = s.SwitchGlow,
                 SecureDesktopProblem = s.SecureDesktopControl ? SecureDesktopClient.Problem : null,
                 ControllersProblem = s.ShareControllers ? GamepadShare.Problem : null,
                 ShareClipboard = s.ShareClipboard,

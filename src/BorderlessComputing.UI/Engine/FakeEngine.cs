@@ -127,6 +127,10 @@ public sealed class FakeEngine : IEngine
     {
     }
 
+    public void PlaySound(UiSound sound)
+    {
+    }
+
     public void OpenLogsFolder()
     {
     }

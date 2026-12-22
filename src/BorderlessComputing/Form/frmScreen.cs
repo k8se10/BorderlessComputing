@@ -255,6 +255,7 @@ namespace MouseWithoutBorders
                 // Common.HookClipboard();
                 CurIcon = Common.ICON_ONE;
                 ChangeIcon(-1);
+                StartTrayAnimation();
                 dotCur = CustomCursor.CreateDotCursor();
                 Cursor = dotCur;
                 dropCur = CustomCursor.CreateCursor(Icon.ToBitmap(), 0, 0);
@@ -651,13 +652,45 @@ namespace MouseWithoutBorders
             }
         }
 
+        // Borderless Computing: tray icon life (v0.5.4). A light UI-thread timer redraws the icon only when the active
+        // PC changes, or 8 times a second while a PC is being reached (the spinner).
+        private Timer trayAnimTimer;
+        private int lastIconCode = -1;
+        private int trayFrame;
+        private (int Slot, bool Spin) trayState;
+
+        private void StartTrayAnimation()
+        {
+            trayAnimTimer = new Timer { Interval = 125 };
+            trayAnimTimer.Tick += (_, _) =>
+            {
+                var state = (Feedback.ActiveSlot, Feedback.AnyConnecting);
+                if (!state.AnyConnecting && state == trayState)
+                {
+                    return;
+                }
+
+                bool slotChanged = state.ActiveSlot != trayState.Slot;
+                trayState = state;
+                trayFrame = (trayFrame + 1) % 8;
+                ChangeIcon(lastIconCode);
+                if (slotChanged)
+                {
+                    UpdateNotifyIcon();
+                }
+            };
+            trayAnimTimer.Start();
+        }
+
         internal void ChangeIcon(int iconCode)
         {
             try
             {
                 // Borderless Computing: the BC mark with brand-coloured state overlays (see BrandTrayIcon).
                 // Upstream drew red/blue/yellow shapes on notify_default.bmp, plus a white frame in Debug builds.
-                Bitmap bm = BrandTrayIcon.Render(iconCode, CurIcon != Common.ICON_ONE);
+                // Borderless Computing: plus the active PC's badge and a spinner while a PC is being reached (v0.5.4).
+                lastIconCode = iconCode;
+                Bitmap bm = BrandTrayIcon.Render(iconCode, CurIcon != Common.ICON_ONE, Feedback.ActiveSlot, Feedback.AnyConnecting ? trayFrame : -1);
 
                 Logger.LogDebug($"Changing icon to {iconCode}.");
 
@@ -850,7 +883,13 @@ namespace MouseWithoutBorders
         {
             string[] x = MachineStuff.MachineMatrix;
             string iconText;
-            if (x != null && (x[0].Length > 0 || x[1].Length > 0 || x[2].Length > 0 || x[3].Length > 0))
+
+            // Borderless Computing: say which PC you're controlling (v0.5.4).
+            if (Feedback.ActiveName is string active)
+            {
+                SetTrayIconText("Borderless Computing: controlling " + active);
+            }
+            else if (x != null && (x[0].Length > 0 || x[1].Length > 0 || x[2].Length > 0 || x[3].Length > 0))
             {
                 iconText = Setting.Values.MatrixOneRow
                     ? string.Format(

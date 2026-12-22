@@ -68,6 +68,12 @@ public sealed record EngineOptions
 
     public bool BlockScreenSaver { get; init; } = true;
 
+    /// <summary>Sounds for connections, switching, the window and clipboard/files. This PC only.</summary>
+    public bool PlaySounds { get; init; } = true;
+
+    /// <summary>A brief glow where the pointer arrives when you switch to this PC. This PC only.</summary>
+    public bool SwitchGlow { get; init; } = true;
+
     public bool SameSubnetOnly { get; init; }
 
     public bool ValidateRemoteIp { get; init; }
@@ -141,4 +147,16 @@ public interface IEngine
     void Reconnect();
 
     void OpenLogsFolder();
+
+    /// <summary>Plays one of the app's sounds (if sounds are on). Returns at once.</summary>
+    void PlaySound(UiSound sound);
+}
+
+public enum UiSound
+{
+    Click,
+    ToggleOn,
+    ToggleOff,
+    Success,
+    Error,
 }

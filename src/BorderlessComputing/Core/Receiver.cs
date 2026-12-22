@@ -329,6 +329,12 @@ internal static class Receiver
                 break;
 
             case PackageType.MachineSwitched:
+                // Borderless Computing: another PC handed control to this one: show the switch glow (v0.5.4).
+                if (package.Des == Common.MachineID)
+                {
+                    Feedback.ControlArrived();
+                }
+
                 if (Common.GetTick() - Clipboard.clipboardCopiedTime < Clipboard.BIG_CLIPBOARD_DATA_TIMEOUT && (package.Des == Common.MachineID))
                 {
                     Clipboard.clipboardCopiedTime = 0;

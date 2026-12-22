@@ -1284,6 +1284,7 @@ internal static class Common
                     : $"This PC couldn't open its connection ports ({tcpPort}/{tcpPort + 1}). Another app may be using them. Check the log in About.";
                 P2PIntegration.EnsureStarted(tcpPort);
                 GamepadShare.EnsureStarted();
+                Feedback.EnsureStarted(); // Borderless Computing: sounds, switch glow and tray state (v0.5.4).
             }
 
             if (Sk != null)
@@ -1599,6 +1600,9 @@ internal static class Common
         return excludedApps.Contains(Path.GetFileNameWithoutExtension(name), StringComparer.OrdinalIgnoreCase)
             || excludedApps.Contains(Path.GetFileName(name), StringComparer.OrdinalIgnoreCase);
     }
+
+    // Borderless Computing: the switch glow (SwitchCue) uses the same fullscreen check as edge switching.
+    internal static bool IsForegroundFullscreen() => IsEasyMouseBlockedByFullscreenWindow();
 
     private static bool IsEasyMouseBlockedByFullscreenWindow()
     {
