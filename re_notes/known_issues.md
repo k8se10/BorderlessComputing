@@ -14,6 +14,8 @@
 | #13 | Drag windows across PCs | Roadmap Idea |
 | #14 | Your PCs as one modular computer | Roadmap Idea |
 | #15 | Virtual monitor and screen streaming | Roadmap Idea |
+| #16 | Ctrl+Alt+Del can't be sent to another PC | Open |
+| #17 | Special keys stayed on the controlling PC | Resolved |
 | #6 | Settings saves silently lost; own saves re-read and raced | Resolved |
 | #7 | Respect mouse capture: games shouldn't switch PCs at the edge (v0.5.1) | Partially Resolved |
 | #8 | Game input on the controlled PC (v0.5.1) | Partially Resolved |
@@ -163,3 +165,19 @@ Pieces to check before building:
 - **Relation to issues #13 and #14:** the same streaming could later show single windows (#13).
 
 **Issue #1 update (2026-12-22):** upstream's service (`src/BorderlessComputing.Service`) is replaced by the much smaller Secure Desktop service (issue #12), which only injects input on the secure desktop instead of running the whole app as SYSTEM.
+
+## issue #16 — Ctrl+Alt+Del can't be sent to another PC
+
+**Status:** Open
+
+Ctrl+Alt+Del is Windows' secure attention sequence. No app can intercept it, so it always acts on the PC the keyboard is on, and injected keystrokes can't raise it on another PC. Only a SYSTEM service can, through `SendSAS`. Mouse Without Borders used Ctrl+Alt+End on the controlling PC for this; upstream's code for it (`InputSimulation.InputProcessKeyEx`, `VK.END`) still starts the old, uninstalled service, so it does nothing. Proposed fix: on Ctrl+Alt+End, the controlled PC asks the Secure Desktop service (issue #12) to call `SendSAS`.
+
+## issue #17 — Special keys stayed on the controlling PC
+
+**Status:** Resolved
+
+**Symptom (user, 2026-12-21/22):** Win, Ctrl, Alt and Alt+Tab acted on the controlling PC while another PC was active. Ordinary keys sometimes did too.
+
+**Cause:** Windows silently removes a low-level hook that misses its deadline. Upstream sent each packet from inside the hook (`SkSend`: a lock plus a socket write). Over the P2P tunnel that write can stall, and the controller-sharing thread sends through the same lock. Once removed, nothing reinstalled the hooks while the link stayed up. A separate probe hook confirmed Windows (build 26300) still delivers these keys to low-level hooks.
+
+**Fix (v0.5.3):** `Class/HookSender.cs`: the hooks queue packets for one sender thread, and a watchdog (`GetLastInputInfo` against the hook call count) reinstalls removed hooks. Verified with synthesized keys: after Ctrl+Alt+F1, every Win, Ctrl, Alt and Alt+Tab event was sent to the stream PC and swallowed locally. The key trace (`InputHook.TraceSpecialKey`, first 200 events) stays in the beta for now.

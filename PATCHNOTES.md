@@ -11,7 +11,7 @@
 4. **One setup program with every prerequisite.** `BorderlessComputing-<version>-x64-setup.exe` installs ViGEmBus (virtual controllers) and HidHide (hides a shared controller from games on its own PC) if they're missing, then the app. It asks for admin rights once, only when it installs them, and skips them when they're already present (for example from DSX or DS4Windows). HidHide may ask for a restart. The plain `.msi` is still available.
 
 ### Fixed
-1. **Alt+Tab, the Win key and other keys could stay on this PC while you controlled another.** The keyboard hook let every key through locally while a shared "injected input" flag was set, and the app's own cursor moves set it. Keys from your physical keyboard now always follow the PC you're on. If a key still stays local, the log says why.
+1. **Win, Ctrl, Alt, Alt+Tab and other keys acted on this PC while you controlled another.** Windows silently removes a keyboard or mouse hook that answers too slowly, and the hooks sent every key and mouse move over the network from inside the hook, which can stall over the internet link (and controller sharing used the same lock). The hooks now only queue input for a separate sender, and the app reinstalls them if Windows removes them anyway. The relay connection also no longer stops silently on an unexpected error.
 2. **A UAC prompt or the lock screen disconnected every PC.** Without service mode, the app closed all its connections whenever another desktop became active, and reopening could then move to a different port and restart the internet link. It now stays connected; the prompt itself still can't be controlled from another PC (that needs service mode, issue #1), and everything works again the moment it closes. See issue #12.
 
 ### Groundwork
