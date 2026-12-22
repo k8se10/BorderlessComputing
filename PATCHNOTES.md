@@ -1,5 +1,21 @@
 # Patch Notes
 
+## v0.5.4 — Beta (in progress) — Sounds, animation and a UAC fix
+
+**Summary:** In progress.
+
+### What's New
+
+### Fixed
+1. **A UAC prompt no longer drops the connection to the PC showing it.** Mouse movement that arrived in the instant the prompt opened, before the Secure Desktop helper took over, was refused by Windows, and that error closed every connection to the PC controlling it. That movement is now dropped and the connection stays up (issue #12).
+
+### Documentation
+
+### Groundwork
+1. **UAC test on the simulated PC.** `SimPeer --uac` controls this PC and streams mouse movement at a UAC prompt the moment it opens, then reports whether the connection survived. It reproduced the drop on v0.5.3 and passes with the fix.
+
+### Investigated, Not Yet Resolved
+
 ## v0.5.3 — Beta (2026-12-22) — Screens arranged like Windows, controllers follow you, UAC from any PC
 
 **Summary:** Arrange every PC's screens like Windows' Display settings, and the pointer crosses exactly where screens touch. Game controllers follow you between PCs with rumble, settings sync across PCs, and UAC prompts and the lock screen can be answered from another PC. The setup now includes everything these need, takes over from Mouse Without Borders, and many bugs are fixed, including special keys staying on the wrong PC and UAC prompts disconnecting PCs. Debut advert: https://www.youtube.com/watch?v=F73ULg5uCxI
@@ -20,7 +36,6 @@
 5. **Win, Ctrl, Alt, Alt+Tab and other keys acted on this PC while you controlled another.** Windows silently removes a keyboard or mouse hook that answers too slowly, and the hooks sent every key and mouse move over the network from inside the hook, which can stall over the internet link (and controller sharing used the same lock). The hooks now only queue input for a separate sender, and the app reinstalls them if Windows removes them anyway. The relay connection also no longer stops silently on an unexpected error.
 6. **A UAC prompt or the lock screen disconnected every PC.** Without service mode, the app closed all its connections whenever another desktop became active, and reopening could then move to a different port and restart the internet link. It now stays connected, and the new Secure Desktop service lets you answer the prompt from another PC (see What's New). See issue #12.
 7. **"Engine not ready" now logs its cause.** When the window can't read the app's state, the reason is written to the log (at most once a minute) instead of being dropped, so a report can include it.
-8. **A UAC prompt no longer drops the connection to the PC showing it.** Mouse movement that arrived in the instant the prompt opened, before the Secure Desktop helper took over, was refused by Windows, and that error closed every connection to the PC controlling it. That movement is now dropped and the connection stays up (issue #12).
 
 ### Groundwork
 1. **Release builds are numbered per commit** (file version 0.5.3.N), so rebuilt setups always replace older files, and the MSI accepts upgrades within the same version.
