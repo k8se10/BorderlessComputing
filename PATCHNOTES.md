@@ -1,6 +1,6 @@
 # Patch Notes
 
-## v0.5.4 — Beta (in progress) — Sounds, animation and a UAC fix
+## v0.5.4 — Beta (2026-12-22) — Sound and motion, settings that stay put, UAC that stays connected
 
 **Summary:** The app has sound and motion: short original sounds for connections, switching, clipboard and files and the window, a glow where the pointer arrives, a livelier tray icon and animation throughout the window. Settings can no longer be wiped by an unlucky read, the window no longer gets stuck on "Engine not ready" after an upgrade, and a UAC prompt no longer drops the connection. Releases are now one setup.exe.
 
