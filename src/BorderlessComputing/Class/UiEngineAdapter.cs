@@ -42,6 +42,12 @@ namespace MouseWithoutBorders.Class
                     Logger.Log($"UI snapshot failed: {e}");
                 }
 
+                // v0.5.4: a type that failed to load stays broken for the whole run; a restart fixes it.
+                if (UiHost.IsLoadFailure(e))
+                {
+                    UiHost.RestartAfterLoadFailure(e);
+                }
+
                 throw;
             }
         }

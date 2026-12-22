@@ -63,6 +63,34 @@ namespace MouseWithoutBorders.Class
 
         internal static bool ShowWindowOnStart { get; private set; }
 
+        // Borderless Computing: Windows Installer holds this mutex while any install is running.
+        private static void WaitForWindowsInstaller(TimeSpan limit)
+        {
+            var sw = Stopwatch.StartNew();
+            while (sw.Elapsed < limit)
+            {
+                try
+                {
+                    using var mutex = Mutex.OpenExisting(@"Global\_MSIExecute");
+                }
+                catch (WaitHandleCannotBeOpenedException)
+                {
+                    break;
+                }
+                catch (UnauthorizedAccessException)
+                {
+                    // It exists; we just can't open it.
+                }
+
+                Thread.Sleep(500);
+            }
+
+            if (sw.ElapsedMilliseconds > 400)
+            {
+                Logger.Log($"Waited {sw.ElapsedMilliseconds} ms for Windows Installer to finish before starting.");
+            }
+        }
+
         [STAThread]
         private static void Main()
         {
@@ -88,6 +116,14 @@ namespace MouseWithoutBorders.Class
                 return;
             }
 
+
+            // Borderless Computing: when the installer starts us (--show), wait until Windows Installer has really finished.
+            // Starting while it was still swapping files left a .NET library briefly missing, and a type that failed to
+            // load stayed broken for the whole run ("Engine not ready", v0.5.3).
+            if (ShowWindowOnStart)
+            {
+                WaitForWindowsInstaller(TimeSpan.FromSeconds(60));
+            }
 
             if (PowerToys.GPOWrapper.GPOWrapper.GetConfiguredMouseWithoutBordersEnabledValue() == PowerToys.GPOWrapper.GpoRuleConfigured.Disabled)
             {

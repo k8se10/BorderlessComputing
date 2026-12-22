@@ -4,6 +4,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Runtime.CompilerServices;
 
 using BorderlessComputing.UI.ViewModels;
@@ -66,9 +67,39 @@ namespace MouseWithoutBorders.Class
         }
 
         /// <summary>Starts a fresh copy (after this one has exited, so it isn't refused as a second instance) and quits.</summary>
+        internal const string RestartedArg = "--restarted";
+
+        /// <summary>
+        /// v0.5.4: part of the app failed to load (seen after upgrades, see Program.WaitForWindowsInstaller). Restart once;
+        /// a copy that was itself restarted for this doesn't try again, so a really missing file can't loop.
+        /// </summary>
+        internal static void RestartAfterLoadFailure(Exception e)
+        {
+            if (restarting || Environment.GetCommandLineArgs().Contains(RestartedArg))
+            {
+                return;
+            }
+
+            Logger.Log($"Part of the app failed to load ({e.GetType().Name}). Restarting the app once.");
+            RestartWithWindow();
+        }
+
+        internal static bool IsLoadFailure(Exception e)
+        {
+            for (Exception x = e; x != null; x = x.InnerException)
+            {
+                if (x is FileNotFoundException or FileLoadException)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         private static void RestartWithWindow()
         {
-            if (restarting)
+            if (restarting || Environment.GetCommandLineArgs().Contains(RestartedArg))
             {
                 return;
             }
@@ -83,7 +114,7 @@ namespace MouseWithoutBorders.Class
                     CreateNoWindow = true,
                 };
                 psi.ArgumentList.Add("/c");
-                psi.ArgumentList.Add($"ping -n 3 127.0.0.1 >nul & start \"\" \"{exe}\" {Program.ShowArg}");
+                psi.ArgumentList.Add($"ping -n 3 127.0.0.1 >nul & start \"\" \"{exe}\" {Program.ShowArg} {RestartedArg}");
                 Process.Start(psi)?.Dispose();
                 Common.MainForm?.Quit(false, false);
             }

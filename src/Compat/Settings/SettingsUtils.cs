@@ -98,14 +98,63 @@ namespace Microsoft.PowerToys.Settings.UI.Library
         public virtual T GetSettingsOrDefault<T>(string powertoy = DefaultModuleName, string fileName = DefaultFileName)
             where T : ISettingsConfig, new()
         {
+            // Borderless Computing: a file that fails to parse is retried first (it may be mid-write by another
+            // process), and if it really is broken it is kept as settings.json.broken-<time> before defaults are
+            // written, so a user's PCs, options and pairing code are never silently thrown away.
+            for (int attempt = 0; ; attempt++)
+            {
+                try
+                {
+                    return GetSettings<T>(powertoy, fileName);
+                }
+
+                // Catch json deserialization exceptions when the file is corrupt and has an invalid json.
+                // If there are any deserialization issues like in https://github.com/microsoft/PowerToys/issues/7500, log the error and create a new settings.json file.
+                // This is different from the case where we have trailing zeros following a valid json file, which we have handled by trimming the trailing zeros.
+                catch (JsonException ex) when (attempt < 5)
+                {
+                    Logger.LogInfo($"Settings file {fileName} for {powertoy} didn't parse ({ex.Message}); retrying.");
+                    Thread.Sleep(150);
+                }
+                catch (JsonException ex)
+                {
+                    Logger.LogError($"Exception encountered while loading {powertoy} settings.", ex);
+                    KeepBrokenFile(powertoy, fileName);
+                    break;
+                }
+                catch (FileNotFoundException)
+                {
+                    Logger.LogInfo($"Settings file {fileName} for {powertoy} was not found.");
+                    break;
+                }
+            }
+
+            T fresh = new T();
+            SaveSettings(fresh.ToJsonString(), powertoy, fileName);
+            return fresh;
+        }
+
+        private void KeepBrokenFile(string powertoy, string fileName)
+        {
+            try
+            {
+                string path = _settingsPath.GetSettingsPath(powertoy, fileName);
+                _file.Copy(path, path + ".broken-" + DateTime.Now.ToString("yyyyMMdd-HHmmss", System.Globalization.CultureInfo.InvariantCulture), true);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                Logger.LogError($"Couldn't keep a copy of the broken {fileName}.", e);
+            }
+        }
+
+        // Borderless Computing: upstream's body, kept for reference; replaced by the retrying version above.
+        private T GetSettingsOrDefaultUpstream<T>(string powertoy, string fileName)
+            where T : ISettingsConfig, new()
+        {
             try
             {
                 return GetSettings<T>(powertoy, fileName);
             }
-
-            // Catch json deserialization exceptions when the file is corrupt and has an invalid json.
-            // If there are any deserialization issues like in https://github.com/microsoft/PowerToys/issues/7500, log the error and create a new settings.json file.
-            // This is different from the case where we have trailing zeros following a valid json file, which we have handled by trimming the trailing zeros.
             catch (JsonException ex)
             {
                 Logger.LogError($"Exception encountered while loading {powertoy} settings.", ex);
@@ -285,7 +334,23 @@ namespace Microsoft.PowerToys.Settings.UI.Library
                     _settingsPath.CreateSettingsFolder(powertoy);
                 }
 
-                _file.WriteAllText(_settingsPath.GetSettingsPath(powertoy, fileName), jsonSettings);
+                // Borderless Computing: write a temporary file and swap it in, so a reader (our own file watcher, or
+                // another copy of the app) never sees a half-written settings.json. Upstream wrote in place, and a
+                // reader that caught it mid-write failed to parse it and replaced every setting with defaults.
+                string path = _settingsPath.GetSettingsPath(powertoy, fileName);
+                string temp = path + ".tmp-" + Guid.NewGuid().ToString("N");
+                try
+                {
+                    _file.WriteAllText(temp, jsonSettings);
+                    _file.Move(temp, path, true);
+                }
+                finally
+                {
+                    if (_file.Exists(temp))
+                    {
+                        _file.Delete(temp);
+                    }
+                }
             }
         }
 
