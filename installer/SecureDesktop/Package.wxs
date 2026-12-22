@@ -39,7 +39,11 @@
 
     <Component Id="Logs" Directory="LogsDir" Guid="*">
       <CreateFolder />
+      <!-- The service writes its log here; remove it and the folders on uninstall so nothing is left in Program Files. -->
+      <RemoveFile Id="RemoveLogFiles" Directory="LogsDir" Name="*" On="uninstall" />
       <RemoveFolder Id="RemoveLogs" On="uninstall" />
+      <RemoveFolder Id="RemoveInstallFolder" Directory="INSTALLFOLDER" On="uninstall" />
+      <RemoveFolder Id="RemoveBcFolder" Directory="BcDir" On="uninstall" />
       <RegistryValue Root="HKLM" Key="Software\Borderless Computing\Secure Desktop" Name="Installed" Type="integer" Value="1" KeyPath="yes" />
     </Component>
 
