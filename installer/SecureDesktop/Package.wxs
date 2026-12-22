@@ -12,7 +12,9 @@
     <Property Id="ARPSYSTEMCOMPONENT" Value="1" />
 
     <!-- Ctrl+Alt+End from another PC raises Ctrl+Alt+Del here through SendSAS, which Windows only allows from services
-         when this policy says so. Set it only if it isn't configured already, and remove it on uninstall. -->
+         when this policy says so. Set it only if it isn't configured already, and remove it on uninstall.
+         v0.5.4: also on upgrades. The old version set it, so the new one saw it as already configured and skipped it,
+         then removing the old version deleted it: after an upgrade Ctrl+Alt+End did nothing. -->
     <Property Id="SASPOLICY">
       <RegistrySearch Id="FindSasPolicy" Root="HKLM" Key="SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" Name="SoftwareSASGeneration" Type="raw" Bitness="always64" />
     </Property>
@@ -47,7 +49,7 @@
       <RegistryValue Root="HKLM" Key="Software\Borderless Computing\Secure Desktop" Name="Installed" Type="integer" Value="1" KeyPath="yes" />
     </Component>
 
-    <Component Id="SasPolicy" Directory="INSTALLFOLDER" Guid="*" Condition="NOT SASPOLICY">
+    <Component Id="SasPolicy" Directory="INSTALLFOLDER" Guid="*" Condition="NOT SASPOLICY OR WIX_UPGRADE_DETECTED">
       <RegistryValue Root="HKLM" Key="SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" Name="SoftwareSASGeneration" Type="integer" Value="1" KeyPath="yes" />
     </Component>
 

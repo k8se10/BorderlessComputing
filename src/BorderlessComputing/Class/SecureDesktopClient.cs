@@ -132,7 +132,12 @@ namespace MouseWithoutBorders.Class
                     using var control = new NamedPipeClientStream(".", SecureDesktopProtocol.ControlPipe, PipeDirection.InOut);
                     control.Connect(2000);
                     control.WriteByte(SecureDesktopProtocol.SendSas);
-                    Logger.Log(control.ReadByte() == 1 ? "Ctrl+Alt+End: raised Ctrl+Alt+Del." : "Ctrl+Alt+End: the service refused.");
+                    Logger.Log(control.ReadByte() switch
+                    {
+                        1 => "Ctrl+Alt+End: raised Ctrl+Alt+Del.",
+                        2 => "Ctrl+Alt+End: Windows' SoftwareSASGeneration policy doesn't allow it on this PC. Reinstall Borderless Computing to set it (see its log in Program Files).",
+                        _ => "Ctrl+Alt+End: the service refused.",
+                    });
                 }
                 catch (Exception e) when (e is System.TimeoutException or IOException or UnauthorizedAccessException)
                 {

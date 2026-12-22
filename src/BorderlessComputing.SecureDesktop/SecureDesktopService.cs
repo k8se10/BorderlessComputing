@@ -76,6 +76,16 @@ namespace BorderlessComputing.SecureDesktop
 
             if (command == SecureDesktopProtocol.SendSas)
             {
+                // v0.5.4: Windows silently ignores SendSAS from a service unless SoftwareSASGeneration allows services
+                // (1 = services, 3 = services and Ease of Access apps). Say so instead of reporting success.
+                int policy = SasPolicy();
+                if (policy is not (1 or 3))
+                {
+                    Log.Write($"Refused Ctrl+Alt+Del: the SoftwareSASGeneration policy is {(policy < 0 ? "not set" : policy.ToString(System.Globalization.CultureInfo.InvariantCulture))}, so Windows would ignore it. Reinstall to set it.");
+                    pipe.WriteByte(2);
+                    return;
+                }
+
                 // Ctrl+Alt+Del can't be injected as keystrokes; only a service can raise it.
                 Native.SendSAS(false);
                 Log.Write($"Raised Ctrl+Alt+Del in session {session} (Ctrl+Alt+End from another PC).");
@@ -85,6 +95,12 @@ namespace BorderlessComputing.SecureDesktop
 
             bool ok = HelperRunning(session) || StartHelper(session);
             pipe.WriteByte(ok ? (byte)1 : (byte)0);
+        }
+
+        private static int SasPolicy()
+        {
+            using var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System");
+            return key?.GetValue("SoftwareSASGeneration") is int v ? v : -1;
         }
 
         private static bool HelperRunning(int session)

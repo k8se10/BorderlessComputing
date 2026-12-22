@@ -32,6 +32,7 @@ internal static class Program
         gamepadTest = options.ContainsKey("gamepad");
         uacTest = options.ContainsKey("uac");
         cueTest = options.ContainsKey("cue");
+        casTest = options.ContainsKey("cad");
         if (!options.TryGetValue("relay", out string? relay) || !options.TryGetValue("key", out string? key))
         {
             Console.WriteLine("Usage: SimPeer --relay <url> --key <pairing key> [--name SIM-PC] [--width 1920 --height 1080]");
@@ -211,6 +212,34 @@ internal static class Program
             _ = Task.Run(() => GamepadScript(Send, peer.Src));
         }
 
+        if (casTest && Interlocked.Exchange(ref casTestStarted, 1) == 0)
+        {
+            _ = Task.Run(async () =>
+            {
+                // Ctrl+Alt+End test (--cad): press Ctrl+Alt+End on the app's PC, like the controlling PC does.
+                await Task.Delay(4000);
+                void Key(int vk, bool up)
+                {
+                    var k = new DATA { Type = PackageType.Keyboard, Des = peer.Src };
+                    k.Kd.wVk = vk;
+                    k.Kd.dwFlags = up ? 0x80 : 0;
+                    Send(k);
+                }
+
+                Log("CAD    sending Ctrl+Alt+End.");
+                Key(0xA2, false); // LCtrl
+                await Task.Delay(30);
+                Key(0xA4, false); // LAlt
+                await Task.Delay(30);
+                Key(0x23, false); // End
+                await Task.Delay(60);
+                Key(0x23, true);
+                Key(0xA4, true);
+                Key(0xA2, true);
+                Log("CAD    sent.");
+            });
+        }
+
         if (cueTest && Interlocked.Exchange(ref cueTestStarted, 1) == 0)
         {
             _ = Task.Run(async () =>
@@ -319,6 +348,8 @@ internal static class Program
         }
     }
 
+    private static bool casTest;
+    private static int casTestStarted;
     private static bool cueTest;
     private static int cueTestStarted;
     private static bool uacTest;
