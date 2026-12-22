@@ -5,6 +5,7 @@
 **Summary:** In progress.
 
 ### What's New
+1. **One download: the setup.** Releases now ship only `setup.exe`, which installs everything. The separate MSI and the portable zip are gone.
 
 ### Fixed
 1. **A UAC prompt no longer drops the connection to the PC showing it.** Mouse movement that arrived in the instant the prompt opened, before the Secure Desktop helper took over, was refused by Windows, and that error closed every connection to the PC controlling it. That movement is now dropped and the connection stays up (issue #12).

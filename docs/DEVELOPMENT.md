@@ -41,7 +41,7 @@ Strict NATs on both sides can't punch through yet. Relaying through another of y
 dotnet build BorderlessComputing.slnx -c Debug -p:Platform=x64
 # output: artifacts\bin\Debug\BorderlessComputing.exe
 
-./build-release.ps1   # app MSI, Secure Desktop MSI, setup bundle, portable zip and SHA256SUMS in artifacts\release
+./build-release.ps1   # setup.exe and SHA256SUMS in artifacts\release (inner MSIs in artifacts\installer)
 ```
 
 ## Internet connection settings
@@ -83,10 +83,11 @@ artifacts\bin\Debug\BorderlessComputing.SimPeer.exe --relay http://localhost:878
 
 ## Release
 
-`./build-release.ps1` publishes the app self-contained for win-x64 (file version 0.5.3.<commit count>), the
+`./build-release.ps1` publishes the app self-contained for win-x64 (file version 0.5.4.<commit count>), the
 Secure Desktop service as a single file, builds the app MSI (WiX 5, per user, starts with Windows), the Secure
 Desktop MSI (per machine) and the setup bundle, downloads and verifies (pinned SHA-256) the ViGEmBus and HidHide
-installers with `gh`, and writes a portable zip plus `SHA256SUMS.txt` into `artifacts\release\`. Rebuilt setups
+installers with `gh`, and writes the one released file, `setup.exe`, plus `SHA256SUMS.txt` into `artifacts\release\`.
+The inner MSIs go to `artifacts\installer\` for local testing; they aren't released. Rebuilt setups
 with an unchanged version replace older files thanks to the per-commit file version. The relay is deployed with
 `npx cf deploy` from `relay/`.
 

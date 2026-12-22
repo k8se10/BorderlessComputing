@@ -1,5 +1,6 @@
-# Builds the Borderless Computing release: self-contained app, MSI installer, setup bundle (with the game-device
-# prerequisites), portable zip and checksums.
+# Builds the Borderless Computing release: one setup.exe (the app's MSI, the Secure Desktop MSI and the game-device
+# prerequisites, all inside it) and its checksum. From v0.5.4 there is no separate MSI or portable zip (user's call);
+# the inner MSIs are kept in artifacts\installer for local testing.
 # Usage: pwsh ./build-release.ps1        Output: artifacts\release\
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
@@ -59,11 +60,12 @@ if ($LASTEXITCODE) { throw 'secure desktop installer build failed' }
 dotnet build installer/Bundle/BorderlessComputing.Bundle.wixproj -c Release -p:ProductVersionLabel=$label
 if ($LASTEXITCODE) { throw 'setup bundle build failed' }
 
-$zip = Join-Path $release "BorderlessComputing-$label-x64-portable.zip"
-if (Test-Path $zip) { Remove-Item $zip }
-Compress-Archive -Path (Join-Path $publish '*') -DestinationPath $zip
+# Only setup.exe is released. Keep the inner MSIs (and build symbols) out of the release folder.
+$parts = Join-Path $PSScriptRoot 'artifacts\installer'
+New-Item -ItemType Directory -Force $parts | Out-Null
+Get-ChildItem $release -File | Where-Object { $_.Extension -in '.msi', '.wixpdb', '.zip' } | Move-Item -Destination $parts -Force
 
-Get-ChildItem $release -File | Where-Object { $_.Extension -in '.msi', '.zip', '.exe' } | ForEach-Object {
+Get-ChildItem $release -File | Where-Object { $_.Extension -eq '.exe' } | ForEach-Object {
     "$(Get-Sha256 $_.FullName)  $($_.Name)"
 } | Set-Content (Join-Path $release 'SHA256SUMS.txt')
 Get-ChildItem $release -File | Format-Table Name, @{n='MB';e={[math]::Round($_.Length / 1MB, 1)}}
