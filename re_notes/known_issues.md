@@ -21,6 +21,8 @@
 | #17 | Special keys stayed on the controlling PC | Resolved |
 | #18 | Layout by monitors, like Windows display settings | Resolved |
 | #19 | Windows 10: no internet links | Deferred |
+| #20 | "Engine not ready" after an upgrade | Resolved |
+| #21 | Settings reset to defaults | Resolved |
 
 ---
 
@@ -212,5 +214,24 @@ Ctrl+Alt+Del is Windows' secure attention sequence. No app can intercept it, so 
 **Status:** Deferred
 
 .NET's QUIC refuses to run on Windows 10 (`System.Net.Quic` checks for a minimum Windows build and for Schannel TLS 1.3), so direct internet links need Windows 11. Same-network use over MWB's TCP is unaffected. A fallback transport (KCP over the hole-punched UDP path) was proposed; the user decided to drop Windows 10 support for now (2026-12-22).
+
+
+## issue #20 — "Engine not ready" after an upgrade
+
+**Status:** Resolved
+
+**Symptom (user, 2026-12-22):** after installing an update, the window said "Engine not ready", showed empty pages and no version, and the settings looked missing.
+
+**Cause:** the window's state read (`UiEngineAdapter.GetSnapshot`) threw, and the view model swallowed it without logging. With logging added, the next upgrade showed it: `TypeInitializationException` for `GamepadShare`, from `FileNotFoundException: System.Security.Cryptography`. The app was started (`--show`) while Windows Installer was still finishing, a .NET library was briefly unavailable, and a type that fails to initialise stays failed for the process's lifetime. Same family as the PresentationFramework error after upgrades (`UiHost`).
+
+**Fix (v0.5.4):** with `--show`, `Program` waits (up to 60 s) for the `Global\_MSIExecute` mutex to go away before starting. If a snapshot still fails with a load error, `UiHost.RestartAfterLoadFailure` restarts the app once (`--restarted` stops a loop). Snapshot failures are logged at most once a minute. Verified that the failure is now logged; the wait and restart are new.
+
+## issue #21 — Settings reset to defaults
+
+**Status:** Resolved
+
+**Cause (found 2026-12-22 while checking issue #20):** `SettingsUtils` (vendored from PowerToys) wrote `settings.json` in place, and `GetSettingsOrDefault` treated a file that didn't parse as corrupt: it wrote defaults over it. A read that caught a save mid-write (the app's own file watcher, or the installer's `--replace-mwb` copy starting at the same moment as the app) could therefore wipe the PCs, options and pairing code. The repeated "file is being used by another process" save errors in the log were the visible side of the same race; those saves retry and were harmless on their own.
+
+**Fix (v0.5.4):** saves write a temporary file and move it over `settings.json`, so readers see the old or the new file, never half of one. A parse failure is retried 5 times, and a file that's really broken is copied to `settings.json.broken-<time>` before defaults are written. Verified on the dev PC that an upgrade keeps every setting and leaves no temporary files.
 
 **Issue #5, round 2 (2026-12-21/22):** verified between two real PCs over a real internet path: the dev PC, behind the reference hotspot chain (symmetric NAT), links directly with the stream PC ("Connecting QUIC to k8streampc over a direct internet path ... Direct link is up"), with switching, keyboard, mouse and controller sharing in daily use.
