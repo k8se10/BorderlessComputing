@@ -25,7 +25,28 @@ namespace MouseWithoutBorders.Class
 
         private static string P2PConfigPath => Path.Combine(DataDirectory, "p2p.json");
 
+        private static long lastSnapshotErrorLog;
+
+        // Borderless Computing: the UI shows "Engine not ready" when this throws, and swallowed the reason. Log it.
         public EngineSnapshot GetSnapshot()
+        {
+            try
+            {
+                return BuildSnapshot();
+            }
+            catch (Exception e)
+            {
+                if (Environment.TickCount64 - lastSnapshotErrorLog > 60_000)
+                {
+                    lastSnapshotErrorLog = Environment.TickCount64;
+                    Logger.Log($"UI snapshot failed: {e}");
+                }
+
+                throw;
+            }
+        }
+
+        private EngineSnapshot BuildSnapshot()
         {
             string me = Common.MachineName?.Trim() ?? string.Empty;
             string[] matrix = MachineStuff.MachineMatrix ?? Array.Empty<string>();
