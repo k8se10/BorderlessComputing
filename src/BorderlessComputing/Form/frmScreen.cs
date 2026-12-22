@@ -405,7 +405,7 @@ namespace MouseWithoutBorders
 
                             MachineStuff.UpdateMachinePoolStringSetting();
 
-                            if (!Common.RunOnLogonDesktop && !Common.RunOnScrSaverDesktop && (Setting.Values.FirstRun || Encryption.KeyCorrupted))
+                            if (!Common.RunOnLogonDesktop && !Common.RunOnScrSaverDesktop && (Setting.Values.FirstRun || Encryption.KeyCorrupted || Program.ShowWindowOnStart))
                             {
                                 if (!shownSetupFormOneTime)
                                 {

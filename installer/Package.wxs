@@ -57,7 +57,7 @@
     <CustomAction Id="ReplaceMwbSilent" Directory="INSTALLFOLDER" ExeCommand="&quot;[INSTALLFOLDER]BorderlessComputing.exe&quot; --replace-mwb --silent" Return="asyncNoWait" Impersonate="yes" />
     <!-- On uninstall, make any controller this app hid from games visible again (HidHide). -->
     <CustomAction Id="RestoreHidHide" Directory="INSTALLFOLDER" ExeCommand="&quot;[INSTALLFOLDER]BorderlessComputing.exe&quot; --restore-hidhide" Return="ignore" Impersonate="yes" />
-    <CustomAction Id="LaunchApp" Directory="INSTALLFOLDER" ExeCommand="&quot;[INSTALLFOLDER]BorderlessComputing.exe&quot;" Return="asyncNoWait" Impersonate="yes" />
+    <CustomAction Id="LaunchApp" Directory="INSTALLFOLDER" ExeCommand="&quot;[INSTALLFOLDER]BorderlessComputing.exe&quot; --show" Return="asyncNoWait" Impersonate="yes" />
     <InstallExecuteSequence>
       <Custom Action="RestoreHidHide" After="InstallInitialize" Condition="REMOVE = &quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
       <Custom Action="ReplaceMwb" After="InstallFinalize" Condition="NOT REMOVE AND (UILevel &gt; 3 OR BC_ALLOW_PROMPT = &quot;1&quot;)" />

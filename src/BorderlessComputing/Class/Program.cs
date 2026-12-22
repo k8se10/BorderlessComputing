@@ -58,6 +58,11 @@ namespace MouseWithoutBorders.Class
 
         public static bool ShowServiceModeErrorTooltip;
 
+        // Borderless Computing: see Main.
+        internal const string ShowArg = "--show";
+
+        internal static bool ShowWindowOnStart { get; private set; }
+
         [STAThread]
         private static void Main()
         {
@@ -66,6 +71,10 @@ namespace MouseWithoutBorders.Class
 
             // Borderless Computing: run by the installer to take over from Mouse Without Borders, then exit.
             string[] takeoverArgs = Environment.GetCommandLineArgs();
+
+            // Borderless Computing: the installer launches the app with --show so its window opens after installing,
+            // instead of starting silently in the tray. Starting with Windows passes nothing and stays in the tray.
+            ShowWindowOnStart = takeoverArgs.Skip(1).Any(a => a == ShowArg);
             if (takeoverArgs.Length > 1 && takeoverArgs[1] == Class.MwbTakeover.Arg)
             {
                 Class.MwbTakeover.Run(allowUninstallPrompt: !takeoverArgs.Contains("--silent"));
@@ -103,6 +112,12 @@ namespace MouseWithoutBorders.Class
                 if (args.Length > 1 && args[1] != null)
                 {
                     firstArg = args[1].Trim();
+
+                    // Borderless Computing: --show isn't one of upstream's desktop names; don't treat it as one.
+                    if (firstArg == ShowArg)
+                    {
+                        firstArg = string.Empty;
+                    }
                 }
 
                 User = WindowsIdentity.GetCurrent().Name;
