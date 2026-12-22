@@ -90,6 +90,8 @@ namespace MouseWithoutBorders.Class
             }
         }
 
+        private static bool unobservedHooked;
+
         /// <summary>Called after MWB (re)opens its sockets. Cheap when nothing changed.</summary>
         internal static void EnsureStarted(int tcpPort)
         {
@@ -102,6 +104,12 @@ namespace MouseWithoutBorders.Class
                 try
                 {
                     P2PLog.Sink = line => Logger.Log(line);
+                    if (!unobservedHooked)
+                    {
+                        unobservedHooked = true;
+                        TaskScheduler.UnobservedTaskException += (_, e) => Logger.Log($"Background task failed: {e.Exception.GetBaseException().GetType().Name}: {e.Exception.GetBaseException().Message}");
+                    }
+
                     P2PConfig config = P2PConfig.Load(ConfigPath);
                     if (string.IsNullOrWhiteSpace(pairingKey) || !config.TryGetRelayUri(out Uri relay))
                     {

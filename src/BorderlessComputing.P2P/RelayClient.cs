@@ -116,12 +116,24 @@ internal sealed class RelayClient : IAsyncDisposable
             }
             catch (Exception e) when (e is WebSocketException or OperationCanceledException or IOException or System.Net.Http.HttpRequestException)
             {
-                P2PLog.Info($"Relay connection lost or failed: {e.GetType().Name}. Retrying in {backoff.TotalSeconds:0}s.");
+                P2PLog.Info($"Relay connection lost or failed: {e.GetType().Name}: {e.Message} Retrying in {backoff.TotalSeconds:0}s.");
+            }
+            catch (Exception e)
+            {
+                // Anything else used to end this loop silently, leaving the PC offline with nothing in the log.
+                P2PLog.Info($"Relay connection error: {e.GetType().Name}: {e.Message} Retrying in {backoff.TotalSeconds:0}s.");
             }
             finally
             {
                 socket = null;
-                Disconnected?.Invoke();
+                try
+                {
+                    Disconnected?.Invoke();
+                }
+                catch (Exception e)
+                {
+                    P2PLog.Info($"Relay disconnect handler failed: {e.GetType().Name}: {e.Message}");
+                }
             }
 
             try
