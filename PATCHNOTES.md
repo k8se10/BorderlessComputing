@@ -21,6 +21,11 @@
 ### Documentation
 1. **Issue #10 confirmed.** On the second PC, the original Mouse Without Borders holding ports 15100/15101 was the cause. With 0.5.2 the PCs connected.
 
+### Investigated, Not Yet Resolved
+1. **Strict NATs on both sides.** Still no direct link when both PCs are behind symmetric NATs with random ports (for example two phone hotspots). One strict side, like the reference setup, connects fine. Relaying through another of your own PCs is the planned fix (issue #3).
+2. **Mouse movement over lossy links.** Input still travels on reliable QUIC streams, so a lost packet briefly delays what's queued behind it (issue #4).
+3. **Wheels, pedals and shifters.** Controller sharing covers Xbox-style controllers only; other devices need a signed virtual-device driver. Games that read controllers through raw input can still see the real controller (issue #11).
+4. **Secure desktop and Ctrl+Alt+End** are not yet tested on a controlled PC (issues #12, #16).
 
 ## v0.5.2 — Beta (2026-12-21) — Connects even when another app holds the ports
 
