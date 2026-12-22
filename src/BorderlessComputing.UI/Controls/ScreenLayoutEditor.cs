@@ -34,6 +34,15 @@ public sealed class ScreenLayoutEditor : FrameworkElement
     private double frozenScale;
     private Point frozenOrigin;
 
+    // v0.5.4: after a drop the screens glide into their snapped place, then flash briefly as they land.
+    private string? settling;
+    private (int X, int Y) settleFrom;
+    private (int X, int Y) settleTo;
+    private DateTime settleStart;
+    private string? landed;
+    private DateTime landedAt;
+    private bool rendering;
+
     /// <summary>Raised when the user drops a PC: the new offsets of every PC.</summary>
     public event Action<IReadOnlyDictionary<string, (int X, int Y)>>? OffsetsCommitted;
 
@@ -126,7 +135,8 @@ public sealed class ScreenLayoutEditor : FrameworkElement
             return;
         }
 
-        (double scale, Point origin) = dragging != null ? (frozenScale, frozenOrigin) : Fit(pcs);
+        (double scale, Point origin) = dragging != null || settling != null ? (frozenScale, frozenOrigin) : Fit(pcs);
+        double landFlash = landed == null ? 0 : Math.Max(0, 1 - ((DateTime.UtcNow - landedAt).TotalMilliseconds / 420));
         for (int i = 0; i < pcs.Count; i++)
         {
             PcScreens pc = pcs[i];
@@ -137,8 +147,18 @@ public sealed class ScreenLayoutEditor : FrameworkElement
                 ScreenInfo s = pc.Screens[n];
                 var r = new Rect(origin.X + ((s.Left + ox) * scale), origin.Y + ((s.Top + oy) * scale), s.Width * scale, s.Height * scale);
                 r.Inflate(-1.5, -1.5);
-                var fill = new SolidColorBrush(Color.FromArgb(string.Equals(pc.Name, dragging, StringComparison.OrdinalIgnoreCase) ? (byte)0x88 : (byte)0x55, c.R, c.G, c.B));
-                var stroke = new Pen(pc.ThisPc ? Brushes.White : new SolidColorBrush(c), pc.ThisPc ? 2 : 1.5);
+                bool held = string.Equals(pc.Name, dragging, StringComparison.OrdinalIgnoreCase) || string.Equals(pc.Name, settling, StringComparison.OrdinalIgnoreCase);
+                double flash = string.Equals(pc.Name, landed, StringComparison.OrdinalIgnoreCase) ? landFlash : 0;
+                if (held)
+                {
+                    // A soft halo while the screens are held or gliding into place.
+                    var halo = r;
+                    halo.Inflate(4, 4);
+                    dc.DrawRoundedRectangle(null, new Pen(new SolidColorBrush(Color.FromArgb(0x55, c.R, c.G, c.B)), 5), halo, 9, 9);
+                }
+
+                var fill = new SolidColorBrush(Color.FromArgb(held ? (byte)0x88 : (byte)(0x55 + (0x40 * flash)), c.R, c.G, c.B));
+                var stroke = new Pen(pc.ThisPc ? Brushes.White : flash > 0 ? new SolidColorBrush(Color.FromArgb(255, (byte)(c.R + ((255 - c.R) * flash)), (byte)(c.G + ((255 - c.G) * flash)), (byte)(c.B + ((255 - c.B) * flash)))) : new SolidColorBrush(c), pc.ThisPc ? 2 : 1.5 + (1.5 * flash));
                 dc.DrawRoundedRectangle(fill, stroke, r, 6, 6);
                 bool labelled = (s.Primary || pc.Screens.Count == 1) && r.Width > 60 && r.Height > 38;
                 DrawText(dc, (n + 1).ToString(CultureInfo.CurrentCulture), new Point(r.X + (r.Width / 2), r.Y + (r.Height / 2) + (labelled ? 6 : 0)), Math.Clamp(r.Height * 0.32, 12, 34), Colors.White, true);
@@ -209,11 +229,68 @@ public sealed class ScreenLayoutEditor : FrameworkElement
 
         PcScreens moving = pcs.First(p => string.Equals(p.Name, dragging, StringComparison.OrdinalIgnoreCase));
         var others = pcs.Where(p => p != moving).SelectMany(p => { (int ox, int oy) = OffsetOf(p); return p.Screens.Select(s => new Int32Rect(s.Left + ox, s.Top + oy, s.Width, s.Height)); }).ToList();
-        offsets[dragging] = Snap(moving.Screens.Select(s => new Int32Rect(s.Left, s.Top, s.Width, s.Height)).ToList(), offsets[dragging], others);
+        settleTo = Snap(moving.Screens.Select(s => new Int32Rect(s.Left, s.Top, s.Width, s.Height)).ToList(), offsets[dragging], others);
+        settleFrom = offsets[dragging];
+        settling = dragging;
+        settleStart = DateTime.UtcNow;
         dragging = null;
         ReleaseMouseCapture();
+        if (!SystemParameters.ClientAreaAnimation)
+        {
+            FinishSettle();
+            return;
+        }
+
+        StartRendering();
+    }
+
+    private void StartRendering()
+    {
+        if (!rendering)
+        {
+            rendering = true;
+            CompositionTarget.Rendering += OnRenderingFrame;
+        }
+    }
+
+    private void OnRenderingFrame(object? sender, EventArgs e)
+    {
+        if (settling != null)
+        {
+            double t = Math.Min(1, (DateTime.UtcNow - settleStart).TotalMilliseconds / 240);
+            double k = 1 + (2.2 * Math.Pow(t - 1, 3)) + (1.2 * Math.Pow(t - 1, 2)); // ease out with a little overshoot
+            offsets[settling] = ((int)(settleFrom.X + ((settleTo.X - settleFrom.X) * k)), (int)(settleFrom.Y + ((settleTo.Y - settleFrom.Y) * k)));
+            if (t >= 1)
+            {
+                FinishSettle();
+            }
+        }
+        else if (landed != null && (DateTime.UtcNow - landedAt).TotalMilliseconds > 420)
+        {
+            landed = null;
+        }
+
         InvalidateVisual();
-        OffsetsCommitted?.Invoke(pcs.ToDictionary(p => p.Name, OffsetOf, StringComparer.OrdinalIgnoreCase));
+        if (settling == null && landed == null)
+        {
+            CompositionTarget.Rendering -= OnRenderingFrame;
+            rendering = false;
+        }
+    }
+
+    private void FinishSettle()
+    {
+        IReadOnlyList<PcScreens>? pcs = Screens;
+        string name = settling!;
+        offsets[name] = settleTo;
+        settling = null;
+        landed = name;
+        landedAt = DateTime.UtcNow;
+        InvalidateVisual();
+        if (pcs != null)
+        {
+            OffsetsCommitted?.Invoke(pcs.ToDictionary(p => p.Name, OffsetOf, StringComparer.OrdinalIgnoreCase));
+        }
     }
 
     private static bool Overlaps(IReadOnlyList<Int32Rect> moving, int x, int y, IReadOnlyList<Int32Rect> others) =>
@@ -221,7 +298,7 @@ public sealed class ScreenLayoutEditor : FrameworkElement
 
     private void OnScreensChanged()
     {
-        if (dragging != null)
+        if (dragging != null || settling != null)
         {
             return; // keep the user's drag; the next update after the drop will agree
         }

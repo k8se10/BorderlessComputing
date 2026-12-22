@@ -31,6 +31,7 @@ internal static class Program
 
         gamepadTest = options.ContainsKey("gamepad");
         uacTest = options.ContainsKey("uac");
+        cueTest = options.ContainsKey("cue");
         if (!options.TryGetValue("relay", out string? relay) || !options.TryGetValue("key", out string? key))
         {
             Console.WriteLine("Usage: SimPeer --relay <url> --key <pairing key> [--name SIM-PC] [--width 1920 --height 1080]");
@@ -210,6 +211,21 @@ internal static class Program
             _ = Task.Run(() => GamepadScript(Send, peer.Src));
         }
 
+        if (cueTest && Interlocked.Exchange(ref cueTestStarted, 1) == 0)
+        {
+            _ = Task.Run(async () =>
+            {
+                // Switch-glow test (--cue): hand control to the app's PC three times, like the PC you leave does.
+                await Task.Delay(4000);
+                for (int i = 1; i <= 3; i++)
+                {
+                    Log($"CUE    handing control to the app's PC ({i}/3).");
+                    Send(new DATA { Type = PackageType.MachineSwitched, Des = peer.Src });
+                    await Task.Delay(2500);
+                }
+            });
+        }
+
         if (uacTest && Interlocked.Exchange(ref uacTestStarted, 1) == 0)
         {
             _ = Task.Run(async () =>
@@ -303,6 +319,8 @@ internal static class Program
         }
     }
 
+    private static bool cueTest;
+    private static int cueTestStarted;
     private static bool uacTest;
     private static int uacTestStarted;
     private static int sessionsEnded;

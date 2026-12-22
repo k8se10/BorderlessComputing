@@ -171,6 +171,7 @@ public sealed class DevicesViewModel : ObservableObject
         if (p is string name)
         {
             engine.AddToLayout(name, addSlot);
+            engine.PlaySound(UiSound.Success);
             IsAdding = false;
         }
     });
@@ -179,6 +180,7 @@ public sealed class DevicesViewModel : ObservableObject
         _ =>
         {
             AddError = engine.SetPairingKey(enteredCode);
+            engine.PlaySound(AddError == null ? UiSound.Success : UiSound.Error);
             if (AddError == null)
             {
                 EnteredCode = string.Empty;
@@ -278,7 +280,11 @@ public sealed class DevicesViewModel : ObservableObject
     public ICommand IdentifyScreensCommand => new RelayCommand(() => engine.IdentifyScreens());
 
     /// <summary>The editor dropped a PC: save and send the new arrangement.</summary>
-    public void CommitScreenOffsets(IReadOnlyDictionary<string, (int X, int Y)> offsets) => engine.SetScreenOffsets(offsets);
+    public void CommitScreenOffsets(IReadOnlyDictionary<string, (int X, int Y)> offsets)
+    {
+        engine.SetScreenOffsets(offsets);
+        engine.PlaySound(UiSound.ToggleOn); // the screens snapped into place
+    }
 
     public bool OneRow
     {
@@ -433,6 +439,7 @@ public sealed class DevicesViewModel : ObservableObject
         try
         {
             Clipboard.SetText(engine.GetPairingKey());
+            engine.PlaySound(UiSound.Success);
             CopiedNotice = "Copied";
             await Task.Delay(1800);
             CopiedNotice = null;

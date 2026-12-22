@@ -105,6 +105,9 @@ public sealed class MainViewModel : ObservableObject
 
     public void Stop() => timer.Stop();
 
+    /// <summary>v0.5.4: the window's click and toggle sounds.</summary>
+    public void PlaySound(UiSound sound) => engine.PlaySound(sound);
+
     /// <summary>"0.5.0-beta" becomes "0.5.0 Beta".</summary>
     internal static string FormatVersion(string version)
     {

@@ -36,6 +36,7 @@ public sealed class ConnectionViewModel : ObservableObject
         ConfirmNewKeyCommand = new RelayCommand(() =>
         {
             engine.GenerateNewPairingKey();
+            engine.PlaySound(UiSound.Success);
             ConfirmingNewKey = false;
             RevealKey = true;
             ShowNotice("New code created. Enter it on your other PCs.");
@@ -45,6 +46,7 @@ public sealed class ConnectionViewModel : ObservableObject
             {
                 string candidate = string.Concat(enteredKey.Where(c => !char.IsWhiteSpace(c)));
                 KeyError = engine.SetPairingKey(candidate);
+                engine.PlaySound(KeyError == null ? UiSound.Success : UiSound.Error);
                 if (KeyError == null)
                 {
                     EnteredKey = string.Empty;
@@ -225,6 +227,7 @@ public sealed class ConnectionViewModel : ObservableObject
         try
         {
             Clipboard.SetText(engine.GetPairingKey());
+            engine.PlaySound(UiSound.Success);
             ShowNotice("Pairing code copied.");
         }
         catch (System.Runtime.InteropServices.ExternalException)

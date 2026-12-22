@@ -29,11 +29,18 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                        <TextBlock x:Name="MonitorGlyph" Text="&#xE7F4;" FontFamily="{StaticResource IconFont}" FontSize="30" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Left" />
+                        <TextBlock x:Name="MonitorGlyph" Text="&#xE7F4;" FontFamily="{StaticResource IconFont}" FontSize="30" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Left" RenderTransformOrigin="0.5,0.5">
+                            <TextBlock.RenderTransform>
+                                <ScaleTransform x:Name="GlyphPop" />
+                            </TextBlock.RenderTransform>
+                        </TextBlock>
                         <Border x:Name="ThisPcPill" CornerRadius="8" Background="#2A1E5C" Padding="8,2" HorizontalAlignment="Right" VerticalAlignment="Top" Visibility="Collapsed">
                             <TextBlock Text="This PC" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" />
                         </Border>
-                        <Border x:Name="ActivePill" CornerRadius="8" Background="{StaticResource BrandGradientHorizontal}" Padding="8,2" HorizontalAlignment="Right" VerticalAlignment="Top" Visibility="Collapsed">
+                        <Border x:Name="ActivePill" CornerRadius="8" Background="{StaticResource BrandGradientHorizontal}" Padding="8,2" HorizontalAlignment="Right" VerticalAlignment="Top" Visibility="Collapsed" RenderTransformOrigin="1,0.5">
+                            <Border.RenderTransform>
+                                <ScaleTransform x:Name="PillPop" />
+                            </Border.RenderTransform>
                             <TextBlock Text="Controlling" FontSize="11" FontWeight="SemiBold" Foreground="White" />
                         </Border>
                         <TextBlock Grid.Row="2" Text="{Binding Name}" FontFamily="{StaticResource DisplayFont}" FontSize="16.5" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" TextTrimming="CharacterEllipsis" />
@@ -62,14 +69,47 @@
                     <Rectangle x:Name="EmptyFrame" RadiusX="16" RadiusY="16" Stroke="#3D3478" StrokeThickness="1.5" StrokeDashArray="5 4" Fill="#0E0B26" />
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                         <Border x:Name="EmptyPlus" Width="34" Height="34" CornerRadius="17" Background="#1C1642" HorizontalAlignment="Center">
-                            <TextBlock x:Name="EmptyGlyph" Text="&#xE710;" FontFamily="{StaticResource IconFont}" FontSize="15" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <TextBlock x:Name="EmptyGlyph" Text="&#xE710;" FontFamily="{StaticResource IconFont}" FontSize="15" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                                <TextBlock.RenderTransform>
+                                    <RotateTransform x:Name="PlusTurn" />
+                                </TextBlock.RenderTransform>
+                            </TextBlock>
                         </Border>
                         <TextBlock x:Name="EmptyText" Text="Add a PC" Style="{StaticResource Caption}" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,8,0,0" HorizontalAlignment="Center" />
                     </StackPanel>
                 </Grid>
             </Grid>
             <DataTemplate.Triggers>
+                <!-- v0.5.4: cards lift on hover; the plus on an open spot turns. -->
+                <EventTrigger SourceName="Frame" RoutedEvent="MouseEnter">
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="CardShift" Storyboard.TargetProperty="Y" To="-3" Duration="0:0:0.18" EasingFunction="{StaticResource EaseOut}" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </EventTrigger>
+                <EventTrigger SourceName="Frame" RoutedEvent="MouseLeave">
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="CardShift" Storyboard.TargetProperty="Y" To="0" Duration="0:0:0.3" EasingFunction="{StaticResource SpringOut}" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </EventTrigger>
                 <Trigger SourceName="EmptySlot" Property="IsMouseOver" Value="True">
+                    <Trigger.EnterActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="PlusTurn" Storyboard.TargetProperty="Angle" To="90" Duration="0:0:0.3" EasingFunction="{StaticResource SpringOut}" />
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </Trigger.EnterActions>
+                    <Trigger.ExitActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="PlusTurn" Storyboard.TargetProperty="Angle" To="0" Duration="0:0:0.25" EasingFunction="{StaticResource EaseOut}" />
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </Trigger.ExitActions>
                     <Setter TargetName="EmptyFrame" Property="Stroke" Value="{StaticResource PurpleBrush}" />
                     <Setter TargetName="EmptyFrame" Property="Fill" Value="#151033" />
                     <Setter TargetName="EmptyPlus" Property="Background" Value="{StaticResource BrandGradient}" />
@@ -106,6 +146,18 @@
                 </DataTrigger>
                 <DataTrigger Binding="{Binding State}" Value="{x:Static e:DeviceState.Connected}">
                     <Setter TargetName="Dot" Property="Fill" Value="{StaticResource SuccessBrush}" />
+                    <!-- v0.5.4: a PC that connects pings once and its monitor pops. -->
+                    <DataTrigger.EnterActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="HaloScale" Storyboard.TargetProperty="ScaleX" From="1" To="3.6" Duration="0:0:0.9" EasingFunction="{StaticResource EaseOut}" />
+                                <DoubleAnimation Storyboard.TargetName="HaloScale" Storyboard.TargetProperty="ScaleY" From="1" To="3.6" Duration="0:0:0.9" EasingFunction="{StaticResource EaseOut}" />
+                                <DoubleAnimation Storyboard.TargetName="Halo" Storyboard.TargetProperty="Opacity" From="0.8" To="0" Duration="0:0:0.9" />
+                                <DoubleAnimation Storyboard.TargetName="GlyphPop" Storyboard.TargetProperty="ScaleX" From="1" To="1.18" Duration="0:0:0.14" AutoReverse="True" />
+                                <DoubleAnimation Storyboard.TargetName="GlyphPop" Storyboard.TargetProperty="ScaleY" From="1" To="1.18" Duration="0:0:0.14" AutoReverse="True" />
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </DataTrigger.EnterActions>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding State}" Value="{x:Static e:DeviceState.Connecting}">
                     <Setter TargetName="Dot" Property="Fill" Value="{StaticResource WarningBrush}" />
@@ -131,6 +183,10 @@
                     <DataTrigger.EnterActions>
                         <BeginStoryboard x:Name="Breathe">
                             <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="PillPop" Storyboard.TargetProperty="ScaleX" From="0.5" To="1" Duration="0:0:0.35" EasingFunction="{StaticResource SpringOut}" />
+                                <DoubleAnimation Storyboard.TargetName="PillPop" Storyboard.TargetProperty="ScaleY" From="0.5" To="1" Duration="0:0:0.35" EasingFunction="{StaticResource SpringOut}" />
+                                <DoubleAnimation Storyboard.TargetName="GlyphPop" Storyboard.TargetProperty="ScaleX" From="1" To="1.15" Duration="0:0:0.16" AutoReverse="True" />
+                                <DoubleAnimation Storyboard.TargetName="GlyphPop" Storyboard.TargetProperty="ScaleY" From="1" To="1.15" Duration="0:0:0.16" AutoReverse="True" />
                                 <DoubleAnimation Storyboard.TargetName="Glow" Storyboard.TargetProperty="Opacity" From="0" To="0.55" Duration="0:0:0.4" />
                                 <DoubleAnimation Storyboard.TargetName="Glow" Storyboard.TargetProperty="Opacity" From="0.55" To="0.3" BeginTime="0:0:0.4" Duration="0:0:1.6" AutoReverse="True" RepeatBehavior="Forever" />
                             </Storyboard>

@@ -118,7 +118,11 @@
                             <Ellipse x:Name="StatusDot" Fill="{StaticResource SuccessBrush}" />
                         </Grid>
                         <StackPanel Grid.Column="1">
-                            <TextBlock Text="{Binding StatusText}" Style="{StaticResource Body}" FontSize="13" FontWeight="SemiBold" />
+                            <TextBlock x:Name="StatusTextBlock" Text="{Binding StatusText}" Style="{StaticResource Body}" FontSize="13" FontWeight="SemiBold">
+                                <TextBlock.RenderTransform>
+                                    <TranslateTransform x:Name="StatusTextShift" />
+                                </TextBlock.RenderTransform>
+                            </TextBlock>
                             <TextBlock Text="{Binding StatusDetail}" Style="{StaticResource Caption}" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" />
                         </StackPanel>
                     </Grid>
