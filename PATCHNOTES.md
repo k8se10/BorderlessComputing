@@ -30,12 +30,13 @@
 1. **Roadmap ideas recorded:** dragging windows across PCs (issue #13), your PCs as one modular computer, built on Windows' own network drives, RDP and similar where possible (issue #14), and a virtual monitor with screen streaming, so a PC without a working screen stays useful (issue #15). Windows 10 support was investigated and deferred: .NET's QUIC needs Windows 11 (issue #19).
 2. **Wording audit.** Every on-screen claim checked against what the code does (see Fixed).
 3. **Issue #10 confirmed.** On the second PC, the original Mouse Without Borders holding ports 15100/15101 was the cause. With 0.5.2 the PCs connected.
+4. **Screen arrangement tested between two PCs.** The pointer crosses between two real PCs at the arranged positions, including onto a monitor that sits lower, with no jump (issue #18).
 
 ### Investigated, Not Yet Resolved
 1. **Strict NATs on both sides.** Still no direct link when both PCs are behind symmetric NATs with random ports (for example two phone hotspots). One strict side, like the reference setup, connects fine. Relaying through another of your own PCs is the planned fix (issue #3).
 2. **Mouse movement over lossy links.** Input still travels on reliable QUIC streams, so a lost packet briefly delays what's queued behind it (issue #4).
 3. **Wheels, pedals and shifters.** Controller sharing covers Xbox-style controllers only; other devices need a signed virtual-device driver. Games that read controllers through raw input can still see the real controller (issue #11).
-4. **Not yet tested between two PCs:** the screen arrangement (issue #18), settings sync, answering UAC prompts and the lock screen from another PC, and Ctrl+Alt+End (issues #12, #16). Each works on this PC against the simulated second PC or by its own checks.
+4. **Not yet tested between two PCs:** settings sync, answering UAC prompts and the lock screen from another PC, and Ctrl+Alt+End (issues #12, #16). Each works on this PC against the simulated second PC or by its own checks.
 5. **Uninstalling** removes the Secure Desktop service (verified); removing the Ctrl+Alt+End policy and the service's folder is fixed but not yet verified.
 
 ## v0.5.2 — Beta (2026-12-21) — Connects even when another app holds the ports

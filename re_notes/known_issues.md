@@ -188,7 +188,7 @@ Ctrl+Alt+Del is Windows' secure attention sequence. No app can intercept it, so 
 
 ## issue #18 — Layout by monitors, like Windows display settings
 
-**Status:** Partially Resolved
+**Status:** Resolved
 
 **Request (user, 2026-12-22):** a proper layout setup showing every connected PC and its monitor setup, so you define exactly where each other PC's screens go, not just left or right. "Exactly how Windows settings does it but for multiple PCs."
 
@@ -201,7 +201,9 @@ Ctrl+Alt+Del is Windows' secure attention sequence. No app can intercept it, so 
 
 **Decisions:** keep MWB's 4 PCs for now; ship in v0.5.3.
 
-**Built (v0.5.3):** `Class/ScreenLayout.cs` (monitor reports, packet 64; shared offsets, packet 65, revisioned; one canvas cursor clamped to every PC's monitors; Don't switch at corners honoured), `Class/IdentifyOverlay.cs` (packet 66), `Controls/ScreenLayoutEditor.cs` (drag, snap edge-to-edge; this PC's screens fixed). All three packets are 32 bytes so older versions skip them (a 64-byte first version disconnected them; fixed and tested against the v0.5.2 SimPeer). Falls back to the grid while a connected PC hasn't reported monitors. **Not yet tested between two PCs.**
+**Built (v0.5.3):** `Class/ScreenLayout.cs` (monitor reports, packet 64; shared offsets, packet 65, revisioned; one canvas cursor clamped to every PC's monitors; Don't switch at corners honoured), `Class/IdentifyOverlay.cs` (packet 66), `Controls/ScreenLayoutEditor.cs` (drag, snap edge-to-edge; this PC's screens fixed). All three packets are 32 bytes so older versions skip them (a 64-byte first version disconnected them; fixed and tested against the v0.5.2 SimPeer). Falls back to the grid while a connected PC hasn't reported monitors.
+
+**Round 2 (2026-12-22): verified between two real PCs.** The dev PC and the stream PC, with the stream PC's monitor placed lower: the pointer crosses at the arranged position like one PC, with no jump up or down (user: "its perfect").
 
 ## issue #19 — Windows 10: no internet links
 
