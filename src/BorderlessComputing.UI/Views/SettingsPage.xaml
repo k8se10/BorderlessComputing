@@ -5,7 +5,7 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,8,0">
         <StackPanel Margin="0,0,0,32">
             <TextBlock Text="Settings" Style="{StaticResource PageTitle}" />
-            <TextBlock Text="Changes apply instantly on every connected PC." Style="{StaticResource PageSubtitle}" />
+            <TextBlock Text="Changes apply to all your connected PCs, except settings marked This PC only." Style="{StaticResource PageSubtitle}" />
 
             <TextBlock Text="Switching" Style="{StaticResource SectionTitle}" Margin="4,26,0,10" />
             <Border Style="{StaticResource StaticCard}" Padding="8">
@@ -23,10 +23,10 @@
                     <c:SettingRow Glyph="&#xE7FC;" Title="Games keep the mouse" Description="While a game or app has captured the mouse, edges don't switch PCs. Alt+Tab out, or hold your switch key, to move on. Games on the other PC get raw mouse movement.">
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding RespectMouseCapture}" />
                     </c:SettingRow>
-                    <c:SettingRow Glyph="&#xE945;" Title="Gaming mode" Description="Checks for games holding the mouse 3x as often, so Alt+Tab, switching and raw movement react 3x faster. Uses a little more CPU.">
+                    <c:SettingRow Glyph="&#xE945;" Title="Gaming mode" Description="Checks 3 times as often whether a game holds the mouse, so switching and raw movement follow Alt+Tab sooner. Uses a little more CPU.">
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding GamingMode}" IsEnabled="{Binding RespectMouseCapture}" />
                     </c:SettingRow>
-                    <c:SettingRow Glyph="&#xE72E;" Title="Control UAC prompts and the lock screen" Description="Other PCs can click and type into UAC prompts and the lock screen on this PC, like Mouse Without Borders' service mode. Paired PCs, and any program on this PC that can read your pairing code, could also approve UAC prompts.">
+                    <c:SettingRow Glyph="&#xE72E;" Title="Control UAC prompts and the lock screen" Description="Other PCs can click and type into UAC prompts and the lock screen on this PC, like Mouse Without Borders' service mode. Paired PCs, and any program on this PC that can read your pairing code, could also approve UAC prompts. This PC only.">
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding SecureDesktopControl}" />
                     </c:SettingRow>
                     <TextBlock Text="{Binding SecureDesktopProblem}" TextWrapping="Wrap" Margin="56,0,16,10" Foreground="{StaticResource WarningBrush}">
@@ -41,7 +41,7 @@
                             </Style>
                         </TextBlock.Style>
                     </TextBlock>
-                    <c:SettingRow Glyph="&#xE8EE;" Title="Wrap around" Description="Going past the last PC brings you back to the first.">
+                    <c:SettingRow Glyph="&#xE8EE;" Title="Wrap around" Description="Going past the last PC brings you back to the first. Only with the left/right layout, used for PCs on older versions; the screen arrangement connects only touching screens.">
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding WrapMouse}" />
                     </c:SettingRow>
                     <c:SettingRow Glyph="&#xE740;" Title="Don't switch at corners" Description="Avoids accidental switches when reaching for corner buttons.">
@@ -59,7 +59,7 @@
             <TextBlock Text="Game controllers" Style="{StaticResource SectionTitle}" Margin="4,26,0,10" />
             <Border Style="{StaticResource StaticCard}" Padding="8">
                 <StackPanel>
-                    <c:SettingRow Glyph="&#xE7FC;" Title="Share controllers" Description="Controllers follow you: plugged into one PC, they work on whichever PC you're on. Games on the other PCs see a standard Xbox controller, with rumble.">
+                    <c:SettingRow Glyph="&#xE7FC;" Title="Share controllers" Description="Controllers follow you: plugged into one PC, they work on whichever PC you're on. Games on the other PCs see a standard Xbox controller, with rumble. Xbox-style controllers only; wheels and pedals aren't supported yet.">
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShareControllers}" />
                     </c:SettingRow>
                     <TextBlock Text="{Binding ControllersProblem}" TextWrapping="Wrap" Margin="56,0,16,10" Foreground="{StaticResource WarningBrush}">
@@ -101,7 +101,7 @@
                 </StackPanel>
             </Border>
 
-            <TextBlock Text="Local network" Style="{StaticResource SectionTitle}" Margin="4,26,0,10" />
+            <TextBlock Text="Local network (this PC only)" Style="{StaticResource SectionTitle}" Margin="4,26,0,10" />
             <Border Style="{StaticResource StaticCard}" Padding="8">
                 <StackPanel>
                     <c:SettingRow Glyph="&#xE839;" Title="Same subnet only" Description="Only connect to PCs on this subnet over the local network. Internet links aren't affected.">
@@ -113,7 +113,7 @@
                 </StackPanel>
             </Border>
 
-            <TextBlock Text="Shortcuts" Style="{StaticResource SectionTitle}" Margin="4,26,0,10" />
+            <TextBlock Text="Shortcuts (this PC only)" Style="{StaticResource SectionTitle}" Margin="4,26,0,10" />
             <Border Style="{StaticResource StaticCard}" Padding="20,10">
                 <ItemsControl ItemsSource="{Binding Shortcuts}">
                     <ItemsControl.ItemTemplate>

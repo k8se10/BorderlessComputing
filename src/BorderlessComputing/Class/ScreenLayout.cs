@@ -217,6 +217,11 @@ namespace MouseWithoutBorders.Class
                         continue;
                     }
 
+                    if (Setting.Values.BlockMouseAtCorners && NearCorner(activeScreens, e.X, e.Y))
+                    {
+                        continue;
+                    }
+
                     if (FindOwner(cx + sx, cy + sy, self, out string target))
                     {
                         Switch(target, cx + sx, cy + sy);
@@ -229,6 +234,7 @@ namespace MouseWithoutBorders.Class
 
             // Another PC is active: move the canvas cursor by the raw movement, clamped like Windows does.
             int mx = Decode(dx), my = Decode(dy);
+            long beforeX = gx, beforeY = gy;
             if (!gValid || !Owns(active, gx, gy))
             {
                 Monitor primary = activeScreens.FirstOrDefault(m => m.Primary);
@@ -257,8 +263,17 @@ namespace MouseWithoutBorders.Class
 
             if (FindOwner(gx, gy, null, out string owner) && !string.Equals(owner, active, StringComparison.OrdinalIgnoreCase))
             {
-                Switch(owner, gx, gy);
-                return true;
+                // "Don't switch at corners": stay on the active PC when leaving it from near a monitor corner.
+                if (Setting.Values.BlockMouseAtCorners && NearCorner(activeScreens, beforeX - activeOffset.X, beforeY - activeOffset.Y))
+                {
+                    gx = beforeX;
+                    gy = beforeY;
+                }
+                else
+                {
+                    Switch(owner, gx, gy);
+                    return true;
+                }
             }
 
             Point u = Universal(active, activeScreens, activeOffset, gx, gy);
@@ -325,6 +340,23 @@ namespace MouseWithoutBorders.Class
             // Try the direction of travel first, so a corner goes where the mouse is heading.
             var all = new List<(int, int)> { (-1, 0), (1, 0), (0, -1), (0, 1) };
             return all.OrderByDescending(d => (d.Item1 * Math.Sign(dx)) + (d.Item2 * Math.Sign(dy)));
+        }
+
+        /// <summary>Within 20 pixels of a corner of the monitor containing the point (for "Don't switch at corners").</summary>
+        private static bool NearCorner(Monitor[] screens, long x, long y)
+        {
+            const int Zone = 20;
+            foreach (Monitor m in screens)
+            {
+                if (x >= m.Left - 1 && x <= m.Right && y >= m.Top - 1 && y <= m.Bottom)
+                {
+                    bool nearX = x - m.Left < Zone || m.Right - 1 - x < Zone;
+                    bool nearY = y - m.Top < Zone || m.Bottom - 1 - y < Zone;
+                    return nearX && nearY;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>Every connected PC in the layout has reported its monitors (older versions never do).</summary>

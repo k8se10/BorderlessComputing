@@ -30,7 +30,7 @@ public sealed class FakeEngine : IEngine
         Device? Map(string? name) => name switch
         {
             null => null,
-            "DESKTOP" => new Device(name, DeviceState.ThisPc, "Your keyboard and mouse"),
+            "DESKTOP" => new Device(name, DeviceState.ThisPc, "Running here"),
             "SIM-PC" => new Device(name, DeviceState.Connected, "Direct over the internet"),
             _ => new Device(name, DeviceState.Connecting, "Finding a path"),
         };

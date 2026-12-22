@@ -38,7 +38,7 @@ public sealed class ConnectionViewModel : ObservableObject
             engine.GenerateNewPairingKey();
             ConfirmingNewKey = false;
             RevealKey = true;
-            ShowNotice("New key created. Enter it on your other PCs.");
+            ShowNotice("New code created. Enter it on your other PCs.");
         });
         UseKeyCommand = new RelayCommand(
             _ =>
@@ -48,7 +48,7 @@ public sealed class ConnectionViewModel : ObservableObject
                 if (KeyError == null)
                 {
                     EnteredKey = string.Empty;
-                    ShowNotice("Key saved. Connecting to your other PCs...");
+                    ShowNotice("Code saved. Connecting to your other PCs...");
                 }
             },
             _ => !string.IsNullOrWhiteSpace(enteredKey));
@@ -225,7 +225,7 @@ public sealed class ConnectionViewModel : ObservableObject
         try
         {
             Clipboard.SetText(engine.GetPairingKey());
-            ShowNotice("Security key copied.");
+            ShowNotice("Pairing code copied.");
         }
         catch (System.Runtime.InteropServices.ExternalException)
         {

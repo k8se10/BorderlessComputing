@@ -332,6 +332,7 @@ namespace MouseWithoutBorders
                 {
                     HookSender.CheckHooks();
                     ScreenLayout.Tick();
+                    SettingsSync.Tick();
                 }
 
                 bool keepConnectionsOnSecureDesktop = !Setting.Values.UseService && WinAPI.IsCurrentSessionAllowed();
@@ -1164,6 +1165,14 @@ namespace MouseWithoutBorders
 
         private void MenuHelp_Click(object sender, EventArgs e)
         {
+            // Borderless Computing: upstream left this empty, so the menu item did nothing. Open the project page.
+            try
+            {
+                Process.Start(new ProcessStartInfo("https://github.com/k8se10/BorderlessComputing") { UseShellExecute = true })?.Dispose();
+            }
+            catch (System.ComponentModel.Win32Exception)
+            {
+            }
         }
 
         internal void MenuReinstallKeyboardAndMouseHook_Click(object sender, EventArgs e)

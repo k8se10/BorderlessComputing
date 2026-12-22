@@ -218,7 +218,7 @@ namespace MouseWithoutBorders.Class
         {
             if (name.Equals(me, StringComparison.OrdinalIgnoreCase))
             {
-                return new Device(name, DeviceState.ThisPc, "Your keyboard and mouse");
+                return new Device(name, DeviceState.ThisPc, "Running here");
             }
 
             SocketStatus best = SocketStatus.NA;
@@ -248,7 +248,7 @@ namespace MouseWithoutBorders.Class
                 return new Device(name, DeviceState.Connecting, link?.Path ?? "Looking on this network");
             }
 
-            return new Device(name, DeviceState.Offline, best == SocketStatus.InvalidKey ? "Security key doesn't match" : "Not found");
+            return new Device(name, DeviceState.Offline, best == SocketStatus.InvalidKey ? "Pairing code doesn't match" : "Not found");
         }
 
         private static int Rank(SocketStatus status) => status switch

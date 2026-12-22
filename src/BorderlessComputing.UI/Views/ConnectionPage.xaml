@@ -117,7 +117,7 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <TextBlock Text="No linked PCs yet. They appear here when another PC with the same key comes online." Margin="12,12">
+                        <TextBlock Text="No linked PCs yet. They appear here when another PC with the same pairing code comes online." Margin="12,12">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock" BasedOn="{StaticResource Caption}">
                                     <Style.Triggers>
@@ -137,10 +137,10 @@
                     </StackPanel>
                 </Border>
 
-                <TextBlock Text="Security key" Style="{StaticResource SectionTitle}" Margin="4,30,0,10" />
+                <TextBlock Text="Pairing code" Style="{StaticResource SectionTitle}" Margin="4,30,0,10" />
                 <ContentControl Style="{StaticResource Card}" Padding="22">
                     <StackPanel>
-                        <TextBlock Text="Every PC in your group uses the same key. It never leaves your PCs. The relay only sees a one-way fingerprint of it." Style="{StaticResource Caption}" />
+                        <TextBlock Text="Every PC in your group uses the same code. It never leaves your PCs. The relay only sees a one-way fingerprint of it." Style="{StaticResource Caption}" />
                         <Grid Margin="0,14,0,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -150,23 +150,23 @@
                                 <TextBlock Text="{Binding KeyText}" FontFamily="Cascadia Mono, Consolas" FontSize="16" Foreground="{StaticResource TextBrush}" />
                             </Border>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="10,0,0,0">
-                                <Button Style="{StaticResource SubtleButton}" Command="{Binding ToggleRevealCommand}" ToolTip="Show or hide the key">
+                                <Button Style="{StaticResource SubtleButton}" Command="{Binding ToggleRevealCommand}" ToolTip="Show or hide the code">
                                     <TextBlock Text="&#xE890;" FontFamily="{StaticResource IconFont}" FontSize="14" />
                                 </Button>
                                 <Button Style="{StaticResource SubtleButton}" Command="{Binding CopyKeyCommand}" Margin="8,0,0,0" ToolTip="Copy">
                                     <TextBlock Text="&#xE8C8;" FontFamily="{StaticResource IconFont}" FontSize="14" />
                                 </Button>
-                                <Button Style="{StaticResource SubtleButton}" Command="{Binding AskNewKeyCommand}" Margin="8,0,0,0" Content="New key" />
+                                <Button Style="{StaticResource SubtleButton}" Command="{Binding AskNewKeyCommand}" Margin="8,0,0,0" Content="New code" />
                             </StackPanel>
                         </Grid>
-                        <TextBlock Text="Joining an existing group? Paste the key from one of your other PCs." Style="{StaticResource Caption}" Margin="0,20,0,8" />
+                        <TextBlock Text="Joining an existing group? Paste the code from one of your other PCs." Style="{StaticResource Caption}" Margin="0,20,0,8" />
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <TextBox Style="{StaticResource Field}" FontFamily="Cascadia Mono, Consolas" Text="{Binding EnteredKey, UpdateSourceTrigger=PropertyChanged}" />
-                            <Button Grid.Column="1" Style="{StaticResource PrimaryButton}" Content="Use this key" Margin="10,0,0,0" Command="{Binding UseKeyCommand}" />
+                            <Button Grid.Column="1" Style="{StaticResource PrimaryButton}" Content="Use this code" Margin="10,0,0,0" Command="{Binding UseKeyCommand}" />
                         </Grid>
                         <TextBlock Text="{Binding KeyError}" Style="{StaticResource Caption}" Foreground="{StaticResource DangerBrush}" Margin="0,6,0,0" />
                         <Border CornerRadius="10" Background="#2B1420" BorderBrush="#6B2A3E" BorderThickness="1" Padding="16,12" Margin="0,14,0,0"
@@ -176,10 +176,10 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="A new key disconnects every PC until you enter the new key on each of them." Style="{StaticResource Body}" FontSize="13.5" VerticalAlignment="Center" />
+                                <TextBlock Text="A new code disconnects every PC until you enter the new code on each of them." Style="{StaticResource Body}" FontSize="13.5" VerticalAlignment="Center" />
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0">
                                     <Button Style="{StaticResource SubtleButton}" Content="Cancel" Command="{Binding CancelNewKeyCommand}" />
-                                    <Button Style="{StaticResource PrimaryButton}" Content="Create new key" Command="{Binding ConfirmNewKeyCommand}" Margin="8,0,0,0" />
+                                    <Button Style="{StaticResource PrimaryButton}" Content="Create new code" Command="{Binding ConfirmNewKeyCommand}" Margin="8,0,0,0" />
                                 </StackPanel>
                             </Grid>
                         </Border>

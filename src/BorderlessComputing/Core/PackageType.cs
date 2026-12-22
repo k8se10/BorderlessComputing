@@ -52,6 +52,9 @@ internal enum PackageType // : int
     // Borderless Computing: show every monitor's PC name and number for a few seconds (layout editor's Identify).
     LayoutIdentify = 66,
 
+    // Borderless Computing: shared settings with a revision; the newest wins on every PC (SettingsSync, 32-byte).
+    SettingsSync = 67,
+
     Clipboard = 69,
     ClipboardDragDrop = 70,
     ClipboardDragDropEnd = 71,

@@ -222,6 +222,11 @@ internal static class Receiver
                 ScreenLayout.OnLayoutOffset(package);
                 break;
 
+            // Borderless Computing: shared settings (see SettingsSync).
+            case PackageType.SettingsSync:
+                SettingsSync.OnReceived(package);
+                break;
+
             case PackageType.LayoutIdentify:
                 Common.DoSomethingInUIThread(IdentifyOverlay.ShowAll);
                 break;

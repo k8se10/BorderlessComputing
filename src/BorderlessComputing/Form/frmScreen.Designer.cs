@@ -116,7 +116,7 @@
             this.menuGenDumpFile.Name = "menuGenDumpFile";
             this.menuGenDumpFile.Size = new System.Drawing.Size(196, 22);
             this.menuGenDumpFile.Text = "&Generate log";
-            this.menuGenDumpFile.ToolTipText = "Create logfile for triage, logfile will be generated under program directory.";
+            this.menuGenDumpFile.ToolTipText = "Writes a detailed diagnostic log (MagicMouse.log) to your Temp folder.";
             this.menuGenDumpFile.Visible = false;
             this.menuGenDumpFile.Click += new System.EventHandler(this.MenuGenDumpFile_Click);
             // 

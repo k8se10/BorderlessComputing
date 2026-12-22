@@ -31,7 +31,7 @@ Mouse Without Borders came out of Microsoft Garage in 2011. It's still brilliant
 
 ## Status
 
-**Beta (v0.5.3).** Game controllers follow you: plugged into one PC, a controller works on whichever PC you're on, with rumble, and games never see it unplug. UAC prompts and the lock screen work from any PC (the setup explains the security trade-off). Games keep the mouse too: no switching at the screen edge while a game holds it, Alt+Tab out like a normal mouse, raw movement for games on the other PC, and a Gaming mode that reacts 3x faster. Controller sharing covers Xbox-style controllers (XInput); wheels, pedals and shifters are planned. Known limits are in [re_notes/known_issues.md](re_notes/known_issues.md), and changes in [PATCHNOTES.md](PATCHNOTES.md). Building from source: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+**Beta (v0.5.3).** Game controllers follow you: plugged into one PC, a controller works on whichever PC you're on, with rumble, and games never see it unplug. UAC prompts and the lock screen can be answered from another PC (new in this release and still being tested; the setup explains the security trade-off). Games keep the mouse too: no switching at the screen edge while a game holds it, Alt+Tab out like a normal mouse, raw movement for games on the other PC, and a Gaming mode that reacts 3x faster. Controller sharing covers Xbox-style controllers (XInput); wheels, pedals and shifters are planned. Known limits are in [re_notes/known_issues.md](re_notes/known_issues.md), and changes in [PATCHNOTES.md](PATCHNOTES.md). Building from source: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## Credits
 

@@ -34,7 +34,7 @@
                             <TextBlock Text="This PC" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" />
                         </Border>
                         <Border x:Name="ActivePill" CornerRadius="8" Background="{StaticResource BrandGradientHorizontal}" Padding="8,2" HorizontalAlignment="Right" VerticalAlignment="Top" Visibility="Collapsed">
-                            <TextBlock Text="In control" FontSize="11" FontWeight="SemiBold" Foreground="White" />
+                            <TextBlock Text="Controlling" FontSize="11" FontWeight="SemiBold" Foreground="White" />
                         </Border>
                         <TextBlock Grid.Row="2" Text="{Binding Name}" FontFamily="{StaticResource DisplayFont}" FontSize="16.5" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" TextTrimming="CharacterEllipsis" />
                         <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,6,0,0">
@@ -162,7 +162,7 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel>
                             <TextBlock Text="Your layout" Style="{StaticResource Body}" FontSize="15" FontWeight="SemiBold" />
-                            <TextBlock Text="Click an open spot to add a PC. Drag PCs to match where your screens sit." Style="{StaticResource Caption}" Margin="0,3,0,0" />
+                            <TextBlock Text="Click an open spot to add a PC (up to 4). Drag to reorder. Where each PC's screens sit is set in Screen arrangement below." Style="{StaticResource Caption}" Margin="0,3,0,0" />
                         </StackPanel>
                         <Border Grid.Column="1" Background="{StaticResource NavyBrush}" CornerRadius="10" Padding="3" VerticalAlignment="Center" BorderBrush="{StaticResource StrokeBrush}" BorderThickness="1">
                             <StackPanel Orientation="Horizontal">
@@ -261,7 +261,7 @@
                 </Border>
                 <TextBlock Text="{Binding RemovalTitle}" FontFamily="{StaticResource DisplayFont}" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" HorizontalAlignment="Center" Margin="0,14,0,0" TextTrimming="CharacterEllipsis" />
                 <TextBlock Style="{StaticResource Caption}" TextAlignment="Center" Margin="0,10,0,0" FontSize="13.5"
-                           Text="It leaves your layout, so you won't switch to it any more. It can rejoin while it still has your security key. To block it for good, create a new key on the Connection page." />
+                           Text="It leaves your layout, so you won't switch to it any more. It can rejoin while it still has your pairing code. To block it for good, create a new code on the Connection page." />
                 <Grid Margin="0,22,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />

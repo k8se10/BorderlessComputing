@@ -87,6 +87,9 @@ namespace Microsoft.PowerToys.Settings.UI.Library
         // Borderless Computing: layout by monitors: "revision;name|x|y;..." (see ScreenLayout).
         public string ScreenLayout { get; set; } = string.Empty;
 
+        // Borderless Computing: revision of the settings shared across PCs (see SettingsSync).
+        public int SettingsRevision { get; set; }
+
         [JsonConverter(typeof(BoolPropertyJsonConverter))]
         public bool ValidateRemoteMachineIP { get; set; }
 
