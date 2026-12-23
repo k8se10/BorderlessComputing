@@ -1,0 +1,11 @@
+<Project Sdk="MSTest.Sdk/3.11.1">
+  <!-- Tests for the app's decision logic. It compiles those files directly: they make no Windows calls. -->
+  <PropertyGroup>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\BorderlessComputing\Class\MouseCaptureLogic.cs" Link="App\MouseCaptureLogic.cs" />
+    <Compile Include="..\BorderlessComputing\Class\ScreenWrap.cs" Link="App\ScreenWrap.cs" />
+  </ItemGroup>
+</Project>

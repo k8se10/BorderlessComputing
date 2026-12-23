@@ -3,6 +3,7 @@
 
 using System;
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 
 using MouseWithoutBorders.Core;
@@ -56,17 +57,57 @@ namespace MouseWithoutBorders.Class
             }
         }
 
+        // Mouse movement goes out at most this often, like shared controllers. A 1000 Hz mouse otherwise sends a packet per
+        // millisecond, which queues up behind any delay on an internet link and arrives as old movement in a burst.
+        private const double MoveEveryMs = 4;
+
+        private static bool IsMove(DATA package) => package.Type == PackageType.Mouse && package.Md.dwFlags == WM.WM_MOUSEMOVE;
+
+        /// <summary>Adds the movement that follows to this one until it's due. Returns the first package that isn't part of it.</summary>
+        private static DATA GatherMoves(DATA move, long lastMove)
+        {
+            while (true)
+            {
+                double wait = MoveEveryMs - Stopwatch.GetElapsedTime(lastMove).TotalMilliseconds;
+                if (!Queue.TryTake(out DATA next, wait > 0 ? (int)Math.Ceiling(wait) : 0))
+                {
+                    return null;
+                }
+
+                int x = move.Md.X, y = move.Md.Y;
+                if (!IsMove(next) || next.Des != move.Des || !MoveMerge.TryMerge(ref x, ref y, next.Md.X, next.Md.Y))
+                {
+                    return next;
+                }
+
+                move.Md.X = x;
+                move.Md.Y = y;
+            }
+        }
+
         private static void Run()
         {
-            foreach (DATA package in Queue.GetConsumingEnumerable())
+            _ = TimeBeginPeriod(1); // Otherwise a 4 ms wait can take 16.
+            long lastMove = 0;
+            DATA held = null;
+            while (true)
             {
+                DATA package = held ?? Queue.Take();
+                held = null;
                 try
                 {
+                    if (IsMove(package))
+                    {
+                        held = GatherMoves(package, lastMove);
+                        lastMove = Stopwatch.GetTimestamp();
+                    }
+
                     Common.SkSend(package, null);
 
-                    // Upstream paused 10 ms after button and key releases (inside the hook); keep that here.
-                    if ((package.Type == PackageType.Mouse && package.Md.dwFlags is WM.WM_LBUTTONUP or WM.WM_RBUTTONUP)
-                        || (package.Type == PackageType.Keyboard && package.Kd.dwFlags is WM.WM_KEYUP or WM.WM_SYSKEYUP))
+                    // Upstream paused 10 ms after button and key releases (inside the hook); keep that here, except in games:
+                    // letting go of a movement key would freeze the mouse each time.
+                    if (!MouseCapture.IsHeldRemotely(package.Des) && ((package.Type == PackageType.Mouse && package.Md.dwFlags is WM.WM_LBUTTONUP or WM.WM_RBUTTONUP)
+                        || (package.Type == PackageType.Keyboard && package.Kd.dwFlags is WM.WM_KEYUP or WM.WM_SYSKEYUP)))
                     {
                         Thread.Sleep(10);
                     }
@@ -118,6 +159,9 @@ namespace MouseWithoutBorders.Class
             public uint cbSize;
             public uint dwTime;
         }
+
+        [DllImport("winmm.dll", EntryPoint = "timeBeginPeriod")]
+        private static extern uint TimeBeginPeriod(uint milliseconds);
 
         [DllImport("user32.dll")]
         private static extern bool GetLastInputInfo(ref LASTINPUTINFO info);

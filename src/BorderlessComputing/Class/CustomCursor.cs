@@ -65,12 +65,21 @@ namespace MouseWithoutBorders.Class
             return c;
         }
 
-        private static int hiding;
         private static NativeMethods.CURSORINFO ci;
 
         internal static void ShowFakeMouseCursor(int x, int y)
         {
-            if (Setting.Values.DrawMouse)
+            // Borderless Computing: only for PCs with no mouse of their own, as the setting says, and never over a game that
+            // holds the mouse. Upstream drew it whenever the pointer was hidden, so a game hiding its pointer got this window
+            // on top; that made Windows show the pointer, which closed the window, which hid the pointer again, on every
+            // movement. The window also took the focus, and each round flipped MouseCapture's answer.
+            bool wanted = x != int.MinValue && y != int.MinValue && Setting.Values.DrawMouse && !MouseCapture.MousePresent && !MouseCapture.IsHeldLocally();
+            if (!wanted && Common.MouseCursorForm == null)
+            {
+                return;
+            }
+
+            if (wanted)
             {
                 ci.cbSize = Marshal.SizeOf(typeof(NativeMethods.CURSORINFO));
                 _ = NativeMethods.GetCursorInfo(out ci);
@@ -87,23 +96,9 @@ namespace MouseWithoutBorders.Class
                         {
                             Common.MouseCursorForm.Text = string.Empty;
 
-                            if (x == int.MinValue || y == int.MinValue)
+                            Common.MouseCursorForm.SetBounds(x + 1, y + 1, 32, 32);
+                            if (!Common.MouseCursorForm.Visible)
                             {
-                                hiding = 3;
-                            }
-
-                            if (hiding > 0)
-                            {
-                                hiding--;
-
-                                Common.MouseCursorForm.Hide();
-                            }
-                            else
-                            {
-                                Common.MouseCursorForm.Left = x + 1;
-                                Common.MouseCursorForm.Top = y + 1;
-                                Common.MouseCursorForm.Width = Common.MouseCursorForm.Height = 32;
-                                Common.MouseCursorForm.TopMost = true;
                                 Common.MouseCursorForm.Show();
                             }
                         }

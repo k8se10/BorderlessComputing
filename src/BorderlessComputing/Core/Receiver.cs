@@ -146,13 +146,24 @@ internal static class Receiver
                         return;
                     }
 
+                    if (package.Md.dwFlags == WM.WM_MOUSEMOVE)
+                    {
+                        MouseCapture.BeforeRemoteMove();
+                    }
+
                     if (Math.Abs(package.Md.X) >= Event.MOVE_MOUSE_RELATIVE && Math.Abs(package.Md.Y) >= Event.MOVE_MOUSE_RELATIVE)
                     {
+                        // Borderless Computing: a game here gets its input from the virtual mouse, if there is one.
+                        bool gameHoldsMouse = MouseCapture.IsHeldLocally();
                         if (package.Md.dwFlags == WM.WM_MOUSEMOVE)
                         {
-                            InputSimulation.MoveMouseRelative(
-                                package.Md.X < 0 ? package.Md.X + Event.MOVE_MOUSE_RELATIVE : package.Md.X - Event.MOVE_MOUSE_RELATIVE,
-                                package.Md.Y < 0 ? package.Md.Y + Event.MOVE_MOUSE_RELATIVE : package.Md.Y - Event.MOVE_MOUSE_RELATIVE);
+                            int moveX = MoveMerge.Decode(package.Md.X), moveY = MoveMerge.Decode(package.Md.Y);
+                            if (!gameHoldsMouse || !VirtualMouse.TryMove(moveX, moveY))
+                            {
+                                InputSimulation.MoveMouseRelative(moveX, moveY);
+                            }
+
+                            MouseCapture.AfterRemoteMoveBy(moveX, moveY);
                             _ = NativeMethods.GetCursorPos(ref lastXY);
 
                             Point p = MachineStuff.MoveToMyNeighbourIfNeeded(lastXY.X, lastXY.Y, Common.MachineID);
@@ -172,7 +183,7 @@ internal static class Receiver
                                 Common.SendNextMachine(package.Src, MachineStuff.newDesMachineIdEx, p);
                             }
                         }
-                        else
+                        else if (!VirtualMouse.TryButton(package.Md, onlyRelease: !gameHoldsMouse))
                         {
                             _ = NativeMethods.GetCursorPos(ref lastXY);
                             package.Md.X = lastXY.X * 65535 / Common.screenWidth;
@@ -182,7 +193,17 @@ internal static class Receiver
                     }
                     else
                     {
-                        _ = InputSimulation.SendMouse(package.Md);
+                        // Borderless Computing: a button pressed on the virtual mouse must come up there too.
+                        if (!VirtualMouse.TryButton(package.Md, onlyRelease: true))
+                        {
+                            _ = InputSimulation.SendMouse(package.Md);
+                        }
+
+                        if (package.Md.dwFlags == WM.WM_MOUSEMOVE)
+                        {
+                            MouseCapture.AfterRemoteMoveTo(package.Md.X, package.Md.Y);
+                        }
+
                         _ = NativeMethods.GetCursorPos(ref lastXY);
                     }
 
@@ -197,7 +218,7 @@ internal static class Receiver
 
             // Borderless Computing: the PC we control reports whether its foreground app holds the mouse.
             case PackageType.CaptureState:
-                MouseCapture.OnRemoteState(package.Src, package.Md.X == 1);
+                MouseCapture.OnRemoteState(package.Src, package);
                 break;
 
             // Borderless Computing: controller sharing (see GamepadShare).
@@ -442,6 +463,7 @@ internal static class Receiver
 
             case PackageType.HideMouse:
                 Clipboard.HasSwitchedMachineSinceLastCopy = true;
+                VirtualMouse.ReleaseAll();
                 Common.HideMouseCursor(true);
                 Helper.MainFormDotEx(false);
                 InitAndCleanup.ReleaseAllKeys();

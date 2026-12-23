@@ -18,6 +18,19 @@ namespace MouseWithoutBorders
             Width = Height = 32;
         }
 
+        // Borderless Computing: a picture of a pointer. Never takes the focus or a click, and never changes the real pointer.
+        protected override bool ShowWithoutActivation => true;
+
+        protected override CreateParams CreateParams
+        {
+            get
+            {
+                CreateParams cp = base.CreateParams;
+                cp.ExStyle |= 0x00080000 /* LAYERED */ | 0x00000020 /* TRANSPARENT */ | 0x00000080 /* TOOLWINDOW */ | 0x08000000 /* NOACTIVATE */ | 0x00000008 /* TOPMOST */;
+                return cp;
+            }
+        }
+
         private void FrmMouseCursor_FormClosing(object sender, FormClosingEventArgs e)
         {
             if (e.CloseReason == CloseReason.UserClosing)

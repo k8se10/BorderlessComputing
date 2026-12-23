@@ -199,6 +199,7 @@ internal static class InitAndCleanup
             // Borderless Computing: close direct peer links too.
             P2PIntegration.Stop();
             GamepadShare.Stop();
+            VirtualMouse.ReleaseAll();
         }
         catch (Exception e)
         {

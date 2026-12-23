@@ -17,7 +17,8 @@ using MouseWithoutBorders.Core;
 // (PackageType.LayoutOffset): a point (x, y) on PC P's own desktop sits at (x + offsetX, y + offsetY) on the canvas.
 // One cursor position is tracked on that canvas. Mouse movement moves it, clamped to the monitors of every PC exactly
 // as Windows clamps the cursor to its monitors, and whichever PC owns the monitor under it is the active PC. So screens
-// can sit above, below, beside or half along each other, and only touching edges connect.
+// can sit above, below, beside or half along each other, and only touching edges connect (plus the outermost ones, with
+// "Wrap around" on: see ScreenWrap).
 //
 // Both are normal 32-byte packages on purpose: an older version reads an unknown type as 32 bytes, so a 64-byte
 // package would leave half of itself in the stream and break the connection. Older versions just log and skip these.
@@ -51,6 +52,15 @@ namespace MouseWithoutBorders.Class
         private static int pendingX;
         private static int pendingY;
         private static bool hasPending;
+
+        // The controlled PC's own word on where its pointer is, used by the next movement (which runs in the mouse hook).
+        private static PointerSync pendingSync;
+
+        // After wrapping onto this PC its pointer takes a moment to arrive; until then its movement says nothing.
+        private const long ArrivalMs = 150;
+        private static long arrivingUntil;
+
+        private sealed record PointerSync(string Name, int X, int Y);
 
         internal readonly record struct Monitor(int Left, int Top, int Right, int Bottom, int Dpi, bool Primary)
         {
@@ -166,6 +176,16 @@ namespace MouseWithoutBorders.Class
             }
         }
 
+        /// <summary>A controlled PC let go of the mouse and says where its pointer is, in its own desktop pixels.</summary>
+        internal static void SyncPosition(ID machine, int x, int y)
+        {
+            string name = MachineStuff.NameFromID(machine);
+            if (!string.IsNullOrEmpty(name))
+            {
+                System.Threading.Volatile.Write(ref pendingSync, new PointerSync(name, x, y));
+            }
+        }
+
         /// <summary>
         /// Mouse movement from the hook (controller side). Returns false when the layout can't be used (older PCs,
         /// relative mode, all-PCs mode): upstream's grid switching runs then. When true, switching is handled here and
@@ -194,6 +214,13 @@ namespace MouseWithoutBorders.Class
                 gx = cx;
                 gy = cy;
                 gValid = true;
+                if (Common.GetTick() < arrivingUntil)
+                {
+                    lastLocalX = e.X;
+                    lastLocalY = e.Y;
+                    headingX = headingY = 0;
+                    return true;
+                }
 
                 // Like Windows, only cross an edge the cursor is heading into (the hook clamps the position at the
                 // edge, so remember the last direction of travel on each axis).
@@ -224,7 +251,13 @@ namespace MouseWithoutBorders.Class
 
                     if (FindOwner(cx + sx, cy + sy, self, out string target))
                     {
-                        Switch(target, cx + sx, cy + sy);
+                        _ = Switch(target, cx + sx, cy + sy);
+                        return true;
+                    }
+
+                    if (TryWrap(self, cx, cy, sx, sy, out string across, out long wrapX, out long wrapY))
+                    {
+                        _ = Switch(across, wrapX, wrapY);
                         return true;
                     }
                 }
@@ -234,6 +267,14 @@ namespace MouseWithoutBorders.Class
 
             // Another PC is active: move the canvas cursor by the raw movement, clamped like Windows does.
             int mx = Decode(dx), my = Decode(dy);
+            PointerSync sync = System.Threading.Interlocked.Exchange(ref pendingSync, null);
+            if (sync != null && string.Equals(sync.Name, active, StringComparison.OrdinalIgnoreCase))
+            {
+                gx = sync.X + (long)activeOffset.X;
+                gy = sync.Y + (long)activeOffset.Y;
+                gValid = true;
+            }
+
             long beforeX = gx, beforeY = gy;
             if (!gValid || !Owns(active, gx, gy))
             {
@@ -261,6 +302,17 @@ namespace MouseWithoutBorders.Class
                 }
             }
 
+            // Stopped at an outer edge the pointer is mostly heading into: wrap around, if that's on.
+            bool wrapped = false;
+            if (gx == beforeX && mx != 0 && Math.Abs(mx) >= Math.Abs(my) && !OnAnyMonitor(gx + mx, gy))
+            {
+                wrapped = TryWrap(active, gx, gy, Math.Sign(mx), 0, out _, out gx, out gy);
+            }
+            else if (gy == beforeY && my != 0 && Math.Abs(my) > Math.Abs(mx) && !OnAnyMonitor(gx, gy + my))
+            {
+                wrapped = TryWrap(active, gx, gy, 0, Math.Sign(my), out _, out gx, out gy);
+            }
+
             if (FindOwner(gx, gy, null, out string owner) && !string.Equals(owner, active, StringComparison.OrdinalIgnoreCase))
             {
                 // "Don't switch at corners": stay on the active PC when leaving it from near a monitor corner.
@@ -269,10 +321,21 @@ namespace MouseWithoutBorders.Class
                     gx = beforeX;
                     gy = beforeY;
                 }
+                else if (Switch(owner, gx, gy))
+                {
+                    if (wrapped && string.Equals(owner, self, StringComparison.OrdinalIgnoreCase))
+                    {
+                        arrivingUntil = Common.GetTick() + ArrivalMs;
+                    }
+
+                    return true;
+                }
                 else
                 {
-                    Switch(owner, gx, gy);
-                    return true;
+                    // Not switching (too soon after the last switch, say): stay put. Keeping a position on the other PC
+                    // would throw the pointer to the middle of this one on the next movement.
+                    gx = beforeX;
+                    gy = beforeY;
                 }
             }
 
@@ -293,12 +356,14 @@ namespace MouseWithoutBorders.Class
             return had;
         }
 
-        private static void Switch(string target, long x, long y)
+        /// <summary>False if nothing was switched. The 100 ms matches Event.PrepareToSwitchToMachine, which ignores a second switch.</summary>
+        private static bool Switch(string target, long x, long y)
         {
             ID id = MachineStuff.IdFromName(target);
-            if (id == ID.NONE || !Common.IsEasyMouseSwitchAllowed())
+            long sinceLast = Common.GetTick() - MachineStuff.lastJump;
+            if (id == ID.NONE || sinceLast is > 0 and < 100 || !Common.IsEasyMouseSwitchAllowed())
             {
-                return;
+                return false;
             }
 
             Point p;
@@ -311,7 +376,7 @@ namespace MouseWithoutBorders.Class
             {
                 if (!Screens.TryGetValue(target, out Monitor[] screens) || !TryOffset(target, out Point o))
                 {
-                    return;
+                    return false;
                 }
 
                 p = Universal(target, screens, o, x, y);
@@ -322,6 +387,37 @@ namespace MouseWithoutBorders.Class
             gValid = true;
             Core.Clipboard.HasSwitchedMachineSinceLastCopy = true;
             Event.PrepareToSwitchToMachine(id, p);
+            return true;
+        }
+
+        /// <summary>"Wrap around": past the outermost screen, on to the screen at the far side of the arrangement.</summary>
+        private static bool TryWrap(string from, long x, long y, int sx, int sy, out string target, out long toX, out long toY)
+        {
+            target = null;
+            toX = x;
+            toY = y;
+            if (!Setting.Values.MatrixCircle)
+            {
+                return false;
+            }
+
+            var areas = new List<ScreenWrap.Area>();
+            foreach (string name in Participants())
+            {
+                bool self = string.Equals(name, Common.MachineName, StringComparison.OrdinalIgnoreCase);
+                if (Screens.TryGetValue(name, out Monitor[] screens) && TryOffset(name, out Point o) && (self || Common.IsConnectedTo(MachineStuff.IdFromName(name))))
+                {
+                    areas.AddRange(screens.Select(m => new ScreenWrap.Area(name, m.Left + (long)o.X, m.Top + (long)o.Y, m.Right + (long)o.X, m.Bottom + (long)o.Y)));
+                }
+            }
+
+            if (!ScreenWrap.TryWrap(areas, from, x, y, sx, sy, out ScreenWrap.Area found, out toX, out toY))
+            {
+                return false;
+            }
+
+            target = found.Pc;
+            return true;
         }
 
         private static Point Universal(string name, Monitor[] screens, Point offset, long x, long y)
