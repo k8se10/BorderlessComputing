@@ -85,7 +85,7 @@ artifacts\bin\Debug\BorderlessComputing.SimPeer.exe --relay http://localhost:878
 
 ## Release
 
-`./build-release.ps1` publishes the app self-contained for win-x64 (file version 0.5.4.<commit count>), the
+`./build-release.ps1` publishes the app self-contained for win-x64 (file version 0.5.5.<commit count>), the
 Secure Desktop service as a single file, builds the app MSI (WiX 5, per user, starts with Windows), the Secure
 Desktop MSI (per machine) and the setup bundle, downloads and verifies (pinned SHA-256) the ViGEmBus and HidHide
 installers with `gh`, and writes the one released file, `setup.exe`, plus `SHA256SUMS.txt` into `artifacts\release\`.

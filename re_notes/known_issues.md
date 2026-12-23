@@ -13,7 +13,7 @@
 | #9 | v0.5.0: pairing appeared to do nothing | Resolved |
 | #10 | Stuck offline when another app holds ports 15100/15101 | Resolved |
 | #11 | Controller sharing: limits and verification | Partially Resolved |
-| #12 | UAC prompt on a controlled PC disconnects it | Partially Resolved |
+| #12 | UAC prompt on a controlled PC disconnects it | Resolved |
 | #13 | Drag windows across PCs | Roadmap Idea |
 | #14 | Your PCs as one modular computer | Roadmap Idea |
 | #15 | Virtual monitor and screen streaming | Roadmap Idea |
@@ -133,7 +133,7 @@ Still open:
 
 ## issue #12 — UAC prompt on a controlled PC disconnects it
 
-**Status:** Partially Resolved
+**Status:** Resolved
 
 **Symptom (user report, 2026-12-21):** a UAC prompt on the remote PC (k8streampc, 0.5.2) disconnected it from Borderless Computing altogether.
 
@@ -148,6 +148,8 @@ Still open:
 **Round 2 (2026-12-21, two real PCs):** the user tested a controller shared from the dev PC to their stream PC in a real game: "awesome low latency and practically seamless".
 
 **Round (2026-12-22, two real PCs): still dropped.** The stream PC's log: "Staying connected" at the prompt, then 160 ms later `InputInjector.InjectMouseInput` threw `UnauthorizedAccessException` for a mouse move from the other PC, before the Secure Desktop helper connected (20 ms later). The exception escaped `Receiver.ProcessPackage` into `RunTcpConnection`, which closed both connections to the controlling PC. Fix: `InputSimulation.SendInputEx` catches it, drops that movement (logged at most every 10 s) and falls back to SendInput. Not yet re-tested between two PCs.
+
+**Round (2026-12-22, v0.5.4, two real PCs): verified.** With v0.5.4 on both PCs, a UAC prompt on the controlled PC is answered from the other PC and the connection stays up (user: works).
 
 ## issue #13 — Drag windows across PCs
 
@@ -182,6 +184,8 @@ Pieces to check before building:
 **Status:** Partially Resolved
 
 Ctrl+Alt+Del is Windows' secure attention sequence. No app can intercept it, so it always acts on the PC the keyboard is on, and injected keystrokes can't raise it on another PC. Only a SYSTEM service can, through `SendSAS`. Mouse Without Borders used Ctrl+Alt+End on the controlling PC for this; upstream's code for it (`InputSimulation.InputProcessKeyEx`, `VK.END`) still starts the old, uninstalled service, so it does nothing. **Fix (v0.5.3):** on Ctrl+Alt+End, the controlled PC asks the Secure Desktop service (issue #12) to call `SendSAS`. Windows only honours that from a service when the `SoftwareSASGeneration` policy allows services, so the Secure Desktop MSI sets it to 1 (Services) if it isn't configured, and removes it on uninstall. The setup's notice page says so. Not yet tested on a controlled PC.
+
+**Round (2026-12-23, v0.5.5): no-op after upgrading.** The user found Ctrl+Alt+End did nothing on the upgraded stream PC, while it worked on the dev PC against the simulated PC. Cause: Windows ignores `SendSAS` from a service unless `SoftwareSASGeneration` allows services, and the Secure Desktop MSI set it only when it wasn't set, so an upgrade skipped it and removing the old version deleted it. Fix: the policy component also installs on upgrades (`WIX_UPGRADE_DETECTED`), and the service checks the policy first, refusing with a logged reason (the app logs it too) instead of reporting success. Not yet re-tested between two PCs.
 
 ## issue #17 — Special keys stayed on the controlling PC
 

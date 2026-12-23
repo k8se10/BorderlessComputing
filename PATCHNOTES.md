@@ -1,10 +1,17 @@
 # Patch Notes
 
-## Unreleased — Sign in to a PC from your other PCs
+## v0.5.5 — Beta (2026-12-23) — Sign in from your other PCs, Ctrl+Alt+End after upgrades
+
+**Summary:** A PC at its sign-in screen can now be controlled from your other PCs, so you can sign in to it after a boot or restart without its own keyboard, like Mouse Without Borders' service allowed. Ctrl+Alt+End works again on PCs that were upgraded. Both are tested against the simulated PC; the sign-in screen hasn't been tried on a real one yet.
+
+### What's New
+1. **Sign in to a PC from your other PCs.** At the sign-in screen after a boot, a restart or signing out, the app isn't running yet, so nothing on that PC could connect. The Secure Desktop service now runs a small sign-in agent while nobody is signed in: it joins your other PCs with your pairing code, on the local network or over the internet, takes mouse and keyboard input only, and hands over to the app when you sign in. Ctrl+Alt+End raises Ctrl+Alt+Del there too. It works from the first start after the app has run once with this version, and follows **Control UAC prompts and the lock screen**. The setup adds a firewall rule for paired PCs on the local network. See issue #22.
 
 ### Fixed
-1. **A PC can be signed in to from your other PCs after it starts.** The app starts with Windows only once you've signed in, so at the sign-in screen after a boot, a restart or signing out, nothing on that PC could connect and you needed its own keyboard. Mouse Without Borders' service covered this; the Secure Desktop service didn't. The service now runs a small sign-in agent while nobody is signed in: it joins your other PCs with your pairing code, on the local network or over the internet, takes mouse and keyboard input only, and hands over to the app when you sign in. Ctrl+Alt+End raises Ctrl+Alt+Del there too. It works from the first start after the app has run once with this version, and follows **Control UAC prompts and the lock screen**. See issue #22.
-2. **Ctrl+Alt+End works again after an upgrade.** Windows only lets a service raise Ctrl+Alt+Del when the `SoftwareSASGeneration` policy allows it. The setup set that policy only if it wasn't set already, so upgrading skipped it and removing the old version deleted it, and Ctrl+Alt+End did nothing. The setup now keeps it across upgrades, and if the policy is missing the service refuses and the app's log says why, instead of reporting success (issue #16).
+1. **Ctrl+Alt+End works again after an upgrade.** Windows only lets a service raise Ctrl+Alt+Del when the `SoftwareSASGeneration` policy allows it. The setup set that policy only if it wasn't set already, so upgrading skipped it and removing the old version deleted it, and Ctrl+Alt+End did nothing. The setup now keeps it across upgrades, and if the policy is missing the service refuses and the app's log says why, instead of reporting success (issue #16).
+
+### Documentation
+1. **Tested between two PCs.** Answering a UAC prompt on the other PC with the connection staying up (issue #12), and v0.5.4's sounds, switch glow and tray icon.
 
 ### Groundwork
 1. **Sign-in agent tested against the simulated PC.** A new test starts the real sign-in agent (with a recording input target) and the simulated PC on a local relay with a throwaway pairing code. The simulated PC hole-punches to the agent, pairs, and sends mouse moves, a click, a key and Ctrl+Alt+End: the agent injects them, raises Ctrl+Alt+Del instead of typing End, and says goodbye when it stops. `SimPeer --input` sends that input script; `--cad` sends only Ctrl+Alt+End.
