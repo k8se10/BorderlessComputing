@@ -22,8 +22,9 @@ namespace BorderlessComputing.SecureDesktop
         /// Starts a process as SYSTEM on a desktop of a session, using a copy of that session's winlogon token.
         /// Adapted from Mouse Without Borders' service (NativeMethods.CreateProcessAsSystemAccountOnSpecificDesktop, MIT).
         /// </summary>
-        internal static bool StartAsSystemOnDesktop(string commandLine, string desktop, int sessionId)
+        internal static bool StartAsSystemOnDesktop(string commandLine, string desktop, int sessionId, out int processId)
         {
+            processId = 0;
             Process winlogon = Process.GetProcessesByName("winlogon").FirstOrDefault(p => p.SessionId == sessionId);
             if (winlogon == null)
             {
@@ -61,6 +62,7 @@ namespace BorderlessComputing.SecureDesktop
                     return false;
                 }
 
+                processId = (int)pi.dwProcessId;
                 CloseHandle(pi.hThread);
                 CloseHandle(pi.hProcess);
                 return true;
@@ -99,6 +101,52 @@ namespace BorderlessComputing.SecureDesktop
             {
                 CloseHandle(token);
             }
+        }
+
+        /// <summary>True only when Windows says the session has no user: the sign-in screen, not a locked session.</summary>
+        internal static bool NobodySignedIn(int sessionId)
+        {
+            const int ErrorNoToken = 1008;
+            if (WTSQueryUserToken((uint)sessionId, out IntPtr token))
+            {
+                CloseHandle(token);
+                return false;
+            }
+
+            return Marshal.GetLastWin32Error() == ErrorNoToken;
+        }
+
+        internal static ushort ScanCode(ushort vk) => (ushort)MapVirtualKey(vk, 0 /* MAPVK_VK_TO_VSC */);
+
+        internal static (int X, int Y) Cursor => GetCursorPos(out POINT p) ? (p.X, p.Y) : (0, 0);
+
+        /// <summary>Work in real pixels, like the app, so the monitors match its layout.</summary>
+        internal static void UsePhysicalPixels()
+        {
+            if (!SetProcessDpiAwarenessContext(-4 /* PER_MONITOR_AWARE_V2 */))
+            {
+                Log.Write($"SetProcessDpiAwarenessContext failed: {Marshal.GetLastWin32Error()}.");
+            }
+        }
+
+        internal static List<MonitorBounds> Monitors()
+        {
+            var result = new List<MonitorBounds>();
+            EnumDisplayMonitors(
+                IntPtr.Zero,
+                IntPtr.Zero,
+                (IntPtr monitor, IntPtr dc, ref RECT area, IntPtr data) =>
+                {
+                    var info = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
+                    if (GetMonitorInfo(monitor, ref info))
+                    {
+                        result.Add(new MonitorBounds(info.rcMonitor.Left, info.rcMonitor.Top, info.rcMonitor.Right, info.rcMonitor.Bottom, (info.dwFlags & 1) != 0));
+                    }
+
+                    return true;
+                },
+                IntPtr.Zero);
+            return result;
         }
 
         internal static int ActiveConsoleSession => (int)WTSGetActiveConsoleSessionId();
@@ -207,6 +255,43 @@ namespace BorderlessComputing.SecureDesktop
             public uint type;
             public InputUnion u;
         }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct POINT
+        {
+            public int X, Y;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct RECT
+        {
+            public int Left, Top, Right, Bottom;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct MONITORINFO
+        {
+            public int cbSize;
+            public RECT rcMonitor, rcWork;
+            public uint dwFlags;
+        }
+
+        private delegate bool MonitorCallback(IntPtr monitor, IntPtr dc, ref RECT area, IntPtr data);
+
+        [DllImport("user32.dll")]
+        private static extern bool EnumDisplayMonitors(IntPtr dc, IntPtr clip, MonitorCallback callback, IntPtr data);
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern bool GetMonitorInfo(IntPtr monitor, ref MONITORINFO info);
+
+        [DllImport("user32.dll", SetLastError = true)]
+        private static extern bool GetCursorPos(out POINT point);
+
+        [DllImport("user32.dll")]
+        private static extern uint MapVirtualKey(uint code, uint mapType);
+
+        [DllImport("user32.dll", SetLastError = true)]
+        private static extern bool SetProcessDpiAwarenessContext(nint context);
 
         [DllImport("kernel32.dll", SetLastError = true)]
         private static extern IntPtr OpenProcess(uint access, bool inherit, uint pid);

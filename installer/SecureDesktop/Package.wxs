@@ -1,5 +1,6 @@
-<!-- Borderless Computing Secure Desktop: lets other PCs answer UAC prompts and the lock screen. Per machine. -->
-<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+<!-- Borderless Computing Secure Desktop: lets other PCs answer UAC prompts and the lock screen, and sign in after a restart. Per machine. -->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:fire="http://wixtoolset.org/schemas/v4/wxs/firewall">
   <Package Name="Borderless Computing Secure Desktop"
            Manufacturer="Borderless Computing"
            Version="$(ProductVersion)"
@@ -22,19 +23,38 @@
       <Directory Id="BcDir" Name="Borderless Computing">
         <Directory Id="INSTALLFOLDER" Name="Secure Desktop">
           <Directory Id="LogsDir" Name="Logs" />
+          <Directory Id="DataDir" Name="Data" />
         </Directory>
       </Directory>
     </StandardDirectory>
 
     <Component Id="ServiceExe" Directory="INSTALLFOLDER" Guid="*">
       <File Id="ServiceExeFile" Source="$(PublishDir)\BorderlessComputing.SecureDesktop.exe" KeyPath="yes" />
+      <!-- Nobody is there to answer Windows' firewall question at the sign-in screen. Local network only; internet links
+           are opened from the inside. Connections still have to prove the pairing code. -->
+      <fire:FirewallException Id="SignInFirewall" Name="Borderless Computing sign-in screen" File="ServiceExeFile"
+                              Description="Lets your paired PCs on the local network reach this PC's sign-in screen."
+                              Protocol="tcp" Scope="localSubnet" Profile="all" IgnoreFailure="yes" />
       <ServiceInstall Id="SecureDesktopServiceInstall"
                       Name="BorderlessComputingSecureDesktop"
                       DisplayName="Borderless Computing Secure Desktop"
-                      Description="Lets your paired PCs answer UAC prompts and the lock screen on this PC. Starts a small helper on the secure desktop only while one is showing."
+                      Description="Lets your paired PCs answer UAC prompts and the lock screen on this PC, and sign in to it while nobody is signed in."
                       Type="ownProcess" Start="auto" ErrorControl="normal" Account="LocalSystem"
                       Arguments="--service" Vital="yes" />
       <ServiceControl Id="SecureDesktopServiceControl" Name="BorderlessComputingSecureDesktop" Start="install" Stop="both" Remove="uninstall" Wait="yes" />
+    </Component>
+
+    <!-- .NET's QUIC library, for internet links from the sign-in screen (see ShipMsQuic in the service's project). -->
+    <Component Id="MsQuic" Directory="INSTALLFOLDER" Guid="*">
+      <File Id="MsQuicFile" Source="$(PublishDir)\msquic.dll" KeyPath="yes" />
+    </Component>
+
+    <!-- The encrypted sign-in profile and the agent's own link identity. The service creates this folder with access for
+         SYSTEM and administrators only. The app sends the profile again when it next starts, so upgrades can clear it. -->
+    <Component Id="Data" Directory="DataDir" Guid="*">
+      <RemoveFile Id="RemoveDataFiles" Directory="DataDir" Name="*" On="uninstall" />
+      <RemoveFolder Id="RemoveData" Directory="DataDir" On="uninstall" />
+      <RegistryValue Root="HKLM" Key="Software\Borderless Computing\Secure Desktop" Name="Data" Type="integer" Value="1" KeyPath="yes" />
     </Component>
 
     <Component Id="Logs" Directory="LogsDir" Guid="*">
@@ -55,6 +75,8 @@
       <ComponentRef Id="ServiceExe" />
       <ComponentRef Id="SasPolicy" />
       <ComponentRef Id="Logs" />
+      <ComponentRef Id="MsQuic" />
+      <ComponentRef Id="Data" />
     </Feature>
   </Package>
 </Wix>

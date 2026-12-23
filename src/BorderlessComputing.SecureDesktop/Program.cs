@@ -20,6 +20,11 @@ namespace BorderlessComputing.SecureDesktop
                 return Helper.Run(session, args[2]);
             }
 
+            if (args.Length == 4 && args[0] == "--sign-in" && int.TryParse(args[1], out session) && int.TryParse(args[2], out int servicePid))
+            {
+                return SignInHost.Run(session, servicePid, args[3]);
+            }
+
             return 2;
         }
     }

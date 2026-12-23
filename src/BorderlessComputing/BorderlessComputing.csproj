@@ -190,6 +190,7 @@
     <EmbeddedResource Include="TrayIcon.ico" LogicalName="BorderlessComputing.TrayIcon.ico" />
     <!-- Borderless Computing: the secure-desktop pipe protocol, shared with the service. -->
     <Compile Include="..\BorderlessComputing.SecureDesktop\Protocol.cs" Link="Class\SecureDesktopProtocol.cs" />
+    <Compile Include="..\BorderlessComputing.SecureDesktop\SignInProfile.cs" Link="Class\SignInProfile.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Remove="Control\Machine2.Designer.cs" />
