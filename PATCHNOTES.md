@@ -6,8 +6,11 @@
 1. **A PC can be signed in to from your other PCs after it starts.** The app starts with Windows only once you've signed in, so at the sign-in screen after a boot, a restart or signing out, nothing on that PC could connect and you needed its own keyboard. Mouse Without Borders' service covered this; the Secure Desktop service didn't. The service now runs a small sign-in agent while nobody is signed in: it joins your other PCs with your pairing code, on the local network or over the internet, takes mouse and keyboard input only, and hands over to the app when you sign in. Ctrl+Alt+End raises Ctrl+Alt+Del there too. It works from the first start after the app has run once with this version, and follows **Control UAC prompts and the lock screen**. See issue #22.
 2. **Ctrl+Alt+End works again after an upgrade.** Windows only lets a service raise Ctrl+Alt+Del when the `SoftwareSASGeneration` policy allows it. The setup set that policy only if it wasn't set already, so upgrading skipped it and removing the old version deleted it, and Ctrl+Alt+End did nothing. The setup now keeps it across upgrades, and if the policy is missing the service refuses and the app's log says why, instead of reporting success (issue #16).
 
+### Groundwork
+1. **Sign-in agent tested against the simulated PC.** A new test starts the real sign-in agent (with a recording input target) and the simulated PC on a local relay with a throwaway pairing code. The simulated PC hole-punches to the agent, pairs, and sends mouse moves, a click, a key and Ctrl+Alt+End: the agent injects them, raises Ctrl+Alt+Del instead of typing End, and says goodbye when it stops. `SimPeer --input` sends that input script; `--cad` sends only Ctrl+Alt+End.
+
 ### Investigated, Not Yet Resolved
-1. **Not yet tested on Windows.** The agent's protocol, encryption, input handling and reconnecting are covered by tests against real connections, but the sign-in screen itself, the installer and the internet link from there need a check between two PCs (issue #22).
+1. **Not yet tested at a real sign-in screen.** The agent builds and its 15 tests pass on Windows, including one through the internet tunnel against the simulated PC. Running as SYSTEM on the sign-in screen after a boot, the installer's firewall rule, and links between two real PCs still need a check (issue #22).
 
 ## v0.5.4 — Beta (2026-12-22) — Sound and motion, settings that stay put, UAC that stays connected
 

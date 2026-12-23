@@ -256,7 +256,9 @@ Ctrl+Alt+Del is Windows' secure attention sequence. No app can intercept it, so 
 - `SignInAgent` accepts and makes connections with the app's own `AuthenticatedStream` and packets, reports monitors for the layout, and injects mouse and keyboard only. It uses the app's machine ID, and its own P2P identity.
 - The setup adds a firewall rule (TCP, local subnet) and ships `msquic.dll`, which .NET leaves out of single-file apps.
 
-**Tested:** `src/BorderlessComputing.SecureDesktop.Tests` (profile checks, encrypted store, input mapping, and the agent over real sockets: pairing, wrong code, duplicates, held keys, reconnecting, handing over the port). Not yet run on Windows.
+**Tested:** `src/BorderlessComputing.SecureDesktop.Tests` (profile checks, encrypted store, input mapping, and the agent over real sockets: pairing, wrong code, duplicates, held keys, reconnecting, handing over the port). All pass on Windows (2026-12-23).
+
+**Round (2026-12-23): against the simulated PC.** `SimPeerTests` runs the real agent with a recording input target and `SimPeer --input` on a local relay (throwaway pairing code, so no real PC joins). The simulated PC hole-punched to the agent, paired (`MWB handshake OK with 'SIGNIN-AGENT'`), got its monitor reports, and sent 5 moves, a click, A and Ctrl+Alt+End: all injected, Ctrl+Alt+Del raised once, End not typed, and `ByeBye` arrived when the agent stopped. Run with `BC_TEST_RELAY_URL` and `BC_SIMPEER_EXE` set. Not covered: SYSTEM on the real sign-in screen, the firewall rule, a cross-network path.
 
 **To verify between two PCs:** cold boot; restart; sign out; Switch user; a wrong password; that the pointer crosses by the arranged layout; an internet-only link; that the app takes over on the usual port after sign-in; and the service's log for each.
 

@@ -33,6 +33,7 @@ internal static class Program
         uacTest = options.ContainsKey("uac");
         cueTest = options.ContainsKey("cue");
         casTest = options.ContainsKey("cad");
+        inputTest = options.ContainsKey("input");
         if (!options.TryGetValue("relay", out string? relay) || !options.TryGetValue("key", out string? key))
         {
             Console.WriteLine("Usage: SimPeer --relay <url> --key <pairing key> [--name SIM-PC] [--width 1920 --height 1080]");
@@ -212,6 +213,52 @@ internal static class Program
             _ = Task.Run(() => GamepadScript(Send, peer.Src));
         }
 
+        if (inputTest && Interlocked.Exchange(ref inputTestStarted, 1) == 0)
+        {
+            _ = Task.Run(async () =>
+            {
+                // Input test (--input): control the peer like a real PC: moves, a click, a key, then Ctrl+Alt+End.
+                await Task.Delay(2000);
+                void Mouse(int x, int y, int flags)
+                {
+                    var m = new DATA { Type = PackageType.Mouse, Des = peer.Src };
+                    m.Md.X = x;
+                    m.Md.Y = y;
+                    m.Md.dwFlags = flags;
+                    Send(m);
+                }
+
+                void Key(int vk, bool up)
+                {
+                    var k = new DATA { Type = PackageType.Keyboard, Des = peer.Src };
+                    k.Kd.wVk = vk;
+                    k.Kd.dwFlags = up ? 0x80 : 0;
+                    Send(k);
+                }
+
+                Log("INPUT  sending 5 moves, a left click, the A key, then Ctrl+Alt+End.");
+                for (int i = 0; i < 5; i++)
+                {
+                    Mouse(30000 + (i * 500), 30000, 0x200);
+                    await Task.Delay(20);
+                }
+
+                Mouse(32000, 30000, 0x201);
+                Mouse(32000, 30000, 0x202);
+                Key(0x41, false);
+                Key(0x41, true);
+                await Task.Delay(50);
+                Key(0xA2, false);
+                Key(0xA4, false);
+                Key(0x23, false);
+                await Task.Delay(50);
+                Key(0x23, true);
+                Key(0xA4, true);
+                Key(0xA2, true);
+                Log("INPUT  sent.");
+            });
+        }
+
         if (casTest && Interlocked.Exchange(ref casTestStarted, 1) == 0)
         {
             _ = Task.Run(async () =>
@@ -348,6 +395,8 @@ internal static class Program
         }
     }
 
+    private static bool inputTest;
+    private static int inputTestStarted;
     private static bool casTest;
     private static int casTestStarted;
     private static bool cueTest;

@@ -389,3 +389,112 @@ public class AgentTests
         using AuthenticatedStream desk = Pair(Connect(port));
     }
 }
+
+/// <summary>
+/// The sign-in agent against the simulated PC (SimPeer) through a relay and the internet tunnel, the way a PC at its
+/// sign-in screen is reached from another network. Runs only with BC_TEST_RELAY_URL (for example a local relay from
+/// npx cf dev) and BC_SIMPEER_EXE (the built BorderlessComputing.SimPeer.exe). Uses a throwaway pairing code, so no
+/// real PC joins the room.
+/// </summary>
+[TestClass]
+public class SimPeerTests
+{
+    [TestMethod]
+    public void SimPeerControlsTheAgentThroughTheTunnel()
+    {
+        string relay = Environment.GetEnvironmentVariable("BC_TEST_RELAY_URL");
+        string simPeer = Environment.GetEnvironmentVariable("BC_SIMPEER_EXE");
+        if (string.IsNullOrEmpty(relay) || string.IsNullOrEmpty(simPeer))
+        {
+            Assert.Inconclusive("Set BC_TEST_RELAY_URL and BC_SIMPEER_EXE to run this.");
+        }
+
+        string key = "SIM" + Guid.NewGuid().ToString("N")[..13].ToUpperInvariant();
+        var listener = TcpListener.Create(0);
+        listener.Start();
+        int port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        listener.Stop();
+
+        var profile = new SignInProfile
+        {
+            Enabled = true,
+            PairingKey = key,
+            MachineName = "SIGNIN-AGENT",
+            MachineId = 4321,
+            TcpPort = port - 1,
+            Layout = ["SIM-PC", "SIGNIN-AGENT", "", ""],
+            Peers = [new SignInPeer { Name = "SIM-PC", Addresses = [] }],
+            RelayEnabled = true,
+            RelayUrl = relay,
+        };
+
+        string data = Path.Combine(Path.GetTempPath(), "bc-signin-sim-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(data);
+        var input = new FakeInput();
+        var log = new ConcurrentQueue<string>();
+        var agent = new SignInAgent(profile, input, data);
+        var psi = new System.Diagnostics.ProcessStartInfo(simPeer)
+        {
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            CreateNoWindow = true,
+        };
+        foreach (string a in new[] { "--relay", relay, "--key", key, "--name", "SIM-PC", "--input" })
+        {
+            psi.ArgumentList.Add(a);
+        }
+
+        using var sim = new System.Diagnostics.Process { StartInfo = psi };
+        sim.OutputDataReceived += (_, e) => { if (e.Data != null) { log.Enqueue(e.Data); } };
+        sim.ErrorDataReceived += (_, e) => { if (e.Data != null) { log.Enqueue(e.Data); } };
+        try
+        {
+            agent.Start();
+            sim.Start();
+            sim.BeginOutputReadLine();
+            sim.BeginErrorReadLine();
+
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            while (sw.Elapsed < TimeSpan.FromSeconds(90) && input.CtrlAltDel == 0)
+            {
+                Thread.Sleep(200);
+            }
+
+            string[] events = input.Events.ToArray();
+            string trace = string.Join("\n", log);
+            Assert.IsTrue(trace.Contains("MWB handshake OK with 'SIGNIN-AGENT'", StringComparison.Ordinal), "SimPeer never paired with the agent.\n" + trace);
+            Assert.AreEqual(1, input.CtrlAltDel, "Ctrl+Alt+End didn't raise Ctrl+Alt+Del.\n" + trace);
+            Assert.IsTrue(events.Count(e => e.StartsWith("mouse ", StringComparison.Ordinal)) >= 5, "Too few mouse events: " + string.Join(", ", events));
+            Assert.IsTrue(events.Any(e => e.StartsWith("key 41 ", StringComparison.Ordinal)), "The A key never arrived: " + string.Join(", ", events));
+            Assert.IsFalse(events.Any(e => e.StartsWith("key 23 0", StringComparison.Ordinal)), "End was typed instead of raising Ctrl+Alt+Del.");
+
+            // Stopping (someone signed in) tells the other PCs this one is leaving.
+            agent.Dispose();
+            sw.Restart();
+            while (sw.Elapsed < TimeSpan.FromSeconds(10) && !log.Any(l => l.Contains("ByeBye", StringComparison.Ordinal) || l.Contains("ended", StringComparison.Ordinal)))
+            {
+                Thread.Sleep(200);
+            }
+
+            Assert.IsTrue(log.Any(l => l.Contains("ByeBye", StringComparison.Ordinal) || l.Contains("ended", StringComparison.Ordinal)), "SimPeer didn't notice the agent leaving.\n" + string.Join("\n", log));
+            Console.WriteLine(string.Join("\n", log));
+        }
+        finally
+        {
+            agent.Dispose();
+            if (!sim.HasExited)
+            {
+                sim.Kill();
+            }
+
+            try
+            {
+                Directory.Delete(data, true);
+            }
+            catch (IOException)
+            {
+            }
+        }
+    }
+}
