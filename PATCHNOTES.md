@@ -1,5 +1,13 @@
 # Patch Notes
 
+## Unreleased — Sign in to a PC from your other PCs
+
+### Fixed
+1. **A PC can be signed in to from your other PCs after it starts.** The app starts with Windows only once you've signed in, so at the sign-in screen after a boot, a restart or signing out, nothing on that PC could connect and you needed its own keyboard. Mouse Without Borders' service covered this; the Secure Desktop service didn't. The service now runs a small sign-in agent while nobody is signed in: it joins your other PCs with your pairing code, on the local network or over the internet, takes mouse and keyboard input only, and hands over to the app when you sign in. Ctrl+Alt+End raises Ctrl+Alt+Del there too. It works from the first start after the app has run once with this version, and follows **Control UAC prompts and the lock screen**. See issue #22.
+
+### Investigated, Not Yet Resolved
+1. **Not yet tested on Windows.** The agent's protocol, encryption, input handling and reconnecting are covered by tests against real connections, but the sign-in screen itself, the installer and the internet link from there need a check between two PCs (issue #22).
+
 ## v0.5.4 — Beta (2026-12-22) — Sound and motion, settings that stay put, UAC that stays connected
 
 **Summary:** The app has sound and motion: short original sounds for connections, switching, clipboard and files and the window, a glow where the pointer arrives, a livelier tray icon and animation throughout the window. Settings can no longer be wiped by an unlucky read, the window no longer gets stuck on "Engine not ready" after an upgrade, and a UAC prompt no longer drops the connection. Releases are now one setup.exe.
