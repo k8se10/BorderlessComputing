@@ -2,11 +2,9 @@
 // Licensed under the MIT license. See the LICENSE file in the project root.
 
 using System.ComponentModel;
-using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
-using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using BorderlessComputing.UI.Engine;
@@ -25,9 +23,12 @@ public partial class MainWindow : Window
         this.viewModel = viewModel;
         this.animate = animate;
         BrandTheme.EnsureLoaded();
+        ApplyTheme();
         InitializeComponent();
         DataContext = viewModel;
         viewModel.PropertyChanged += OnViewModelChanged;
+        viewModel.Settings.PropertyChanged += OnSettingsChanged;
+        BrandTheme.Changed += OnThemeChanged;
         Loaded += (_, _) =>
         {
             MoveNavIndicator(animated: false);
@@ -44,12 +45,23 @@ public partial class MainWindow : Window
             Root.Margin = WindowState == WindowState.Maximized ? new Thickness(7) : new Thickness(0);
             MaxButton.Content = WindowState == WindowState.Maximized ? char.ConvertFromUtf32(0xE923) : char.ConvertFromUtf32(0xE922);
         };
-        Closed += (_, _) => viewModel.Stop();
+        Closed += (_, _) =>
+        {
+            viewModel.Settings.PropertyChanged -= OnSettingsChanged;
+            BrandTheme.Changed -= OnThemeChanged;
+            viewModel.Stop();
+        };
 
         // v0.5.4: a sound for every click. ButtonBase.Click only fires for the user's own clicks and key presses,
         // so a switch that moves because another PC synced a setting stays quiet.
         AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler(OnAnyClick), handledEventsToo: true);
     }
+
+    private void OnSettingsChanged(object? sender, PropertyChangedEventArgs e) => ApplyTheme();
+
+    private void ApplyTheme() => BrandTheme.Apply(viewModel.Settings.Theme, viewModel.Settings.GlassTint);
+
+    private void OnThemeChanged() => UpdateStatusColour();
 
     private void OnAnyClick(object sender, RoutedEventArgs e)
     {
@@ -72,19 +84,8 @@ public partial class MainWindow : Window
     protected override void OnSourceInitialized(EventArgs e)
     {
         base.OnSourceInitialized(e);
-        var hwnd = new WindowInteropHelper(this).Handle;
-
-        // Windows 11: rounded corners, dark frame, and a border in the brand stroke colour.
-        int round = 2;
-        int dark = 1;
-        int border = 0x0062242C; // COLORREF (0x00BBGGRR) of #2C2462
-        _ = DwmSetWindowAttribute(hwnd, 33, ref round, sizeof(int));
-        _ = DwmSetWindowAttribute(hwnd, 20, ref dark, sizeof(int));
-        _ = DwmSetWindowAttribute(hwnd, 34, ref border, sizeof(int));
+        GlassFrame.Attach(this);
     }
-
-    [DllImport("dwmapi.dll")]
-    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
 
     private void OnNavChecked(object sender, RoutedEventArgs e)
     {
@@ -116,7 +117,7 @@ public partial class MainWindow : Window
 
     private void UpdateStatusColour(bool animated = false)
     {
-        var brush = (SolidColorBrush)FindResource(viewModel.AllConnected ? "SuccessBrush" : "WarningBrush");
+        var brush = (SolidColorBrush)FindResource(viewModel.AllConnected ? "SuccessDotBrush" : "WarningDotBrush");
         if (!animated || StatusDot.Fill is not SolidColorBrush)
         {
             StatusDot.Fill = brush;

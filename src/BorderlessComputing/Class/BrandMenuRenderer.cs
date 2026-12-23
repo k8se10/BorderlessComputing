@@ -7,22 +7,54 @@ using System.Windows.Forms;
 
 namespace MouseWithoutBorders.Class
 {
-    /// <summary>Borderless Computing: paints the tray menu in the brand theme (navy, purple and orange).</summary>
+    /// <summary>Borderless Computing: paints the tray menu in the brand theme (dark or light, purple and orange).</summary>
     internal sealed class BrandMenuRenderer : ToolStripProfessionalRenderer
     {
-        private static readonly Color Navy = Color.FromArgb(0x0D, 0x0A, 0x24);
-        private static readonly Color Surface = Color.FromArgb(0x15, 0x10, 0x33);
-        private static readonly Color Hover = Color.FromArgb(0x2A, 0x1F, 0x5E);
-        private static readonly Color Stroke = Color.FromArgb(0x2C, 0x24, 0x62);
         private static readonly Color Purple = Color.FromArgb(0xA6, 0x2B, 0xFF);
         private static readonly Color Orange = Color.FromArgb(0xFF, 0x8A, 0x00);
-        private static readonly Color Text = Color.White;
-        private static readonly Color TextDisabled = Color.FromArgb(0x6E, 0x68, 0x96);
+
+        private static bool dark = true;
+
+        private static Color Surface => dark ? Color.FromArgb(0x1C, 0x17, 0x40) : Color.FromArgb(0xFA, 0xF8, 0xFF);
+
+        private static Color SurfaceLit => dark ? Color.FromArgb(0x2B, 0x25, 0x56) : Color.White;
+
+        private static Color Hover => dark ? Color.FromArgb(0x35, 0x2A, 0x70) : Color.FromArgb(0xE9, 0xE1, 0xFD);
+
+        private static Color Stroke => dark ? Color.FromArgb(0x42, 0x39, 0x7C) : Color.FromArgb(0xD5, 0xCB, 0xEE);
+
+        private static Color Text => dark ? Color.White : Color.FromArgb(0x1B, 0x15, 0x33);
+
+        private static Color TextDisabled => dark ? Color.FromArgb(0x8A, 0x83, 0xB2) : Color.FromArgb(0x8A, 0x83, 0xA6);
+
+        /// <summary>Match the window's theme. Call each time the menu opens.</summary>
+        internal static void Refresh() => dark = Setting.Values.Theme switch
+        {
+            1 => true,
+            2 => false,
+            _ => Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "AppsUseLightTheme", 1) is 0,
+        };
 
         public BrandMenuRenderer()
             : base(new BrandColors())
         {
             RoundedEdges = true;
+        }
+
+        // Light from above, like the window's glass.
+        protected override void OnRenderToolStripBackground(ToolStripRenderEventArgs e)
+        {
+            if (e.AffectedBounds.Width <= 0 || e.ToolStrip.Height <= 0)
+            {
+                return;
+            }
+
+            using var fill = new LinearGradientBrush(new Rectangle(0, 0, 1, e.ToolStrip.Height + 1), SurfaceLit, Surface, LinearGradientMode.Vertical);
+            e.Graphics.FillRectangle(fill, e.AffectedBounds);
+        }
+
+        protected override void OnRenderImageMargin(ToolStripRenderEventArgs e)
+        {
         }
 
         protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
@@ -95,9 +127,9 @@ namespace MouseWithoutBorders.Class
 
             public override Color MenuItemSelectedGradientEnd => Hover;
 
-            public override Color MenuItemPressedGradientBegin => Navy;
+            public override Color MenuItemPressedGradientBegin => Hover;
 
-            public override Color MenuItemPressedGradientEnd => Navy;
+            public override Color MenuItemPressedGradientEnd => Hover;
 
             public override Color CheckBackground => Hover;
 

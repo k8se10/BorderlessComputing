@@ -19,6 +19,13 @@ public sealed class ScreenLayoutEditor : FrameworkElement
         nameof(Screens), typeof(IReadOnlyList<PcScreens>), typeof(ScreenLayoutEditor),
         new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, (d, _) => ((ScreenLayoutEditor)d).OnScreensChanged()));
 
+    // Set from the theme, so a change of theme redraws the editor.
+    private static readonly DependencyProperty BackProperty = ThemeBrush("Back");
+    private static readonly DependencyProperty BackEdgeProperty = ThemeBrush("BackEdge");
+    private static readonly DependencyProperty InkProperty = ThemeBrush("Ink");
+    private static readonly DependencyProperty SoftInkProperty = ThemeBrush("SoftInk");
+    private static readonly DependencyProperty OwnEdgeProperty = ThemeBrush("OwnEdge");
+
     private static readonly Color[] Palette =
     [
         Color.FromRgb(0x8B, 0x5C, 0xF6), // purple
@@ -43,6 +50,15 @@ public sealed class ScreenLayoutEditor : FrameworkElement
     private DateTime landedAt;
     private bool rendering;
 
+    public ScreenLayoutEditor()
+    {
+        SetResourceReference(BackProperty, "CanvasBrush");
+        SetResourceReference(BackEdgeProperty, "CanvasStrokeBrush");
+        SetResourceReference(InkProperty, "CanvasTextBrush");
+        SetResourceReference(SoftInkProperty, "TextSecondaryBrush");
+        SetResourceReference(OwnEdgeProperty, "CanvasOutlineBrush");
+    }
+
     /// <summary>Raised when the user drops a PC: the new offsets of every PC.</summary>
     public event Action<IReadOnlyDictionary<string, (int X, int Y)>>? OffsetsCommitted;
 
@@ -51,6 +67,17 @@ public sealed class ScreenLayoutEditor : FrameworkElement
         get => (IReadOnlyList<PcScreens>?)GetValue(ScreensProperty);
         set => SetValue(ScreensProperty, value);
     }
+
+    private static DependencyProperty ThemeBrush(string name) => DependencyProperty.Register(
+        name, typeof(Brush), typeof(ScreenLayoutEditor), new FrameworkPropertyMetadata(Brushes.Transparent, FrameworkPropertyMetadataOptions.AffectsRender));
+
+    private Brush Themed(DependencyProperty property) => (Brush)GetValue(property);
+
+    /// <summary>A screen as tinted glass: lit from above, in its PC's colour.</summary>
+    private static LinearGradientBrush Glass(Color c, byte alpha) => new(Lighter(c, 0.35, (byte)Math.Min(255, alpha + 0x22)), Color.FromArgb(alpha, c.R, c.G, c.B), 90);
+
+    private static Color Lighter(Color c, double by, byte alpha = 255) =>
+        Color.FromArgb(alpha, (byte)(c.R + ((255 - c.R) * by)), (byte)(c.G + ((255 - c.G) * by)), (byte)(c.B + ((255 - c.B) * by)));
 
     /// <summary>
     /// Where a group of monitors should land when dropped at <paramref name="proposed"/>: touching the other monitors
@@ -127,11 +154,11 @@ public sealed class ScreenLayoutEditor : FrameworkElement
     protected override void OnRender(DrawingContext dc)
     {
         var bounds = new Rect(0, 0, ActualWidth, ActualHeight);
-        dc.DrawRoundedRectangle(new SolidColorBrush(Color.FromRgb(0x0E, 0x10, 0x1E)), new Pen(new SolidColorBrush(Color.FromRgb(0x26, 0x29, 0x45)), 1), bounds, 14, 14);
+        dc.DrawRoundedRectangle(Themed(BackProperty), new Pen(Themed(BackEdgeProperty), 1), bounds, 14, 14);
         IReadOnlyList<PcScreens>? pcs = Screens;
         if (pcs == null || pcs.Count == 0)
         {
-            DrawText(dc, "Monitors appear here once your PCs report them.", new Point(ActualWidth / 2, ActualHeight / 2), 13, Color.FromRgb(0x9A, 0x9C, 0xB8), true);
+            DrawText(dc, "Monitors appear here once your PCs report them.", new Point(ActualWidth / 2, ActualHeight / 2), 13, Themed(SoftInkProperty), true);
             return;
         }
 
@@ -157,21 +184,21 @@ public sealed class ScreenLayoutEditor : FrameworkElement
                     dc.DrawRoundedRectangle(null, new Pen(new SolidColorBrush(Color.FromArgb(0x55, c.R, c.G, c.B)), 5), halo, 9, 9);
                 }
 
-                var fill = new SolidColorBrush(Color.FromArgb(held ? (byte)0x88 : (byte)(0x55 + (0x40 * flash)), c.R, c.G, c.B));
-                var stroke = new Pen(pc.ThisPc ? Brushes.White : flash > 0 ? new SolidColorBrush(Color.FromArgb(255, (byte)(c.R + ((255 - c.R) * flash)), (byte)(c.G + ((255 - c.G) * flash)), (byte)(c.B + ((255 - c.B) * flash)))) : new SolidColorBrush(c), pc.ThisPc ? 2 : 1.5 + (1.5 * flash));
+                var fill = Glass(c, held ? (byte)0x88 : (byte)(0x55 + (0x40 * flash)));
+                var stroke = new Pen(pc.ThisPc ? Themed(OwnEdgeProperty) : new LinearGradientBrush(Lighter(c, Math.Max(0.45, flash)), Lighter(c, flash), 90), pc.ThisPc ? 2 : 1.5 + (1.5 * flash));
                 dc.DrawRoundedRectangle(fill, stroke, r, 6, 6);
                 bool labelled = (s.Primary || pc.Screens.Count == 1) && r.Width > 60 && r.Height > 38;
-                DrawText(dc, (n + 1).ToString(CultureInfo.CurrentCulture), new Point(r.X + (r.Width / 2), r.Y + (r.Height / 2) + (labelled ? 6 : 0)), Math.Clamp(r.Height * 0.32, 12, 34), Colors.White, true);
+                DrawText(dc, (n + 1).ToString(CultureInfo.CurrentCulture), new Point(r.X + (r.Width / 2), r.Y + (r.Height / 2) + (labelled ? 6 : 0)), Math.Clamp(r.Height * 0.32, 12, 34), Themed(InkProperty), true);
                 if (labelled)
                 {
-                    // The PC's name once, on its main monitor (the white outline marks this PC).
-                    DrawText(dc, pc.Name, new Point(r.X + 8, r.Y + 6), 11, Color.FromRgb(0xE8, 0xE8, 0xF4), false);
+                    // The PC's name once, on its main monitor (the outline marks this PC).
+                    DrawText(dc, pc.Name, new Point(r.X + 8, r.Y + 6), 11, Themed(InkProperty), false);
                 }
 
                 // Lock on this PC's screens (set in Windows, never changed here); move on other PCs' main screen.
                 if ((pc.ThisPc || s.Primary || pc.Screens.Count == 1) && r.Width > 40 && r.Height > 30)
                 {
-                    DrawGlyph(dc, pc.ThisPc ? LockGlyph : MoveGlyph, new Point(r.Right - 16, r.Y + 13), 12, pc.ThisPc ? Color.FromRgb(0xC8, 0xC8, 0xDC) : Colors.White);
+                    DrawGlyph(dc, pc.ThisPc ? LockGlyph : MoveGlyph, new Point(r.Right - 16, r.Y + 13), 12, pc.ThisPc ? Themed(SoftInkProperty) : Themed(InkProperty));
                 }
             }
         }
@@ -353,15 +380,15 @@ public sealed class ScreenLayoutEditor : FrameworkElement
     private static readonly string LockGlyph = ((char)0xE72E).ToString();
     private static readonly string MoveGlyph = ((char)0xE7C2).ToString();
 
-    private void DrawGlyph(DrawingContext dc, string glyph, Point centre, double size, Color color)
+    private void DrawGlyph(DrawingContext dc, string glyph, Point centre, double size, Brush brush)
     {
-        var ft = new FormattedText(glyph, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal), size, new SolidColorBrush(color), VisualTreeHelper.GetDpi(this).PixelsPerDip);
+        var ft = new FormattedText(glyph, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal), size, brush, VisualTreeHelper.GetDpi(this).PixelsPerDip);
         dc.DrawText(ft, new Point(centre.X - (ft.Width / 2), centre.Y - (ft.Height / 2)));
     }
 
-    private void DrawText(DrawingContext dc, string text, Point at, double size, Color color, bool centred)
+    private void DrawText(DrawingContext dc, string text, Point at, double size, Brush brush, bool centred)
     {
-        var ft = new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(new FontFamily("Segoe UI Variable Display, Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal), size, new SolidColorBrush(color), VisualTreeHelper.GetDpi(this).PixelsPerDip);
+        var ft = new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(new FontFamily("Segoe UI Variable Display, Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal), size, brush, VisualTreeHelper.GetDpi(this).PixelsPerDip);
         dc.DrawText(ft, centred ? new Point(at.X - (ft.Width / 2), at.Y - (ft.Height / 2)) : at);
     }
 }

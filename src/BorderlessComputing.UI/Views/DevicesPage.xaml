@@ -14,13 +14,13 @@
                 </Grid.RenderTransform>
 
                 <!-- Glow behind the PC you're controlling. Breathes slowly. -->
-                <Border x:Name="Glow" CornerRadius="18" Background="{StaticResource BrandGradient}" Opacity="0" Margin="-3">
+                <Border x:Name="Glow" CornerRadius="18" Background="{DynamicResource BrandGradient}" Opacity="0" Margin="-3">
                     <Border.Effect>
                         <BlurEffect Radius="26" />
                     </Border.Effect>
                 </Border>
 
-                <Border x:Name="Frame" CornerRadius="16" BorderThickness="1.5" BorderBrush="{StaticResource StrokeBrush}" Background="{StaticResource SurfaceRaisedBrush}" Padding="16,14" Cursor="SizeAll">
+                <Border x:Name="Frame" CornerRadius="16" BorderThickness="1.5" BorderBrush="{DynamicResource RimBrush}" Background="{DynamicResource RaisedBrush}" Padding="16,14" Cursor="SizeAll">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -29,33 +29,33 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                        <TextBlock x:Name="MonitorGlyph" Text="&#xE7F4;" FontFamily="{StaticResource IconFont}" FontSize="30" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Left" RenderTransformOrigin="0.5,0.5">
+                        <TextBlock x:Name="MonitorGlyph" Text="&#xE7F4;" FontFamily="{StaticResource IconFont}" FontSize="30" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Left" RenderTransformOrigin="0.5,0.5">
                             <TextBlock.RenderTransform>
                                 <ScaleTransform x:Name="GlyphPop" />
                             </TextBlock.RenderTransform>
                         </TextBlock>
-                        <Border x:Name="ThisPcPill" CornerRadius="8" Background="#2A1E5C" Padding="8,2" HorizontalAlignment="Right" VerticalAlignment="Top" Visibility="Collapsed">
-                            <TextBlock Text="This PC" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" />
+                        <Border x:Name="ThisPcPill" CornerRadius="8" Background="{DynamicResource PillBrush}" Padding="8,2" HorizontalAlignment="Right" VerticalAlignment="Top" Visibility="Collapsed">
+                            <TextBlock Text="This PC" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
                         </Border>
-                        <Border x:Name="ActivePill" CornerRadius="8" Background="{StaticResource BrandGradientHorizontal}" Padding="8,2" HorizontalAlignment="Right" VerticalAlignment="Top" Visibility="Collapsed" RenderTransformOrigin="1,0.5">
+                        <Border x:Name="ActivePill" CornerRadius="8" Background="{DynamicResource BrandGradientHorizontal}" Padding="8,2" HorizontalAlignment="Right" VerticalAlignment="Top" Visibility="Collapsed" RenderTransformOrigin="1,0.5">
                             <Border.RenderTransform>
                                 <ScaleTransform x:Name="PillPop" />
                             </Border.RenderTransform>
-                            <TextBlock Text="Controlling" FontSize="11" FontWeight="SemiBold" Foreground="White" />
+                            <TextBlock Text="Controlling" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource OnAccentBrush}" />
                         </Border>
-                        <TextBlock Grid.Row="2" Text="{Binding Name}" FontFamily="{StaticResource DisplayFont}" FontSize="16.5" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Row="2" Text="{Binding Name}" FontFamily="{StaticResource DisplayFont}" FontSize="16.5" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" TextTrimming="CharacterEllipsis" />
                         <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,6,0,0">
                             <Grid Width="9" Height="9" VerticalAlignment="Center" Margin="0,0,8,0">
-                                <Ellipse x:Name="Halo" Fill="{StaticResource SuccessBrush}" Opacity="0" RenderTransformOrigin="0.5,0.5">
+                                <Ellipse x:Name="Halo" Fill="{DynamicResource SuccessDotBrush}" Opacity="0" RenderTransformOrigin="0.5,0.5">
                                     <Ellipse.RenderTransform>
                                         <ScaleTransform x:Name="HaloScale" />
                                     </Ellipse.RenderTransform>
                                 </Ellipse>
-                                <Ellipse x:Name="Dot" Fill="{StaticResource TextMutedBrush}" />
+                                <Ellipse x:Name="Dot" Fill="{DynamicResource TextMutedBrush}" />
                             </Grid>
-                            <TextBlock Text="{Binding StatusText}" Style="{StaticResource Caption}" Foreground="{StaticResource TextBrush}" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding StatusText}" Style="{StaticResource Caption}" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" />
                         </StackPanel>
-                        <TextBlock Grid.Row="4" Text="{Binding Route}" Style="{StaticResource Caption}" Foreground="{StaticResource TextMutedBrush}" Margin="0,3,0,0" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Row="4" Text="{Binding Route}" Style="{StaticResource Caption}" Foreground="{DynamicResource TextMutedBrush}" Margin="0,3,0,0" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
                     </Grid>
                 </Border>
 
@@ -66,16 +66,16 @@
 
                 <!-- Empty position: click to add a PC. -->
                 <Grid x:Name="EmptySlot" Visibility="Collapsed" Cursor="Hand" Background="Transparent" MouseLeftButtonUp="OnEmptySlotClick" ToolTip="Add a PC here">
-                    <Rectangle x:Name="EmptyFrame" RadiusX="16" RadiusY="16" Stroke="#3D3478" StrokeThickness="1.5" StrokeDashArray="5 4" Fill="#0E0B26" />
+                    <Rectangle x:Name="EmptyFrame" RadiusX="16" RadiusY="16" Stroke="{DynamicResource EmptyStrokeBrush}" StrokeThickness="1.5" StrokeDashArray="5 4" Fill="{DynamicResource EmptyFillBrush}" />
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <Border x:Name="EmptyPlus" Width="34" Height="34" CornerRadius="17" Background="#1C1642" HorizontalAlignment="Center">
-                            <TextBlock x:Name="EmptyGlyph" Text="&#xE710;" FontFamily="{StaticResource IconFont}" FontSize="15" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                        <Border x:Name="EmptyPlus" Width="34" Height="34" CornerRadius="17" Background="{DynamicResource TileBrush}" HorizontalAlignment="Center">
+                            <TextBlock x:Name="EmptyGlyph" Text="&#xE710;" FontFamily="{StaticResource IconFont}" FontSize="15" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
                                 <TextBlock.RenderTransform>
                                     <RotateTransform x:Name="PlusTurn" />
                                 </TextBlock.RenderTransform>
                             </TextBlock>
                         </Border>
-                        <TextBlock x:Name="EmptyText" Text="Add a PC" Style="{StaticResource Caption}" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,8,0,0" HorizontalAlignment="Center" />
+                        <TextBlock x:Name="EmptyText" Text="Add a PC" Style="{StaticResource Caption}" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,8,0,0" HorizontalAlignment="Center" />
                     </StackPanel>
                 </Grid>
             </Grid>
@@ -110,11 +110,11 @@
                             </Storyboard>
                         </BeginStoryboard>
                     </Trigger.ExitActions>
-                    <Setter TargetName="EmptyFrame" Property="Stroke" Value="{StaticResource PurpleBrush}" />
-                    <Setter TargetName="EmptyFrame" Property="Fill" Value="#151033" />
-                    <Setter TargetName="EmptyPlus" Property="Background" Value="{StaticResource BrandGradient}" />
-                    <Setter TargetName="EmptyGlyph" Property="Foreground" Value="White" />
-                    <Setter TargetName="EmptyText" Property="Foreground" Value="White" />
+                    <Setter TargetName="EmptyFrame" Property="Stroke" Value="{DynamicResource PurpleBrush}" />
+                    <Setter TargetName="EmptyFrame" Property="Fill" Value="{DynamicResource RowHoverBrush}" />
+                    <Setter TargetName="EmptyPlus" Property="Background" Value="{DynamicResource BrandGradient}" />
+                    <Setter TargetName="EmptyGlyph" Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
+                    <Setter TargetName="EmptyText" Property="Foreground" Value="{DynamicResource TextBrush}" />
                 </Trigger>
                 <Trigger SourceName="CardRoot" Property="IsMouseOver" Value="True">
                     <Setter TargetName="RemoveBadge" Property="Visibility" Value="Visible" />
@@ -142,10 +142,10 @@
                 <DataTrigger Binding="{Binding IsThisPc}" Value="True">
                     <Setter TargetName="RemoveBadge" Property="Visibility" Value="Collapsed" />
                     <Setter TargetName="ThisPcPill" Property="Visibility" Value="Visible" />
-                    <Setter TargetName="Dot" Property="Fill" Value="{StaticResource PurpleBrush}" />
+                    <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource PurpleBrush}" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding State}" Value="{x:Static e:DeviceState.Connected}">
-                    <Setter TargetName="Dot" Property="Fill" Value="{StaticResource SuccessBrush}" />
+                    <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource SuccessDotBrush}" />
                     <!-- v0.5.4: a PC that connects pings once and its monitor pops. -->
                     <DataTrigger.EnterActions>
                         <BeginStoryboard>
@@ -160,8 +160,8 @@
                     </DataTrigger.EnterActions>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding State}" Value="{x:Static e:DeviceState.Connecting}">
-                    <Setter TargetName="Dot" Property="Fill" Value="{StaticResource WarningBrush}" />
-                    <Setter TargetName="Halo" Property="Fill" Value="{StaticResource WarningBrush}" />
+                    <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource WarningDotBrush}" />
+                    <Setter TargetName="Halo" Property="Fill" Value="{DynamicResource WarningDotBrush}" />
                     <DataTrigger.EnterActions>
                         <BeginStoryboard x:Name="Pulse">
                             <Storyboard RepeatBehavior="Forever">
@@ -176,8 +176,8 @@
                     </DataTrigger.ExitActions>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsActive}" Value="True">
-                    <Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource BrandGradient}" />
-                    <Setter TargetName="MonitorGlyph" Property="Foreground" Value="White" />
+                    <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource BrandGradient}" />
+                    <Setter TargetName="MonitorGlyph" Property="Foreground" Value="{DynamicResource TextBrush}" />
                     <Setter TargetName="ActivePill" Property="Visibility" Value="Visible" />
                     <Setter TargetName="ThisPcPill" Property="Visibility" Value="Collapsed" />
                     <DataTrigger.EnterActions>
@@ -220,7 +220,7 @@
                             <TextBlock Text="Your layout" Style="{StaticResource Body}" FontSize="15" FontWeight="SemiBold" />
                             <TextBlock Text="Click an open spot to add a PC (up to 4). Drag to reorder. Where each PC's screens sit is set in Screen arrangement below." Style="{StaticResource Caption}" Margin="0,3,0,0" />
                         </StackPanel>
-                        <Border Grid.Column="1" Background="{StaticResource NavyBrush}" CornerRadius="10" Padding="3" VerticalAlignment="Center" BorderBrush="{StaticResource StrokeBrush}" BorderThickness="1">
+                        <Border Grid.Column="1" Background="{DynamicResource WellBrush}" CornerRadius="10" Padding="3" VerticalAlignment="Center" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1">
                             <StackPanel Orientation="Horizontal">
                                 <RadioButton Style="{StaticResource Segment}" GroupName="Rows" IsChecked="{Binding OneRow}" Content="One row" />
                                 <RadioButton Style="{StaticResource Segment}" GroupName="Rows" IsChecked="{Binding TwoRows}" Content="Two rows" />
@@ -257,11 +257,11 @@
                     <c:ScreenLayoutEditor x:Name="ScreenEditor" Height="260" Screens="{Binding Screens}" />
                     <WrapPanel Margin="2,12,0,0">
                         <StackPanel Orientation="Horizontal" Margin="0,0,22,4">
-                            <TextBlock Text="&#xE72E;" FontFamily="{StaticResource IconFont}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                            <TextBlock Style="{StaticResource Caption}" VerticalAlignment="Center" Text="This PC's screens (white outline): fixed here. Arrange them in Windows' Display settings." />
+                            <TextBlock Text="&#xE72E;" FontFamily="{StaticResource IconFont}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <TextBlock Style="{StaticResource Caption}" VerticalAlignment="Center" Text="This PC's screens (outlined): fixed here. Arrange them in Windows' Display settings." />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                            <TextBlock Text="&#xE7C2;" FontFamily="{StaticResource IconFont}" FontSize="12" Foreground="{StaticResource OrangeBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <TextBlock Text="&#xE7C2;" FontFamily="{StaticResource IconFont}" FontSize="12" Foreground="{DynamicResource OrangeBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
                             <TextBlock Style="{StaticResource Caption}" VerticalAlignment="Center" Text="Other PCs' screens: drag to place them. They snap so screens touch." />
                         </StackPanel>
                     </WrapPanel>
@@ -274,7 +274,7 @@
                         <ColumnDefinition Width="40" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="&#xE946;" FontFamily="{StaticResource IconFont}" FontSize="16" Foreground="{StaticResource OrangeBrush}" VerticalAlignment="Center" />
+                    <TextBlock Text="&#xE946;" FontFamily="{StaticResource IconFont}" FontSize="16" Foreground="{DynamicResource OrangeBrush}" VerticalAlignment="Center" />
                     <TextBlock Grid.Column="1" Style="{StaticResource Caption}" VerticalAlignment="Center"
                                Text="Adding a PC: click an open spot, then enter that PC's code here, or this PC's code there. PCs with the same code find each other on any network and appear here by themselves." />
                 </Grid>
@@ -302,8 +302,8 @@
                 </Style.Triggers>
             </Style>
         </Grid.Style>
-        <Border Background="#B3050314" MouseLeftButtonDown="OnDialogBackdropClick" />
-        <Border Width="420" CornerRadius="18" Background="{StaticResource SurfaceRaisedBrush}" BorderBrush="{StaticResource StrokeBrush}" BorderThickness="1"
+        <Border Background="{DynamicResource ScrimBrush}" MouseLeftButtonDown="OnDialogBackdropClick" />
+        <Border Width="420" CornerRadius="18" Background="{DynamicResource DialogBrush}" BorderBrush="{DynamicResource RimBrush}" BorderThickness="1"
                 HorizontalAlignment="Center" VerticalAlignment="Center" Padding="26,24" RenderTransformOrigin="0.5,0.5">
             <Border.Effect>
                 <DropShadowEffect BlurRadius="40" ShadowDepth="8" Opacity="0.6" Color="#000000" />
@@ -312,10 +312,10 @@
                 <ScaleTransform x:Name="DialogScale" ScaleX="1" ScaleY="1" />
             </Border.RenderTransform>
             <StackPanel>
-                <Border Width="48" Height="48" CornerRadius="24" Background="#3A1520" HorizontalAlignment="Center">
-                    <TextBlock Text="&#xE7F4;" FontFamily="{StaticResource IconFont}" FontSize="22" Foreground="#F0584D" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <Border Width="48" Height="48" CornerRadius="24" Background="{DynamicResource DangerSoftBrush}" HorizontalAlignment="Center">
+                    <TextBlock Text="&#xE7F4;" FontFamily="{StaticResource IconFont}" FontSize="22" Foreground="{DynamicResource DangerBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
-                <TextBlock Text="{Binding RemovalTitle}" FontFamily="{StaticResource DisplayFont}" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" HorizontalAlignment="Center" Margin="0,14,0,0" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding RemovalTitle}" FontFamily="{StaticResource DisplayFont}" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" HorizontalAlignment="Center" Margin="0,14,0,0" TextTrimming="CharacterEllipsis" />
                 <TextBlock Style="{StaticResource Caption}" TextAlignment="Center" Margin="0,10,0,0" FontSize="13.5"
                            Text="It leaves your layout, so you won't switch to it any more. It can rejoin while it still has your pairing code. To block it for good, create a new code on the Connection page." />
                 <Grid Margin="0,22,0,0">
@@ -351,8 +351,8 @@
                 </Style.Triggers>
             </Style>
         </Grid.Style>
-        <Border Background="#B3050314" MouseLeftButtonDown="OnAddBackdropClick" />
-        <Border Width="560" CornerRadius="18" Background="{StaticResource SurfaceRaisedBrush}" BorderBrush="{StaticResource StrokeBrush}" BorderThickness="1"
+        <Border Background="{DynamicResource ScrimBrush}" MouseLeftButtonDown="OnAddBackdropClick" />
+        <Border Width="560" CornerRadius="18" Background="{DynamicResource DialogBrush}" BorderBrush="{DynamicResource RimBrush}" BorderThickness="1"
                 HorizontalAlignment="Center" VerticalAlignment="Center" Padding="28,24" RenderTransformOrigin="0.5,0.5">
             <Border.Effect>
                 <DropShadowEffect BlurRadius="40" ShadowDepth="8" Opacity="0.6" Color="#000000" />
@@ -362,7 +362,7 @@
             </Border.RenderTransform>
             <StackPanel>
                 <Grid>
-                    <TextBlock Text="Add a PC" FontFamily="{StaticResource DisplayFont}" FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" />
+                    <TextBlock Text="Add a PC" FontFamily="{StaticResource DisplayFont}" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" />
                     <Button Style="{StaticResource CaptionButton}" Content="&#xE8BB;" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-8,-12,0" Command="{Binding CloseAddCommand}" ToolTip="Close" />
                 </Grid>
 
@@ -403,10 +403,10 @@
                 <Border CornerRadius="10" Padding="12,8" Margin="0,14,0,0">
                     <Border.Style>
                         <Style TargetType="Border">
-                            <Setter Property="Background" Value="#14233A2C" />
+                            <Setter Property="Background" Value="{DynamicResource SuccessSoftBrush}" />
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding ConnectionProblem}" Value="True">
-                                    <Setter Property="Background" Value="#2B1420" />
+                                    <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
@@ -415,21 +415,21 @@
                         <Ellipse Width="8" Height="8" VerticalAlignment="Center" Margin="0,0,10,0">
                             <Ellipse.Style>
                                 <Style TargetType="Ellipse">
-                                    <Setter Property="Fill" Value="{StaticResource SuccessBrush}" />
+                                    <Setter Property="Fill" Value="{DynamicResource SuccessDotBrush}" />
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding ConnectionProblem}" Value="True">
-                                            <Setter Property="Fill" Value="{StaticResource DangerBrush}" />
+                                            <Setter Property="Fill" Value="{DynamicResource DangerBrush}" />
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
                             </Ellipse.Style>
                         </Ellipse>
-                        <TextBlock Text="{Binding ConnectionHint}" Style="{StaticResource Caption}" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" MaxWidth="460" />
+                        <TextBlock Text="{Binding ConnectionHint}" Style="{StaticResource Caption}" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" MaxWidth="460" />
                     </StackPanel>
                 </Border>
 
                 <!-- This PC's code -->
-                <Border CornerRadius="14" Background="{StaticResource NavyBrush}" BorderBrush="{StaticResource StrokeBrush}" BorderThickness="1" Padding="20,16" Margin="0,16,0,0">
+                <Border CornerRadius="14" Background="{DynamicResource WellBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" Padding="20,16" Margin="0,16,0,0">
                     <StackPanel>
                         <TextBlock Text="On the other PC, click an open spot and enter this code" Style="{StaticResource Caption}" />
                         <Grid Margin="0,10,0,0">
@@ -437,9 +437,9 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="{Binding MyCode}" FontFamily="Cascadia Mono, Consolas" FontSize="24" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding MyCode}" FontFamily="Cascadia Mono, Consolas" FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" />
                             <StackPanel Grid.Column="1" Orientation="Horizontal">
-                                <TextBlock Text="{Binding CopiedNotice}" Style="{StaticResource Caption}" Foreground="{StaticResource SuccessBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                <TextBlock Text="{Binding CopiedNotice}" Style="{StaticResource Caption}" Foreground="{DynamicResource SuccessBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
                                 <Button Style="{StaticResource SubtleButton}" Command="{Binding CopyKeyCommand}" ToolTip="Copy code">
                                     <TextBlock Text="&#xE8C8;" FontFamily="{StaticResource IconFont}" FontSize="14" />
                                 </Button>
@@ -454,9 +454,9 @@
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <Border Height="1" Background="{StaticResource StrokeBrush}" VerticalAlignment="Center" />
+                    <Border Height="1" Background="{DynamicResource StrokeBrush}" VerticalAlignment="Center" />
                     <TextBlock Grid.Column="1" Text="or" Style="{StaticResource Caption}" Margin="12,0" />
-                    <Border Grid.Column="2" Height="1" Background="{StaticResource StrokeBrush}" VerticalAlignment="Center" />
+                    <Border Grid.Column="2" Height="1" Background="{DynamicResource StrokeBrush}" VerticalAlignment="Center" />
                 </Grid>
 
                 <!-- The other PC's code -->
@@ -470,7 +470,7 @@
                              Text="{Binding EnteredCode, UpdateSourceTrigger=PropertyChanged}" />
                     <Button Grid.Column="1" Style="{StaticResource PrimaryButton}" Content="Connect" Margin="10,0,0,0" Command="{Binding ConnectCodeCommand}" IsDefault="True" />
                 </Grid>
-                <TextBlock Text="{Binding AddError}" Style="{StaticResource Caption}" Foreground="{StaticResource DangerBrush}" Margin="0,8,0,0" />
+                <TextBlock Text="{Binding AddError}" Style="{StaticResource Caption}" Foreground="{DynamicResource DangerBrush}" Margin="0,8,0,0" />
                 <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
                     <StackPanel.Style>
                         <Style TargetType="StackPanel">
@@ -483,16 +483,16 @@
                         </Style>
                     </StackPanel.Style>
                     <Grid Width="10" Height="10" VerticalAlignment="Center" Margin="0,0,10,0">
-                        <Ellipse x:Name="SearchHalo" Fill="{StaticResource WarningBrush}" RenderTransformOrigin="0.5,0.5">
+                        <Ellipse x:Name="SearchHalo" Fill="{DynamicResource WarningDotBrush}" RenderTransformOrigin="0.5,0.5">
                             <Ellipse.RenderTransform>
                                 <ScaleTransform x:Name="SearchHaloScale" />
                             </Ellipse.RenderTransform>
                         </Ellipse>
-                        <Ellipse Fill="{StaticResource WarningBrush}" />
+                        <Ellipse Fill="{DynamicResource WarningDotBrush}" />
                     </Grid>
                     <TextBlock Text="{Binding AddStatus}" Style="{StaticResource Body}" FontSize="13.5" VerticalAlignment="Center" />
                 </StackPanel>
-                <TextBlock Style="{StaticResource Caption}" Foreground="{StaticResource TextMutedBrush}" Margin="0,14,0,0"
+                <TextBlock Style="{StaticResource Caption}" Foreground="{DynamicResource TextMutedBrush}" Margin="0,14,0,0"
                            Text="Both PCs end up with the same code. They find each other on any network and appear in your layout by themselves." />
             </StackPanel>
         </Border>

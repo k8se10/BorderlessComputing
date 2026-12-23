@@ -92,6 +92,12 @@ namespace Microsoft.PowerToys.Settings.UI.Library
         [JsonConverter(typeof(BoolPropertyJsonConverter))]
         public bool SwitchGlow { get; set; }
 
+        // Borderless Computing: the window's look: 0 same as Windows, 1 dark, 2 light; and its tint, 0 clear to 100 solid
+        // (this PC only).
+        public int Theme { get; set; }
+
+        public int GlassTint { get; set; } = 55;
+
         // Borderless Computing: layout by monitors: "revision;name|x|y;..." (see ScreenLayout).
         public string ScreenLayout { get; set; } = string.Empty;
 

@@ -1122,6 +1122,66 @@ namespace MouseWithoutBorders.Class
             }
         }
 
+        // Borderless Computing: the window's colours (UI's AppTheme). This PC only, never synced.
+        internal int Theme
+        {
+            get
+            {
+                lock (_loadingSettingsLock)
+                {
+                    return _properties.Theme;
+                }
+            }
+
+            set
+            {
+                lock (_loadingSettingsLock)
+                {
+                    if (_properties.Theme == value)
+                    {
+                        return;
+                    }
+
+                    _properties.Theme = value;
+                }
+
+                if (!PauseInstantSaving)
+                {
+                    SaveSettings();
+                }
+            }
+        }
+
+        // Borderless Computing: how much of its own colour the window keeps over the glass, 0 to 100. This PC only, never synced.
+        internal int GlassTint
+        {
+            get
+            {
+                lock (_loadingSettingsLock)
+                {
+                    return _properties.GlassTint;
+                }
+            }
+
+            set
+            {
+                lock (_loadingSettingsLock)
+                {
+                    if (_properties.GlassTint == value)
+                    {
+                        return;
+                    }
+
+                    _properties.GlassTint = value;
+                }
+
+                if (!PauseInstantSaving)
+                {
+                    SaveSettings();
+                }
+            }
+        }
+
         // Borderless Computing: see SecureDesktopClient.
         internal bool SecureDesktopControl
         {

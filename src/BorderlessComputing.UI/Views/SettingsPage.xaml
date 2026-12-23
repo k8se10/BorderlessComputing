@@ -11,7 +11,7 @@
             <Border Style="{StaticResource StaticCard}" Padding="8">
                 <StackPanel>
                     <c:SettingRow Glyph="&#xE962;" Title="Switch PCs at screen edges" Description="When moving the pointer past an edge takes you to the next PC.">
-                        <Border Background="{StaticResource NavyBrush}" CornerRadius="10" Padding="3" BorderBrush="{StaticResource StrokeBrush}" BorderThickness="1">
+                        <Border Background="{DynamicResource WellBrush}" CornerRadius="10" Padding="3" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1">
                             <StackPanel Orientation="Horizontal">
                                 <RadioButton Style="{StaticResource Segment}" GroupName="Edge" IsChecked="{Binding EdgeAlways}" Content="Always" />
                                 <RadioButton Style="{StaticResource Segment}" GroupName="Edge" IsChecked="{Binding EdgeCtrl}" Content="Hold Ctrl" />
@@ -29,7 +29,7 @@
                     <c:SettingRow Glyph="&#xE72E;" Title="Control UAC prompts and the lock screen" Description="Other PCs can click and type into UAC prompts and the lock screen on this PC, and sign in to it after a restart, like Mouse Without Borders' service mode. Paired PCs, and any program on this PC that can read your pairing code, could also approve UAC prompts. This PC only.">
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding SecureDesktopControl}" />
                     </c:SettingRow>
-                    <TextBlock Text="{Binding SecureDesktopProblem}" TextWrapping="Wrap" Margin="56,0,16,10" Foreground="{StaticResource WarningBrush}">
+                    <TextBlock Text="{Binding SecureDesktopProblem}" TextWrapping="Wrap" Margin="56,0,16,10" Foreground="{DynamicResource WarningBrush}">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock" BasedOn="{StaticResource Caption}">
                                 <Setter Property="Visibility" Value="Collapsed" />
@@ -41,7 +41,7 @@
                             </Style>
                         </TextBlock.Style>
                     </TextBlock>
-                    <c:SettingRow Glyph="&#xE8EE;" Title="Wrap around" Description="Going past the last PC brings you back to the first. Only with the left/right layout, used for PCs on older versions; the screen arrangement connects only touching screens.">
+                    <c:SettingRow Glyph="&#xE8EE;" Title="Wrap around" Description="Going past the outermost screen brings you to the screen at the far side of your arrangement: left and right, top and bottom.">
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding WrapMouse}" />
                     </c:SettingRow>
                     <c:SettingRow Glyph="&#xE740;" Title="Don't switch at corners" Description="Avoids accidental switches when reaching for corner buttons.">
@@ -62,7 +62,7 @@
                     <c:SettingRow Glyph="&#xE7FC;" Title="Share controllers" Description="Controllers follow you: plugged into one PC, they work on whichever PC you're on. Games on the other PCs see a standard Xbox controller, with rumble. Xbox-style controllers only; wheels and pedals aren't supported yet.">
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShareControllers}" />
                     </c:SettingRow>
-                    <TextBlock Text="{Binding ControllersProblem}" TextWrapping="Wrap" Margin="56,0,16,10" Foreground="{StaticResource WarningBrush}">
+                    <TextBlock Text="{Binding ControllersProblem}" TextWrapping="Wrap" Margin="56,0,16,10" Foreground="{DynamicResource WarningBrush}">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock" BasedOn="{StaticResource Caption}">
                                 <Setter Property="Visibility" Value="Collapsed" />
@@ -113,6 +113,27 @@
                 </StackPanel>
             </Border>
 
+            <TextBlock Text="Appearance (this PC only)" Style="{StaticResource SectionTitle}" Margin="4,26,0,10" />
+            <Border Style="{StaticResource StaticCard}" Padding="8">
+                <StackPanel>
+                    <c:SettingRow Glyph="&#xE790;" Title="Theme" Description="Windows follows the app mode in Windows' own settings.">
+                        <Border Background="{DynamicResource WellBrush}" CornerRadius="10" Padding="3" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton Style="{StaticResource Segment}" GroupName="Theme" IsChecked="{Binding ThemeWindows}" Content="Windows" />
+                                <RadioButton Style="{StaticResource Segment}" GroupName="Theme" IsChecked="{Binding ThemeDark}" Content="Dark" />
+                                <RadioButton Style="{StaticResource Segment}" GroupName="Theme" IsChecked="{Binding ThemeLight}" Content="Light" />
+                            </StackPanel>
+                        </Border>
+                    </c:SettingRow>
+                    <c:SettingRow Glyph="&#xE771;" Title="Glass tint" Description="Lower lets more of what's behind the window through. Solid while transparency effects are off in Windows.">
+                        <StackPanel Orientation="Horizontal">
+                            <Slider Style="{StaticResource GlassSlider}" Width="180" Minimum="0" Maximum="100" SmallChange="1" LargeChange="10" IsMoveToPointEnabled="True" IsSnapToTickEnabled="True" TickFrequency="1" Value="{Binding GlassTint}" AutomationProperties.Name="Glass tint" />
+                            <TextBlock Text="{Binding GlassTintText}" Style="{StaticResource Body}" FontSize="13" Width="46" TextAlignment="Right" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </c:SettingRow>
+                </StackPanel>
+            </Border>
+
             <TextBlock Text="Sound and motion (this PC only)" Style="{StaticResource SectionTitle}" Margin="4,26,0,10" />
             <Border Style="{StaticResource StaticCard}" Padding="8">
                 <StackPanel>
@@ -136,8 +157,8 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="{Binding Action}" Style="{StaticResource Body}" VerticalAlignment="Center" />
-                                <Border Grid.Column="1" CornerRadius="7" Background="{StaticResource NavyBrush}" BorderBrush="{StaticResource StrokeBrush}" BorderThickness="1" Padding="10,4">
-                                    <TextBlock Text="{Binding Keys}" FontFamily="Cascadia Mono, Consolas" FontSize="12.5" Foreground="{StaticResource OrangeBrush}" />
+                                <Border Grid.Column="1" CornerRadius="7" Background="{DynamicResource WellBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" Padding="10,4">
+                                    <TextBlock Text="{Binding Keys}" FontFamily="Cascadia Mono, Consolas" FontSize="12.5" Foreground="{DynamicResource OrangeBrush}" />
                                 </Border>
                             </Grid>
                         </DataTemplate>

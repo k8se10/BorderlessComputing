@@ -2,6 +2,7 @@
 // Licensed under the MIT license. See the LICENSE file in the project root.
 
 using System.Collections.ObjectModel;
+using System.Windows.Threading;
 using BorderlessComputing.UI.Engine;
 
 namespace BorderlessComputing.UI.ViewModels;
@@ -13,7 +14,15 @@ public sealed class SettingsViewModel : ObservableObject
     private EngineOptions options = new();
     private bool updating;
 
-    public SettingsViewModel(IEngine engine) => this.engine = engine;
+    // A dragged slider changes many times a second: show each step at once, save when it rests.
+    private readonly DispatcherTimer saveSoon;
+
+    public SettingsViewModel(IEngine engine)
+    {
+        this.engine = engine;
+        saveSoon = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
+        saveSoon.Tick += (_, _) => Flush();
+    }
 
     public ObservableCollection<Shortcut> Shortcuts { get; } = [];
 
@@ -83,6 +92,45 @@ public sealed class SettingsViewModel : ObservableObject
         set => Apply(options with { SwitchGlow = value });
     }
 
+    public AppTheme Theme => options.Theme;
+
+    public bool ThemeWindows
+    {
+        get => options.Theme == AppTheme.Windows;
+        set => SetTheme(value, AppTheme.Windows);
+    }
+
+    public bool ThemeDark
+    {
+        get => options.Theme == AppTheme.Dark;
+        set => SetTheme(value, AppTheme.Dark);
+    }
+
+    public bool ThemeLight
+    {
+        get => options.Theme == AppTheme.Light;
+        set => SetTheme(value, AppTheme.Light);
+    }
+
+    public int GlassTint
+    {
+        get => options.GlassTint;
+        set
+        {
+            if (updating || value == options.GlassTint)
+            {
+                return;
+            }
+
+            options = options with { GlassTint = value };
+            OnPropertyChanged(string.Empty);
+            saveSoon.Stop();
+            saveSoon.Start();
+        }
+    }
+
+    public string GlassTintText => options.GlassTint >= 100 ? "Solid" : $"{options.GlassTint}%";
+
     public bool SecureDesktopControl
     {
         get => options.SecureDesktopControl;
@@ -147,7 +195,7 @@ public sealed class SettingsViewModel : ObservableObject
 
     public void Update(EngineSnapshot snapshot)
     {
-        if (snapshot.Options == options)
+        if (saveSoon.IsEnabled || snapshot.Options == options)
         {
             return;
         }
@@ -172,6 +220,24 @@ public sealed class SettingsViewModel : ObservableObject
         }
     }
 
+    /// <summary>Saves a change that's still waiting.</summary>
+    public void Flush()
+    {
+        if (saveSoon.IsEnabled)
+        {
+            saveSoon.Stop();
+            engine.SetOptions(options);
+        }
+    }
+
+    private void SetTheme(bool selected, AppTheme theme)
+    {
+        if (selected)
+        {
+            Apply(options with { Theme = theme });
+        }
+    }
+
     private void SetEdge(bool selected, EdgeSwitching mode)
     {
         if (selected)
@@ -187,6 +253,7 @@ public sealed class SettingsViewModel : ObservableObject
             return;
         }
 
+        saveSoon.Stop(); // This save includes any change that was waiting.
         options = changed;
         OnPropertyChanged(string.Empty);
         engine.SetOptions(changed);

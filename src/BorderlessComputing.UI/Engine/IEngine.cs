@@ -21,6 +21,15 @@ public enum EdgeSwitching
     WithShift = 3,
 }
 
+/// <summary>The window's colours.</summary>
+public enum AppTheme
+{
+    /// <summary>Same as Windows' app mode.</summary>
+    Windows = 0,
+    Dark = 1,
+    Light = 2,
+}
+
 /// <summary>One monitor of a PC, in that PC's own desktop pixels.</summary>
 public sealed record ScreenInfo(int Left, int Top, int Width, int Height, bool Primary);
 
@@ -73,6 +82,12 @@ public sealed record EngineOptions
 
     /// <summary>A brief glow where the pointer arrives when you switch to this PC. This PC only.</summary>
     public bool SwitchGlow { get; init; } = true;
+
+    /// <summary>Dark, light or the same as Windows. This PC only.</summary>
+    public AppTheme Theme { get; init; }
+
+    /// <summary>How much of the window's own colour lies over the glass: 0 is the clearest, 100 is solid. This PC only.</summary>
+    public int GlassTint { get; init; } = 55;
 
     public bool SameSubnetOnly { get; init; }
 

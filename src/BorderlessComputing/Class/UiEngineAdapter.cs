@@ -143,6 +143,8 @@ namespace MouseWithoutBorders.Class
             Setting.Values.SecureDesktopControl = o.SecureDesktopControl;
             Setting.Values.PlaySounds = o.PlaySounds;
             Setting.Values.SwitchGlow = o.SwitchGlow;
+            Setting.Values.Theme = (int)o.Theme;
+            Setting.Values.GlassTint = o.GlassTint;
             if (Setting.Values.ShareControllers != o.ShareControllers)
             {
                 Setting.Values.ShareControllers = o.ShareControllers;
@@ -333,6 +335,8 @@ namespace MouseWithoutBorders.Class
                 SecureDesktopControl = s.SecureDesktopControl,
                 PlaySounds = s.PlaySounds,
                 SwitchGlow = s.SwitchGlow,
+                Theme = s.Theme is >= 0 and <= 2 ? (AppTheme)s.Theme : AppTheme.Windows,
+                GlassTint = Math.Clamp(s.GlassTint, 0, 100),
                 SecureDesktopProblem = s.SecureDesktopControl ? SecureDesktopClient.Problem : null,
                 ControllersProblem = s.ShareControllers ? GamepadShare.Problem : null,
                 ShareClipboard = s.ShareClipboard,

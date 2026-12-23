@@ -27,7 +27,8 @@ Strict NATs on both sides can't punch through yet. Relaying through another of y
 | `src/BorderlessComputing.P2P` | Peer-to-peer transport: rendezvous client, NAT traversal, QUIC tunnel |
 | `src/BorderlessComputing.P2P.Tests` | Transport tests (unit, loopback QUIC, end-to-end through a relay) |
 | `src/BorderlessComputing.UI` | The app's interface (WPF, brand theme). Talks to the engine through `IEngine` |
-| `src/BorderlessComputing.UI.Preview` | Runs the interface with sample data, or renders each page to PNG (`--render <folder>`) |
+| `src/BorderlessComputing.Tests` | Tests of the mouse capture, packet merging and wrap-around logic |
+| `src/BorderlessComputing.UI.Preview` | Runs the interface with sample data, or renders each page to PNG (`--render <folder> [--light] [--tint 0-100]`, over a stand-in for the desktop) |
 | `src/BorderlessComputing.SimPeer` | Test tool: a simulated second PC for testing the real app on one machine |
 | `src/BorderlessComputing.SecureDesktop` | Secure Desktop service, helper and sign-in agent: lets other PCs answer UAC prompts and the lock screen, and sign in while nobody is signed in (LocalSystem, Program Files) |
 | `src/BorderlessComputing.SecureDesktop.Tests` | Tests for the sign-in agent, including over real connections |
@@ -87,7 +88,7 @@ artifacts\bin\Debug\BorderlessComputing.SimPeer.exe --relay http://localhost:878
 
 `./build-release.ps1` publishes the app self-contained for win-x64 (file version 0.5.5.<commit count>), the
 Secure Desktop service as a single file, builds the app MSI (WiX 5, per user, starts with Windows), the Secure
-Desktop MSI (per machine) and the setup bundle, downloads and verifies (pinned SHA-256) the ViGEmBus and HidHide
+Desktop MSI (per machine) and the setup bundle, downloads and verifies (pinned SHA-256) the ViGEmBus, HidHide and FakerInput
 installers with `gh`, and writes the one released file, `setup.exe`, plus `SHA256SUMS.txt` into `artifacts\release\`.
 The inner MSIs go to `artifacts\installer\` for local testing; they aren't released. Rebuilt setups
 with an unchanged version replace older files thanks to the per-commit file version. The relay is deployed with

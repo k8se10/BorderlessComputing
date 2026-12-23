@@ -30,6 +30,7 @@ public sealed class MainViewModel : ObservableObject
     private object currentPage;
     private int selectedIndex;
     private string statusText = string.Empty;
+    private string thisMachine = string.Empty;
     private bool allConnected;
     private string statusDetail = "Peer-to-peer";
 
@@ -84,6 +85,13 @@ public sealed class MainViewModel : ObservableObject
         }
     }
 
+    /// <summary>This PC's name, for the title bar.</summary>
+    public string ThisMachine
+    {
+        get => thisMachine;
+        private set => Set(ref thisMachine, value);
+    }
+
     public string StatusText
     {
         get => statusText;
@@ -103,7 +111,11 @@ public sealed class MainViewModel : ObservableObject
         private set => Set(ref allConnected, value);
     }
 
-    public void Stop() => timer.Stop();
+    public void Stop()
+    {
+        timer.Stop();
+        Settings.Flush();
+    }
 
     /// <summary>v0.5.4: the window's click and toggle sounds.</summary>
     public void PlaySound(UiSound sound) => engine.PlaySound(sound);
@@ -134,6 +146,7 @@ public sealed class MainViewModel : ObservableObject
             return;
         }
 
+        ThisMachine = snapshot.ThisMachine;
         Devices.Update(snapshot);
         Connection.Update(snapshot);
         Settings.Update(snapshot);

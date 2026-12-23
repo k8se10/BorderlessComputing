@@ -18,8 +18,8 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <Border Width="44" Height="44" CornerRadius="12" Background="{StaticResource BrandGradient}" HorizontalAlignment="Left">
-                                <TextBlock Text="&#xE774;" FontFamily="{StaticResource IconFont}" FontSize="20" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <Border Width="44" Height="44" CornerRadius="12" Background="{DynamicResource BrandGradient}" HorizontalAlignment="Left">
+                                <TextBlock Text="&#xE774;" FontFamily="{StaticResource IconFont}" FontSize="20" Foreground="{DynamicResource OnAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock Text="Connect over the internet" Style="{StaticResource Body}" FontSize="15.5" FontWeight="SemiBold" />
@@ -52,10 +52,10 @@
                                     <Ellipse x:Name="RelayDot" Width="8" Height="8" Margin="0,0,8,0" VerticalAlignment="Center">
                                         <Ellipse.Style>
                                             <Style TargetType="Ellipse">
-                                                <Setter Property="Fill" Value="{StaticResource WarningBrush}" />
+                                                <Setter Property="Fill" Value="{DynamicResource WarningDotBrush}" />
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding RelayConnected}" Value="True">
-                                                        <Setter Property="Fill" Value="{StaticResource SuccessBrush}" />
+                                                        <Setter Property="Fill" Value="{DynamicResource SuccessDotBrush}" />
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
@@ -82,7 +82,7 @@
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Text="&#xE7F4;" FontFamily="{StaticResource IconFont}" FontSize="20" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                                        <TextBlock Text="&#xE7F4;" FontFamily="{StaticResource IconFont}" FontSize="20" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
                                         <StackPanel Grid.Column="1">
                                             <TextBlock Text="{Binding Name}" Style="{StaticResource Body}" FontWeight="SemiBold" />
                                             <TextBlock Text="{Binding Path}" Style="{StaticResource Caption}" />
@@ -90,10 +90,10 @@
                                         <Border Grid.Column="2" CornerRadius="9" Padding="10,3" VerticalAlignment="Center">
                                             <Border.Style>
                                                 <Style TargetType="Border">
-                                                    <Setter Property="Background" Value="#3A2E12" />
+                                                    <Setter Property="Background" Value="{DynamicResource WarningSoftBrush}" />
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding Up}" Value="True">
-                                                            <Setter Property="Background" Value="#123A2C" />
+                                                            <Setter Property="Background" Value="{DynamicResource SuccessSoftBrush}" />
                                                         </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
@@ -102,11 +102,11 @@
                                                 <TextBlock.Style>
                                                     <Style TargetType="TextBlock">
                                                         <Setter Property="Text" Value="Linking" />
-                                                        <Setter Property="Foreground" Value="{StaticResource WarningBrush}" />
+                                                        <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding Up}" Value="True">
                                                                 <Setter Property="Text" Value="Linked" />
-                                                                <Setter Property="Foreground" Value="{StaticResource SuccessBrush}" />
+                                                                <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
@@ -146,8 +146,8 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <Border CornerRadius="10" Background="{StaticResource NavyBrush}" BorderBrush="{StaticResource StrokeBrush}" BorderThickness="1" Padding="16,11">
-                                <TextBlock Text="{Binding KeyText}" FontFamily="Cascadia Mono, Consolas" FontSize="16" Foreground="{StaticResource TextBrush}" />
+                            <Border CornerRadius="10" Background="{DynamicResource WellBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" Padding="16,11">
+                                <TextBlock Text="{Binding KeyText}" FontFamily="Cascadia Mono, Consolas" FontSize="16" Foreground="{DynamicResource TextBrush}" />
                             </Border>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="10,0,0,0">
                                 <Button Style="{StaticResource SubtleButton}" Command="{Binding ToggleRevealCommand}" ToolTip="Show or hide the code">
@@ -168,8 +168,8 @@
                             <TextBox Style="{StaticResource Field}" FontFamily="Cascadia Mono, Consolas" Text="{Binding EnteredKey, UpdateSourceTrigger=PropertyChanged}" />
                             <Button Grid.Column="1" Style="{StaticResource PrimaryButton}" Content="Use this code" Margin="10,0,0,0" Command="{Binding UseKeyCommand}" />
                         </Grid>
-                        <TextBlock Text="{Binding KeyError}" Style="{StaticResource Caption}" Foreground="{StaticResource DangerBrush}" Margin="0,6,0,0" />
-                        <Border CornerRadius="10" Background="#2B1420" BorderBrush="#6B2A3E" BorderThickness="1" Padding="16,12" Margin="0,14,0,0"
+                        <TextBlock Text="{Binding KeyError}" Style="{StaticResource Caption}" Foreground="{DynamicResource DangerBrush}" Margin="0,6,0,0" />
+                        <Border CornerRadius="10" Background="{DynamicResource DangerSoftBrush}" BorderBrush="{DynamicResource DangerStrokeBrush}" BorderThickness="1" Padding="16,12" Margin="0,14,0,0"
                                 Visibility="{Binding ConfirmingNewKey, Converter={StaticResource Visible}}">
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -189,7 +189,7 @@
         </ScrollViewer>
 
         <!-- Toast -->
-        <Border CornerRadius="12" Background="{StaticResource SurfaceRaisedBrush}" BorderBrush="{StaticResource PurpleBrush}" BorderThickness="1" Padding="16,10"
+        <Border CornerRadius="12" Background="{DynamicResource DialogBrush}" BorderBrush="{DynamicResource PurpleBrush}" BorderThickness="1" Padding="16,10"
                 HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,24">
             <Border.Style>
                 <Style TargetType="Border">

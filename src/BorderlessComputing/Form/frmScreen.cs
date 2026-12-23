@@ -77,6 +77,7 @@ namespace MouseWithoutBorders
 
             // Borderless Computing: dark brand styling for the tray menu.
             MainMenu.Renderer = new BrandMenuRenderer();
+            MainMenu.Opening += (_, _) => BrandMenuRenderer.Refresh();
             MainMenu.Font = new System.Drawing.Font("Segoe UI", 9.5f);
             Text = Setting.Values.MyID;
             NotifyIcon.BalloonTipText = Application.ProductName;
