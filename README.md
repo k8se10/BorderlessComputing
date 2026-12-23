@@ -25,7 +25,7 @@ https://github.com/user-attachments/assets/9ef4293a-ce06-4935-82f3-9a4556072658
 
 ## Get started
 
-1. **Install** the latest `BorderlessComputing-…-x64-setup.exe` from [Releases](https://github.com/k8se10/BorderlessComputing/releases) on each PC. It includes everything: the app, the Secure Desktop service for UAC prompts and the lock screen, and ViGEmBus and HidHide for controller sharing. It asks for administrator rights once. The app itself installs for your user and starts with Windows. The beta isn't code-signed yet, so SmartScreen may ask you to confirm: **More info**, then **Run anyway**.
+1. **Install** the latest `BorderlessComputing-…-x64-setup.exe` from [Releases](https://github.com/k8se10/BorderlessComputing/releases) on each PC. It includes everything: the app, the Secure Desktop service for UAC prompts, the lock screen and signing in after a restart, and ViGEmBus and HidHide for controller sharing. It asks for administrator rights once. The app itself installs for your user and starts with Windows. The beta isn't code-signed yet, so SmartScreen may ask you to confirm: **More info**, then **Run anyway**.
 2. **Add a PC:** click an open spot on the **Devices** page. Enter that PC's code here, or this PC's code there. PCs with the same code find each other on any network and appear by themselves.
 3. **Arrange** the other PCs' screens around yours under **Screen arrangement** (it works like Windows' Display settings and never changes them), then push the mouse past a screen edge.
 

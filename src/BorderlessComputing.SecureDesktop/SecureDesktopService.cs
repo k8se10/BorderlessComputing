@@ -10,19 +10,26 @@ using System.ServiceProcess;
 namespace BorderlessComputing.SecureDesktop
 {
     /// <summary>
-    /// LocalSystem service. Its only job: when the signed-in user's Borderless Computing asks (a UAC prompt or the lock
-    /// screen is showing), start the helper on that session's secure desktop. Requests are only accepted from processes
-    /// in the active console session, never over the network.
+    /// LocalSystem service with two jobs. When the signed-in user's Borderless Computing asks (a UAC prompt or the lock
+    /// screen is showing), it starts the helper on that session's secure desktop. While nobody is signed in, it runs the
+    /// sign-in agent there (see <see cref="SignInSupervisor"/>). The service itself never uses the network; requests are
+    /// only accepted from processes in the active console session.
     /// </summary>
     internal sealed class SecureDesktopService : ServiceBase
     {
         private readonly CancellationTokenSource stop = new();
+        private readonly ProfileStore store = ProfileStore.ForThisPC();
+        private readonly SignInSupervisor signIn;
         private Thread worker;
+        private Thread supervisor;
 
         public SecureDesktopService()
         {
             ServiceName = SecureDesktopProtocol.ServiceName;
             CanStop = true;
+            CanShutdown = true;
+            CanHandleSessionChangeEvent = true;
+            signIn = new SignInSupervisor(store, stop.Token);
         }
 
         protected override void OnStart(string[] args)
@@ -30,12 +37,19 @@ namespace BorderlessComputing.SecureDesktop
             Log.Write("Service started.");
             worker = new Thread(Listen) { IsBackground = true, Name = "control pipe" };
             worker.Start();
+            supervisor = new Thread(signIn.Loop) { IsBackground = true, Name = "sign-in" };
+            supervisor.Start();
         }
+
+        protected override void OnSessionChange(SessionChangeDescription change) => signIn.Wake();
+
+        protected override void OnShutdown() => OnStop();
 
         protected override void OnStop()
         {
             stop.Cancel();
             worker?.Join(3000);
+            supervisor?.Join(10_000);
             Log.Write("Service stopped.");
         }
 
@@ -50,9 +64,13 @@ namespace BorderlessComputing.SecureDesktop
                     pipe.WaitForConnectionAsync(stop.Token).GetAwaiter().GetResult();
                     Handle(pipe);
                 }
-                catch (OperationCanceledException)
+                catch (OperationCanceledException) when (stop.IsCancellationRequested)
                 {
                     return;
+                }
+                catch (Exception e) when (e is OperationCanceledException or EndOfStreamException)
+                {
+                    // the client gave up or sent too little; serve the next one
                 }
                 catch (Exception e)
                 {
@@ -62,12 +80,15 @@ namespace BorderlessComputing.SecureDesktop
             }
         }
 
-        private static void Handle(NamedPipeServerStream pipe)
+        private void Handle(NamedPipeServerStream pipe)
         {
-            int command = pipe.ReadByte();
+            // Requests are answered one at a time, so a client that connects and says nothing mustn't hold up the rest.
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(stop.Token);
+            timeout.CancelAfter(3000);
+            int command = Read(pipe, 1, timeout.Token)[0];
             int session = Native.SessionOfPipeClient(pipe.SafePipeHandle);
             int console = Native.ActiveConsoleSession;
-            if ((command != SecureDesktopProtocol.StartHelper && command != SecureDesktopProtocol.SendSas) || session < 0 || session != console)
+            if ((command != SecureDesktopProtocol.StartHelper && command != SecureDesktopProtocol.SendSas && command != SecureDesktopProtocol.SetProfile) || session < 0 || session != console)
             {
                 Log.Write($"Refused a request (command {command}, session {session}, console {console}).");
                 pipe.WriteByte(0);
@@ -93,6 +114,12 @@ namespace BorderlessComputing.SecureDesktop
                 return;
             }
 
+            if (command == SecureDesktopProtocol.SetProfile)
+            {
+                pipe.WriteByte(SetProfile(pipe, timeout.Token) ? (byte)1 : (byte)0);
+                return;
+            }
+
             bool ok = HelperRunning(session) || StartHelper(session);
             pipe.WriteByte(ok ? (byte)1 : (byte)0);
         }
@@ -103,10 +130,49 @@ namespace BorderlessComputing.SecureDesktop
             return key?.GetValue("SoftwareSASGeneration") is int v ? v : -1;
         }
 
-        private static bool HelperRunning(int session)
+        private static byte[] Read(NamedPipeServerStream pipe, int count, CancellationToken cancel)
+        {
+            var buffer = new byte[count];
+            pipe.ReadExactlyAsync(buffer, cancel).AsTask().GetAwaiter().GetResult();
+            return buffer;
+        }
+
+        /// <summary>The app's pairing code, layout or switch changed. Checked before it's stored; never logged.</summary>
+        private bool SetProfile(NamedPipeServerStream pipe, CancellationToken cancel)
+        {
+            int length = BitConverter.ToInt32(Read(pipe, 4, cancel));
+            if (length is <= 0 or > SignInProfile.MaxBytes)
+            {
+                Log.Write("Sign-in: refused a profile (bad size).");
+                return false;
+            }
+
+            SignInProfile profile = SignInProfile.Parse(Read(pipe, length, cancel), out string problem);
+            if (profile == null)
+            {
+                Log.Write($"Sign-in: refused a profile ({problem}).");
+                return false;
+            }
+
+            if (profile.Enabled)
+            {
+                store.Save(profile);
+                Log.Write("Sign-in: profile updated.");
+            }
+            else
+            {
+                store.Delete();
+                Log.Write("Sign-in: turned off; stored profile deleted.");
+            }
+
+            signIn.Wake();
+            return true;
+        }
+
+        private bool HelperRunning(int session)
         {
             string name = Path.GetFileNameWithoutExtension(Environment.ProcessPath);
-            return Process.GetProcessesByName(name).Any(p => p.SessionId == session && p.Id != Environment.ProcessId);
+            return Process.GetProcessesByName(name).Any(p => p.SessionId == session && p.Id != Environment.ProcessId && p.Id != signIn.AgentPid);
         }
 
         private static bool StartHelper(int session)
@@ -119,7 +185,7 @@ namespace BorderlessComputing.SecureDesktop
             }
 
             string command = $"\"{Environment.ProcessPath}\" --helper {session} {sid}";
-            bool started = Native.StartAsSystemOnDesktop(command, "winlogon", session);
+            bool started = Native.StartAsSystemOnDesktop(command, "winlogon", session, out _);
             Log.Write(started ? $"Helper started on the secure desktop of session {session}." : $"Couldn't start the helper in session {session}.");
             return started;
         }

@@ -12,4 +12,7 @@
     <SuppressIces>ICE61</SuppressIces>
     <OutputPath>$(MSBuildThisFileDirectory)..\..\artifacts\installer-parts\</OutputPath>
   </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="WixToolset.Firewall.wixext" Version="5.0.2" />
+  </ItemGroup>
 </Project>

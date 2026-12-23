@@ -29,7 +29,8 @@ Strict NATs on both sides can't punch through yet. Relaying through another of y
 | `src/BorderlessComputing.UI` | The app's interface (WPF, brand theme). Talks to the engine through `IEngine` |
 | `src/BorderlessComputing.UI.Preview` | Runs the interface with sample data, or renders each page to PNG (`--render <folder>`) |
 | `src/BorderlessComputing.SimPeer` | Test tool: a simulated second PC for testing the real app on one machine |
-| `src/BorderlessComputing.SecureDesktop` | Secure Desktop service and helper: lets other PCs answer UAC prompts and the lock screen (LocalSystem, Program Files) |
+| `src/BorderlessComputing.SecureDesktop` | Secure Desktop service, helper and sign-in agent: lets other PCs answer UAC prompts and the lock screen, and sign in while nobody is signed in (LocalSystem, Program Files) |
+| `src/BorderlessComputing.SecureDesktop.Tests` | Tests for the sign-in agent, including over real connections |
 | `src/BorderlessComputing.Service` | Upstream's service, forked but unused (replaced by SecureDesktop) |
 | `installer/` | WiX 5: the app MSI (per user), `SecureDesktop/` (per machine), `Bundle/` (the setup program with the prerequisites) |
 | `src/Compat` | The few PowerToys pieces MWB needed, vendored or stubbed |
@@ -61,6 +62,7 @@ directly and are added to the layout by themselves. Requires Windows 11 (.NET's 
 
 ```powershell
 dotnet test src/BorderlessComputing.P2P.Tests -c Debug -p:Platform=x64
+dotnet test src/BorderlessComputing.SecureDesktop.Tests -c Debug -p:Platform=x64
 # The end-to-end test needs a running relay, e.g. "npx cf dev --port 8787" in relay/:
 $env:BC_TEST_RELAY_URL = "http://localhost:8787"; dotnet test src/BorderlessComputing.P2P.Tests -c Debug -p:Platform=x64
 ```

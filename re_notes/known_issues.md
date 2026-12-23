@@ -23,6 +23,7 @@
 | #19 | Windows 10: no internet links | Deferred |
 | #20 | "Engine not ready" after an upgrade | Resolved |
 | #21 | Settings reset to defaults | Resolved |
+| #22 | No control at the sign-in screen after a boot | Partially Resolved |
 
 ---
 
@@ -31,6 +32,8 @@
 **Status:** Resolved
 
 **Resolved in v0.5.3 by replacement:** the much smaller Secure Desktop service (`src/BorderlessComputing.SecureDesktop`, issue #12) handles UAC prompts and the lock screen; it only injects input on the secure desktop instead of running the whole app as SYSTEM. The forked `src/BorderlessComputing.Service` stays unused.
+
+**Gap found (2026-12-23):** that replacement only covered a session with someone signed in. The sign-in screen after a boot is issue #22.
 
 **History:** `src/BorderlessComputing.Service` (forked MWB service, used for the logon and secure desktop) was copied without a project file and never built; `UseService` mode fell back to normal mode, as upstream does when the service is missing.
 
@@ -235,3 +238,30 @@ Ctrl+Alt+Del is Windows' secure attention sequence. No app can intercept it, so 
 **Fix (v0.5.4):** saves write a temporary file and move it over `settings.json`, so readers see the old or the new file, never half of one. A parse failure is retried 5 times, and a file that's really broken is copied to `settings.json.broken-<time>` before defaults are written. Verified on the dev PC that an upgrade keeps every setting and leaves no temporary files.
 
 **Issue #5, round 2 (2026-12-21/22):** verified between two real PCs over a real internet path: the dev PC, behind the reference hotspot chain (symmetric NAT), links directly with the stream PC ("Connecting QUIC to k8streampc over a direct internet path ... Direct link is up"), with switching, keyboard, mouse and controller sharing in daily use.
+
+## issue #22 — No control at the sign-in screen after a boot
+
+**Status:** Partially Resolved
+
+**Symptom (user, 2026-12-23):** on first boot the PC can't be signed in to from another PC, as it can with the original Mouse Without Borders.
+
+**Cause:** all networking is in the app, and the app starts from `HKCU\...\Run`, after sign-in. The Secure Desktop service starts at boot, but only acted when the app asked it to, and refused when no user was signed in. The setup also removes Mouse Without Borders, whose service covered this.
+
+**Why not upstream's service:** PowerToys registers it as a manual-start service; the app would run as SYSTEM from `%LOCALAPPDATA%`, which any program running as the user can change; and as SYSTEM the app only accepts a pairing code encrypted for SYSTEM and needs a signed-in user to read settings.
+
+**Fix:**
+- `SignInProfilePublisher` (app) sends the service what an agent needs whenever it changes: pairing code, PC name and ID, port, layout, name-to-address mappings, relay. The pipe's server must be in session 0.
+- `ProfileStore` (service) keeps it encrypted with DPAPI for LocalSystem in `Secure Desktop\Data`, which only SYSTEM and administrators can open.
+- `SignInSupervisor` (service) runs the agent on the console session's Winlogon desktop only while Windows reports that nobody is signed in (`WTSQueryUserToken` fails with `ERROR_NO_TOKEN`), and stops it at sign-in so the app gets its port.
+- `SignInAgent` accepts and makes connections with the app's own `AuthenticatedStream` and packets, reports monitors for the layout, and injects mouse and keyboard only. It uses the app's machine ID, and its own P2P identity.
+- The setup adds a firewall rule (TCP, local subnet) and ships `msquic.dll`, which .NET leaves out of single-file apps.
+
+**Tested:** `src/BorderlessComputing.SecureDesktop.Tests` (profile checks, encrypted store, input mapping, and the agent over real sockets: pairing, wrong code, duplicates, held keys, reconnecting, handing over the port). Not yet run on Windows.
+
+**To verify between two PCs:** cold boot; restart; sign out; Switch user; a wrong password; that the pointer crosses by the arranged layout; an internet-only link; that the app takes over on the usual port after sign-in; and the service's log for each.
+
+**Known limits:**
+- For a few seconds after signing in there's no control, until Windows starts the app.
+- Wi-Fi must connect before sign-in (Windows' normal behaviour for networks saved for all users). BitLocker's PIN screen and the BIOS come before Windows and can't be reached.
+- A PC at its sign-in screen can be controlled but can't control others.
+- One profile per PC: with several Windows users, the last one whose app sent its settings counts, and one turning the setting off turns it off for all.

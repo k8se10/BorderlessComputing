@@ -1,9 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    Borderless Computing secure-desktop service and helper (one exe, two roles). Installed per machine in Program Files
+    Borderless Computing secure-desktop service and helper (one exe, three roles). Installed per machine in Program Files
     by its own MSI (installer/SecureDesktop). The service runs as LocalSystem and only starts the helper on the
-    secure desktop (UAC prompts, lock screen). The helper only injects mouse and keyboard input passed to it by the
-    signed-in user's Borderless Computing over a local pipe. No network, no UI, no settings parsing as SYSTEM.
+    secure desktop (UAC prompts, lock screen), or the sign-in agent while nobody is signed in. The helper only injects
+    mouse and keyboard input passed to it by the signed-in user's Borderless Computing over a local pipe. The agent is
+    the one part that uses the network as SYSTEM: it accepts only mouse and keyboard input, and only from PCs that
+    prove the pairing code first. It compiles the app's own packet and AuthenticatedStream sources.
   -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -18,5 +20,31 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.0" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.0" />
+    <ProjectReference Include="..\BorderlessComputing.P2P\BorderlessComputing.P2P.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\BorderlessComputing\Core\DATA.cs" Link="Mwb\DATA.cs" />
+    <Compile Include="..\BorderlessComputing\Core\Package.cs" Link="Mwb\Package.cs" />
+    <Compile Include="..\BorderlessComputing\Core\PackageMonitor.cs" Link="Mwb\PackageMonitor.cs" />
+    <Compile Include="..\BorderlessComputing\Core\PackageType.cs" Link="Mwb\PackageType.cs" />
+    <Compile Include="..\BorderlessComputing\Core\ID.cs" Link="Mwb\ID.cs" />
+    <Compile Include="..\BorderlessComputing\Core\MOUSEDATA.cs" Link="Mwb\MOUSEDATA.cs" />
+    <Compile Include="..\BorderlessComputing\Core\KEYBDDATA.cs" Link="Mwb\KEYBDDATA.cs" />
+    <Compile Include="..\BorderlessComputing\Core\ClipboardPostAction.cs" Link="Mwb\ClipboardPostAction.cs" />
+    <Compile Include="..\BorderlessComputing\Core\AuthenticatedStream.cs" Link="Mwb\AuthenticatedStream.cs" />
+    <Compile Include="..\BorderlessComputing.SimPeer\MwbShims.cs" Link="Mwb\MwbShims.cs" />
+    <InternalsVisibleTo Include="BorderlessComputing.SecureDesktop.Tests" />
+  </ItemGroup>
+  <!--
+    .NET leaves msquic.dll out of single-file apps entirely (DropFromSingleFile in its RuntimeList.xml) and then looks
+    for it next to the exe. Without it the sign-in agent has no internet links. The installer packs it too.
+  -->
+  <Target Name="ShipMsQuic" AfterTargets="Publish" Condition="'$(PublishSingleFile)' == 'true'">
+    <ItemGroup>
+      <_MsQuic Include="@(ResolvedRuntimePack->'%(PackageDirectory)/runtimes/$(RuntimeIdentifier)/native/msquic.dll')" Condition="Exists('%(ResolvedRuntimePack.PackageDirectory)/runtimes/$(RuntimeIdentifier)/native/msquic.dll')" />
+    </ItemGroup>
+    <Error Condition="'@(_MsQuic)' == ''" Text="msquic.dll wasn't found in the .NET runtime pack; the sign-in agent needs it." />
+    <Copy SourceFiles="@(_MsQuic)" DestinationFolder="$(PublishDir)" />
+  </Target>
 </Project>

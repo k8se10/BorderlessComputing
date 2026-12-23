@@ -26,7 +26,7 @@
                     <c:SettingRow Glyph="&#xE945;" Title="Gaming mode" Description="Checks 3 times as often whether a game holds the mouse, so switching and raw movement follow Alt+Tab sooner. Uses a little more CPU.">
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding GamingMode}" IsEnabled="{Binding RespectMouseCapture}" />
                     </c:SettingRow>
-                    <c:SettingRow Glyph="&#xE72E;" Title="Control UAC prompts and the lock screen" Description="Other PCs can click and type into UAC prompts and the lock screen on this PC, like Mouse Without Borders' service mode. Paired PCs, and any program on this PC that can read your pairing code, could also approve UAC prompts. This PC only.">
+                    <c:SettingRow Glyph="&#xE72E;" Title="Control UAC prompts and the lock screen" Description="Other PCs can click and type into UAC prompts and the lock screen on this PC, and sign in to it after a restart, like Mouse Without Borders' service mode. Paired PCs, and any program on this PC that can read your pairing code, could also approve UAC prompts. This PC only.">
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding SecureDesktopControl}" />
                     </c:SettingRow>
                     <TextBlock Text="{Binding SecureDesktopProblem}" TextWrapping="Wrap" Margin="56,0,16,10" Foreground="{StaticResource WarningBrush}">
