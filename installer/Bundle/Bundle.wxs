@@ -1,4 +1,4 @@
-<!-- Borderless Computing setup: prerequisites for sharing game controllers across PCs, then the app. -->
+<!-- Borderless Computing setup: prerequisites for using game controllers and the mouse in games across PCs, then the app. -->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
      xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal"
      xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
@@ -19,6 +19,8 @@
     <!-- Already installed (for example by DSX or DS4Windows)? Then leave it alone. -->
     <util:RegistrySearch Id="FindViGEmBus" Root="HKLM" Key="SYSTEM\CurrentControlSet\Services\ViGEmBus" Result="exists" Variable="ViGEmBusPresent" Bitness="always64" />
     <util:RegistrySearch Id="FindHidHide" Root="HKLM" Key="SYSTEM\CurrentControlSet\Services\HidHide" Result="exists" Variable="HidHidePresent" Bitness="always64" />
+    <!-- By upgrade code, so any version counts. 0.0.0.0 means not installed. -->
+    <util:ProductSearch Id="FindFakerInput" UpgradeCode="BF63C434-BF91-4666-B817-AD7B5C249E91" Result="version" Variable="FakerInputVersion" />
 
     <!-- Cache="remove": a prerequisite that's already installed is skipped entirely. With "keep", Burn copied it into
          the per-machine package cache anyway, which needs admin rights for nothing (and failed with /quiet). -->
@@ -39,6 +41,15 @@
                   DetectCondition="HidHidePresent"
                   InstallArguments="/exenoui /qn /norestart"
                   PerMachine="yes" Permanent="yes" Vital="yes" Cache="remove" />
+
+      <!-- FakerInput 0.1.1 (MIT, Travis Nickles / Ryodigi Solutions LLC): a virtual mouse for games on this PC. A user-mode
+           driver signed by its publisher, not by Microsoft, so Windows may ask whether to install it. Not vital: without
+           it, or if the user says no, the app injects mouse input as before. Permanent, since other apps may use it. -->
+      <MsiPackage Id="FakerInput"
+                  SourceFile="$(PrereqDir)\FakerInput_Setup_0.1.1_x64.msi"
+                  DisplayName="FakerInput (virtual mouse for games)"
+                  InstallCondition="NOT FakerInputVersion OR FakerInputVersion = v0.0.0.0"
+                  Permanent="yes" Vital="no" Visible="yes" Cache="remove" />
 
       <!-- Secure Desktop service (per machine, Program Files): other PCs can answer UAC prompts and the lock screen. -->
       <MsiPackage Id="SecureDesktop" SourceFile="$(SecureDesktopMsiPath)" />

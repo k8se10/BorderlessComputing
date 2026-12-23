@@ -1,5 +1,26 @@
 # Patch Notes
 
+## Unreleased — Liquid glass, steady mouse in games, wrap around everywhere
+
+### What's New
+1. **Liquid glass.** The window is see-through: Windows blurs what's behind it, and the same cards, buttons and switches lie on it as softly lit glass. Nothing has moved or changed shape. Needs Windows 11 22H2 with transparency effects on; otherwise, and in contrast themes, it's solid.
+2. **Light mode.** Settings > Appearance (this PC only): Windows, Dark or Light, and a **Glass tint** slider from clear to solid. The default follows Windows. The tray menu matches.
+3. **A title bar** with the app's icon, its name and this PC's name, in the empty strip above the page.
+4. **Wrap around works with the screen arrangement.** Past the outermost screen, the pointer comes back in at the far side: left and right, top and bottom. It only wraps from one PC to another, and not where another screen lies further that way. It was already switched on by default but did nothing, so it now starts working for anyone who left it on.
+5. **Virtual mouse for games.** While a game holds the mouse, movement, buttons and the wheel go through a virtual HID mouse instead of injected input, like shared controllers do. The setup now includes the driver, FakerInput 0.1.1 (MIT), unless some version is already installed. It's signed by its publisher rather than Microsoft, so Windows may ask whether to install it. It's optional: without it, input is injected as before.
+
+### Fixed
+1. **Mouse in games on the other PC jittered and jumped back.** Upstream draws its own pointer whenever the real one is hidden. Over a game that hides its pointer, that window made Windows show the pointer again, which closed the window, and so on with every movement. Each round also made this PC think the game had let go of the mouse, so the controlling PC switched between movement and old positions. The drawn pointer now appears only on PCs with no mouse, never over a game, and can't take the focus. A game's hold on the mouse no longer flickers (issue #8).
+2. **Mouse froze for 10 ms or more at each key release** in games on the other PC, for example when letting go of W.
+3. **Late bursts of old movement over the internet.** Movement is now sent at most every 4 ms, like controllers, with everything since the last packet added up.
+4. **Pointer jumped when a game let go of the mouse.** The controlled PC now says where its pointer is.
+5. **Pointer thrown to the middle of a screen** when crossing between PCs twice within a tenth of a second.
+6. **Games that recentre the pointer are noticed** even on a PC with no mouse of its own.
+
+### Investigated, Not Yet Resolved
+1. **The setup with FakerInput has not been built or run yet.** Check a fresh install, an upgrade, a PC that already has FakerInput, and answering no to its prompt. Its repository was archived in August 2026, so it gets no more updates.
+2. **Not yet tried with real games or two real PCs.** The app compiles, and the capture, merging and wrap logic pass 18 new tests. Both PCs need this version for the game fixes. Games that read raw input without recentring the pointer are still missed on a PC with no mouse.
+
 ## v0.5.5 — Beta (2026-12-23) — Sign in from your other PCs, Ctrl+Alt+End after upgrades
 
 **Summary:** A PC at its sign-in screen can now be controlled from your other PCs, so you can sign in to it after a boot or restart without its own keyboard, like Mouse Without Borders' service allowed. Ctrl+Alt+End works again on PCs that were upgraded. Both are tested against the simulated PC; the sign-in screen hasn't been tried on a real one yet.

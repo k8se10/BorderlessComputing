@@ -26,6 +26,8 @@ unmodified. It installs each one only if it's missing. They're needed for sharin
   Source: https://github.com/nefarius/ViGEmBus. License text: [installer/licenses/ViGEmBus-LICENSE.txt](installer/licenses/ViGEmBus-LICENSE.txt).
 - **HidHide 1.5.230**, Copyright (c) 2020 Eric Korff de Gidts, Copyright (c) 2021-2024 Benjamin Höglinger-Stelzer. MIT License.
   Source: https://github.com/nefarius/HidHide. License text: [installer/licenses/HidHide-LICENSE.txt](installer/licenses/HidHide-LICENSE.txt).
+- **FakerInput 0.1.1**, Copyright (c) 2021 Travis Nickles. MIT License.
+  Source: https://github.com/Ryochan7/FakerInput. License text: [installer/licenses/FakerInput-LICENSE.txt](installer/licenses/FakerInput-LICENSE.txt).
 
 Borderless Computing collects **no telemetry**. The PowerToys telemetry calls are no-ops.
 

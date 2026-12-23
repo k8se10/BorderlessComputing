@@ -33,7 +33,8 @@ $prereqs = Join-Path $PSScriptRoot 'installer\prereqs'
 New-Item -ItemType Directory -Force $prereqs | Out-Null
 $pinned = @(
     @{ Repo = 'nefarius/ViGEmBus'; Tag = 'v1.22.0';   File = 'ViGEmBus_1.22.0_x64_x86_arm64.exe'; Sha = '89220a7865076b342892f98865f3499fb7c4cfd673159e89d352c360fd014c6a' },
-    @{ Repo = 'nefarius/HidHide';  Tag = 'v1.5.230.0'; File = 'HidHide_1.5.230_x64.exe';           Sha = 'f4bbbcb82e6258641b887c74bc81c4c5f66e4aa811808dfc304347687b7605f6' }
+    @{ Repo = 'nefarius/HidHide';  Tag = 'v1.5.230.0'; File = 'HidHide_1.5.230_x64.exe';           Sha = 'f4bbbcb82e6258641b887c74bc81c4c5f66e4aa811808dfc304347687b7605f6' },
+    @{ Repo = 'Ryochan7/FakerInput'; Tag = 'v0.1.1';  File = 'FakerInput_Setup_0.1.1_x64.msi';    Sha = '4c0aefb7340051a91d606776243298b5cd1143ef5508bbae6800c474f9ed0840' }
 )
 $sha = [System.Security.Cryptography.SHA256]::Create()
 function Get-Sha256($path) {

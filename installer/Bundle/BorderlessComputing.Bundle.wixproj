@@ -1,7 +1,7 @@
 <Project Sdk="WixToolset.Sdk/5.0.2">
   <!--
     Borderless Computing setup (WiX Burn bundle): installs the game-device prerequisites when they're missing
-    (ViGEmBus, HidHide: official signed installers, downloaded and checked by build-release.ps1), then the MSI.
+    (ViGEmBus, HidHide, FakerInput: official signed installers, downloaded and checked by build-release.ps1), then the MSI.
   -->
   <PropertyGroup>
     <OutputName>BorderlessComputing-$(ProductVersionLabel)-x64-setup</OutputName>
