@@ -44,7 +44,8 @@
 
       <!-- FakerInput 0.1.1 (MIT, Travis Nickles / Ryodigi Solutions LLC): a virtual mouse for games on this PC. A user-mode
            driver signed by its publisher, not by Microsoft, so Windows may ask whether to install it. Not vital: without
-           it, or if the user says no, the app injects mouse input as before. Permanent, since other apps may use it. -->
+           it, or if the user says no, the app injects mouse input as before. Permanent, since other apps may use it.
+           Any program can use it, too: see the notice and issue #26. -->
       <MsiPackage Id="FakerInput"
                   SourceFile="$(PrereqDir)\FakerInput_Setup_0.1.1_x64.msi"
                   DisplayName="FakerInput (virtual mouse for games)"

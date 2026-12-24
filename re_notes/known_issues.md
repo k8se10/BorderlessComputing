@@ -27,6 +27,7 @@
 | #23 | Administrator windows couldn't be controlled from another PC | Partially Resolved |
 | #24 | PCs on one network couldn't pair without the relay, or on different ports | Partially Resolved |
 | #25 | Switching while an administrator window is in front on the controlling PC | Investigating |
+| #26 | FakerInput accepts input from any program | Open |
 
 ---
 
@@ -304,3 +305,17 @@ A PC only joined the layout after a link through the relay, so a network without
 **Status:** Investigating
 
 Windows doesn't call a normal app's keyboard and mouse hooks for input that goes to a window with more rights. So with Task Manager in front on the PC you're sitting at, edge switching and shortcuts may do nothing until another window is in front. Found by reading the code (2026-12-24), not yet confirmed on a PC. If it's real, the hooks would have to run in the Secure Desktop helper.
+
+## issue #26 — FakerInput accepts input from any program
+
+**Status:** Open
+
+FakerInput 0.1.1 is the virtual mouse for games (issue #8). It also has a virtual keyboard, and its source and INF contain no check on who opens its control device; our own app uses it without administrator rights. Windows treats its input as real hardware, so another program could probably reach administrator windows with it, and possibly UAC prompts, past the checks added for issue #23. Found by reading the source (2026-12-24), not tested. The setup's notice says so, and the driver is optional.
+
+**Plan:** upstream was archived in August 2026, so work goes on in a fork, https://github.com/k8se10/FakerInput (created 2026-12-24, no changes yet):
+1. Only the Secure Desktop service may open it, and the app sends game mouse input through the service.
+2. Remove the virtual keyboard, which isn't used.
+3. Its own name and device ID, so it can sit beside the FakerInput other apps use.
+4. Later, a base for wheels, pedals and shifters (issue #11).
+
+**Signing:** a fork needs none, but any changed build does, since a change breaks the original signature. It's a user-mode (UMDF) driver, so the kernel driver rules don't apply. The original's catalog carries only its publisher's EV certificate, not Microsoft's, and installs. OSSign is the planned route; whether it covers this, and whether a non-EV certificate is enough, isn't confirmed. Until then the setup keeps shipping the original, whose certificate has expired but whose signature is timestamped and still valid.

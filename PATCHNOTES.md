@@ -35,11 +35,12 @@
 15. **The Secure Desktop service and the app check each other** before passing any input: each confirms who is at the other end of the connection.
 
 ### Investigated, Not Yet Resolved
-1. **The setup's upgrade paths haven't been checked one by one.** Check a fresh install, an upgrade, a PC that already has FakerInput, answering no to its prompt, and that upgrading from v0.5.5 moves the app to Program Files and leaves one entry each in the Start menu and startup apps. Its repository was archived in August 2026, so it gets no more updates.
+1. **The setup's upgrade paths haven't been checked one by one.** Check a fresh install, an upgrade, a PC that already has FakerInput, answering no to its prompt, and that upgrading on a second PC works like on the first. Upgrading from v0.5.5 is confirmed on one PC: the app moved to Program Files, the old copy is gone, there's one entry each in the Start menu and startup apps, and the app runs without administrator rights.
 2. **The mouse in games is confirmed in one report, with the FakerInput driver installed** (issue #8). Without the driver, and in other games, it still needs a check. Both PCs need this version for the game fixes. Games that read raw input without recentring the pointer are still missed on a PC with no mouse.
 3. **Administrator windows, the new service checks and adding by name need a check on two PCs** (issues #23 and #24).
 4. **An administrator window in front on the PC you're sitting at** may stop switching and shortcuts until you click another window, because Windows doesn't show its input to normal apps (issue #25).
 5. **A malicious program already running as you** may still be able to misuse the app to reach administrator windows. The setup's notice says so.
+6. **FakerInput doesn't restrict who may use it,** so any program running on the PC could probably send mouse and keyboard input through it that Windows treats as real. The setup's notice says so, and it's optional. Its repository was archived in August 2026; a fork, [k8se10/FakerInput](https://github.com/k8se10/FakerInput), is where a restricted version will be made (issue #26).
 
 ## v0.5.5 — Beta (2026-12-23) — Sign in from your other PCs, Ctrl+Alt+End after upgrades
 
