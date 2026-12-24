@@ -127,7 +127,7 @@ It works like Windows' own Display settings, but across PCs. A monitor that sits
 
 Every PC gets a virtual Xbox controller that stays plugged in. Yours drives the one on the PC you're using, and rumble comes back to your hands. Switching PCs unplugs nothing, so games don't drop to a "reconnect controller" screen.
 
-**Games keep the mouse, too.** While a game holds it, screen edges don't switch PCs. Press Alt+Tab to get out, as usual. Games on the other PC get raw mouse movement; that part is still being tuned, and the mouse can jitter in some of them.
+**Games keep the mouse, too.** While a game holds it, screen edges don't switch PCs. Press Alt+Tab to get out, as usual. Games on the other PC get raw mouse movement through a virtual mouse, whose driver comes with the setup. Without that driver the mouse may be less steady in some games.
 
 | | |
 |---|---|

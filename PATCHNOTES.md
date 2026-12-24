@@ -2,7 +2,7 @@
 
 ## v0.5.6 — Beta (unreleased) — Administrator windows, connecting by name, liquid glass
 
-**Summary:** Your other PCs can now control administrator windows: Task Manager, installers, driver questions. Much of what Mouse Without Borders could do and this app had lost is back: adding a PC by name without internet, PC addresses, fullscreen exceptions, changing shortcuts. The app moves to Program Files, the window becomes glass with a light mode, and the mouse in games is steadier. None of it has been tried between two real PCs yet.
+**Summary:** Your other PCs can now control administrator windows: Task Manager, installers, driver questions. Much of what Mouse Without Borders could do and this app had lost is back: adding a PC by name without internet, PC addresses, fullscreen exceptions, changing shortcuts. The app moves to Program Files, the window becomes glass with a light mode, and the mouse in games on the other PC is steady, confirmed in a real game with the new virtual mouse driver. Most of the rest hasn't been checked between two real PCs yet.
 
 ### What's New
 1. **Liquid glass.** The window is see-through: Windows blurs what's behind it, and the same cards, buttons and switches lie on it as softly lit glass. Nothing has moved or changed shape. Needs Windows 11 22H2 with transparency effects on; otherwise, and in contrast themes, it's solid.
@@ -35,8 +35,8 @@
 15. **The Secure Desktop service and the app check each other** before passing any input: each confirms who is at the other end of the connection.
 
 ### Investigated, Not Yet Resolved
-1. **The setup builds but has not been run yet.** Check a fresh install, an upgrade, a PC that already has FakerInput, answering no to its prompt, and that upgrading from v0.5.5 moves the app to Program Files and leaves one entry each in the Start menu and startup apps. Its repository was archived in August 2026, so it gets no more updates.
-2. **Not yet tried with real games or two real PCs.** The app compiles, and the capture, merging, wrap, port, code, layout and import logic pass their tests. Both PCs need this version for the game fixes. Games that read raw input without recentring the pointer are still missed on a PC with no mouse.
+1. **The setup's upgrade paths haven't been checked one by one.** Check a fresh install, an upgrade, a PC that already has FakerInput, answering no to its prompt, and that upgrading from v0.5.5 moves the app to Program Files and leaves one entry each in the Start menu and startup apps. Its repository was archived in August 2026, so it gets no more updates.
+2. **The mouse in games is confirmed in one report, with the FakerInput driver installed** (issue #8). Without the driver, and in other games, it still needs a check. Both PCs need this version for the game fixes. Games that read raw input without recentring the pointer are still missed on a PC with no mouse.
 3. **Administrator windows, the new service checks and adding by name need a check on two PCs** (issues #23 and #24).
 4. **An administrator window in front on the PC you're sitting at** may stop switching and shortcuts until you click another window, because Windows doesn't show its input to normal apps (issue #25).
 5. **A malicious program already running as you** may still be able to misuse the app to reach administrator windows. The setup's notice says so.
