@@ -25,9 +25,10 @@ if ($LASTEXITCODE) { throw 'publish (app) failed' }
 dotnet publish src/BorderlessComputing.Helper/BorderlessComputing.Helper.csproj @common
 if ($LASTEXITCODE) { throw 'publish (helper) failed' }
 
-dotnet build installer/BorderlessComputing.Installer.wixproj -c Release -p:PublishDir=$publish -p:ProductVersionLabel=$label -p:ProductVersion=$fileVersion
+# Rebuild: WiX sees no change when only the version differs, and would put an older package in the setup.
+dotnet build installer/BorderlessComputing.Installer.wixproj -t:Rebuild -c Release -p:PublishDir=$publish -p:ProductVersionLabel=$label -p:ProductVersion=$fileVersion
 if ($LASTEXITCODE) { throw 'installer build failed' }
-dotnet build installer/User/BorderlessComputing.User.Installer.wixproj -c Release -p:ProductVersionLabel=$label -p:ProductVersion=$fileVersion
+dotnet build installer/User/BorderlessComputing.User.Installer.wixproj -t:Rebuild -c Release -p:ProductVersionLabel=$label -p:ProductVersion=$fileVersion
 if ($LASTEXITCODE) { throw 'per-user installer build failed' }
 
 # Game-device prerequisites for the setup bundle: official signed installers, pinned by SHA-256.
@@ -57,10 +58,10 @@ $sdPublish = Join-Path $PSScriptRoot 'artifacts\publish\SecureDesktop'
 if (Test-Path $sdPublish) { Remove-Item $sdPublish -Recurse -Force }
 dotnet publish src/BorderlessComputing.SecureDesktop/BorderlessComputing.SecureDesktop.csproj -c Release -r win-x64 --self-contained true -p:Platform=x64 "-p:FileVersion=$fileVersion" -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -p:SatelliteResourceLanguages=en -o $sdPublish
 if ($LASTEXITCODE) { throw 'publish (secure desktop) failed' }
-dotnet build installer/SecureDesktop/BorderlessComputing.SecureDesktop.Installer.wixproj -c Release -p:PublishDir=$sdPublish -p:ProductVersionLabel=$label -p:ProductVersion=$fileVersion
+dotnet build installer/SecureDesktop/BorderlessComputing.SecureDesktop.Installer.wixproj -t:Rebuild -c Release -p:PublishDir=$sdPublish -p:ProductVersionLabel=$label -p:ProductVersion=$fileVersion
 if ($LASTEXITCODE) { throw 'secure desktop installer build failed' }
 
-dotnet build installer/Bundle/BorderlessComputing.Bundle.wixproj -c Release -p:ProductVersionLabel=$label -p:ProductVersion=$fileVersion
+dotnet build installer/Bundle/BorderlessComputing.Bundle.wixproj -t:Rebuild -c Release -p:ProductVersionLabel=$label -p:ProductVersion=$fileVersion
 if ($LASTEXITCODE) { throw 'setup bundle build failed' }
 
 # Only setup.exe is released. Keep the inner MSIs (and build symbols) out of the release folder.
