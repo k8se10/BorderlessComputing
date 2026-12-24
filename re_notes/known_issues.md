@@ -24,6 +24,9 @@
 | #20 | "Engine not ready" after an upgrade | Resolved |
 | #21 | Settings reset to defaults | Resolved |
 | #22 | No control at the sign-in screen after a boot | Partially Resolved |
+| #23 | Administrator windows couldn't be controlled from another PC | Partially Resolved |
+| #24 | PCs on one network couldn't pair without the relay, or on different ports | Partially Resolved |
+| #25 | Switching while an administrator window is in front on the controlling PC | Investigating |
 
 ---
 
@@ -273,3 +276,29 @@ Ctrl+Alt+Del is Windows' secure attention sequence. No app can intercept it, so 
 - Wi-Fi must connect before sign-in (Windows' normal behaviour for networks saved for all users). BitLocker's PIN screen and the BIOS come before Windows and can't be reached.
 - A PC at its sign-in screen can be controlled but can't control others.
 - One profile per PC: with several Windows users, the last one whose app sent its settings counts, and one turning the setting off turns it off for all.
+
+## issue #23 — Administrator windows couldn't be controlled from another PC
+
+**Status:** Partially Resolved
+
+**Reported (2026-12-24):** a driver question on the other PC couldn't be clicked from this one. Windows (UIPI) drops input that a normal app injects over a window with more rights. Mouse Without Borders' service mode ran the whole app as SYSTEM, so it wasn't affected; ours only used its service on the secure desktop.
+
+**Round 1 (2026-12-24, v0.5.6):** the Secure Desktop helper now follows whichever desktop has the input and also serves the normal one. The app compares integrity levels (`ElevatedWindow`): when the window in front, or under the pointer for the mouse, has more rights than the app, the input goes to the helper (`SecureDesktopClient.TryForward`). The service and helper take input only from the app in Program Files run by the signed-in user (`AppCheck`), and the app checks that the pipes belong to SYSTEM.
+
+**Still to check:** two real PCs with Task Manager, an installer and a driver question; the lock screen and UAC again, since the helper was rewritten. A malicious program already running as the user could still tamper with the running app.
+
+## issue #24 — PCs on one network couldn't pair without the relay, or on different ports
+
+**Status:** Partially Resolved
+
+A PC only joined the layout after a link through the relay, so a network without internet had no way to pair. And each PC called others on its own port, so a PC that had moved off 15100/15101 (issue #10) couldn't be reached locally.
+
+**Round 1 (2026-12-24, v0.5.6):** "Add by name" follows upstream's `ConnectToMachine` steps, and a PC that connects with our code joins the layout on the other side too (`P2PIntegration.OnLanPeer`). `LanPorts` tries the normal port and the fallbacks, skips one where something else answers, and remembers the one that worked.
+
+**Still to check:** two real PCs with the internet connection off, and one of them on fallback ports.
+
+## issue #25 — Switching while an administrator window is in front on the controlling PC
+
+**Status:** Investigating
+
+Windows doesn't call a normal app's keyboard and mouse hooks for input that goes to a window with more rights. So with Task Manager in front on the PC you're sitting at, edge switching and shortcuts may do nothing until another window is in front. Found by reading the code (2026-12-24), not yet confirmed on a PC. If it's real, the hooks would have to run in the Secure Desktop helper.

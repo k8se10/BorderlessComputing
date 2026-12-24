@@ -1,6 +1,8 @@
 # Patch Notes
 
-## Unreleased — Liquid glass, steady mouse in games, wrap around everywhere
+## v0.5.6 — Beta (unreleased) — Administrator windows, connecting by name, liquid glass
+
+**Summary:** Your other PCs can now control administrator windows: Task Manager, installers, driver questions. Much of what Mouse Without Borders could do and this app had lost is back: adding a PC by name without internet, PC addresses, fullscreen exceptions, changing shortcuts. The app moves to Program Files, the window becomes glass with a light mode, and the mouse in games is steadier. None of it has been tried between two real PCs yet.
 
 ### What's New
 1. **Liquid glass.** The window is see-through: Windows blurs what's behind it, and the same cards, buttons and switches lie on it as softly lit glass. Nothing has moved or changed shape. Needs Windows 11 22H2 with transparency effects on; otherwise, and in contrast themes, it's solid.
@@ -8,6 +10,12 @@
 3. **A title bar** with the app's icon, its name and this PC's name, in the empty strip above the page.
 4. **Wrap around works with the screen arrangement.** Past the outermost screen, the pointer comes back in at the far side: left and right, top and bottom. It only wraps from one PC to another, and not where another screen lies further that way. It was already switched on by default but did nothing, so it now starts working for anyone who left it on.
 5. **Virtual mouse for games.** While a game holds the mouse, movement, buttons and the wheel go through a virtual HID mouse instead of injected input, like shared controllers do. The setup now includes the driver, FakerInput 0.1.1 (MIT), unless some version is already installed. It's signed by its publisher rather than Microsoft, so Windows may ask whether to install it. It's optional: without it, input is injected as before.
+6. **Control administrator windows from other PCs.** Windows ignores mouse and keyboard input from a normal app over windows with more rights: Task Manager, installers, "do you trust this driver" questions. The Secure Desktop service now carries input there too, as Mouse Without Borders' service mode did. The same setting covers it: **Control UAC prompts, the lock screen and administrator windows** (issue #23).
+7. **The app is in Program Files.** Only administrators can change it there, and the service takes input from no other copy. Installing and updating need administrator rights; the app itself still runs without them. The setup removes the old copy from your user folder and keeps your settings.
+8. **Add a PC by name.** For PCs on one network without internet: give both the same code, then enter one PC's name on the other. It shows up in both layouts (issue #24).
+9. **Settings that were missing since Mouse Without Borders:** fixed addresses for PCs that can't be found by name, exceptions for fullscreen apps, status messages, and all keyboard shortcuts, including Ctrl+Alt+F1 to F4 or 1 to 4.
+10. **Moving from PowerToys keeps your setup.** On a new install, the app starts with the key, layout and settings of PowerToys' Mouse Without Borders.
+11. **Firewall rule for the app,** so PCs on the local network can connect without Windows asking. It only allows the local network.
 
 ### Fixed
 1. **Mouse in games on the other PC jittered and jumped back.** Upstream draws its own pointer whenever the real one is hidden. Over a game that hides its pointer, that window made Windows show the pointer again, which closed the window, and so on with every movement. Each round also made this PC think the game had let go of the mouse, so the controlling PC switched between movement and old positions. The drawn pointer now appears only on PCs with no mouse, never over a game, and can't take the focus. A game's hold on the mouse no longer flickers (issue #8).
@@ -16,10 +24,22 @@
 4. **Pointer jumped when a game let go of the mouse.** The controlled PC now says where its pointer is.
 5. **Pointer thrown to the middle of a screen** when crossing between PCs twice within a tenth of a second.
 6. **Games that recentre the pointer are noticed** even on a PC with no mouse of its own.
+7. **Keys stuck after a UAC prompt or the lock screen.** Ctrl, Alt, Shift and Win are reset when the secure desktop opens and closes, and keys held for the other PC are released.
+8. **PCs on different ports connect on the local network.** A PC whose normal ports were taken moved to others, but PCs next to it kept calling the old ones. They now try the other ports, also for the clipboard (issue #24).
+9. **Two rows work before you arrange any screens.** The pointer treated a two-row layout as one row.
+10. **Clipboard and drag and drop with Mouse Without Borders still running.** Both apps' helper windows had the same title, so messages could reach the wrong one.
+11. **Clipboard over the internet** when only the other PC's connection was up.
+12. **Settings changed in the window are saved at once,** and layout changes connect right away.
+13. **The drawn pointer on a PC with no mouse** also appears when Windows reports a virtual mouse, and its setting now belongs to each PC instead of syncing.
+14. **Older security keys keep their letter case** when typed in. Only this app's own codes ignore it.
+15. **The Secure Desktop service and the app check each other** before passing any input: each confirms who is at the other end of the connection.
 
 ### Investigated, Not Yet Resolved
-1. **The setup with FakerInput has not been built or run yet.** Check a fresh install, an upgrade, a PC that already has FakerInput, and answering no to its prompt. Its repository was archived in August 2026, so it gets no more updates.
-2. **Not yet tried with real games or two real PCs.** The app compiles, and the capture, merging and wrap logic pass 18 new tests. Both PCs need this version for the game fixes. Games that read raw input without recentring the pointer are still missed on a PC with no mouse.
+1. **The setup builds but has not been run yet.** Check a fresh install, an upgrade, a PC that already has FakerInput, answering no to its prompt, and that upgrading from v0.5.5 moves the app to Program Files and leaves one entry each in the Start menu and startup apps. Its repository was archived in August 2026, so it gets no more updates.
+2. **Not yet tried with real games or two real PCs.** The app compiles, and the capture, merging, wrap, port, code, layout and import logic pass their tests. Both PCs need this version for the game fixes. Games that read raw input without recentring the pointer are still missed on a PC with no mouse.
+3. **Administrator windows, the new service checks and adding by name need a check on two PCs** (issues #23 and #24).
+4. **An administrator window in front on the PC you're sitting at** may stop switching and shortcuts until you click another window, because Windows doesn't show its input to normal apps (issue #25).
+5. **A malicious program already running as you** may still be able to misuse the app to reach administrator windows. The setup's notice says so.
 
 ## v0.5.5 — Beta (2026-12-23) — Sign in from your other PCs, Ctrl+Alt+End after upgrades
 

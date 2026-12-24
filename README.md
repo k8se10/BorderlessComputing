@@ -1,45 +1,272 @@
-<p align="center"><img src="assets/readme/hero.svg" width="100%" alt="Borderless Computing: one mouse and keyboard across all your PCs, on any network. A modern fork of Mouse Without Borders."></p>
+<p align="center">
+<img src="https://raw.githubusercontent.com/k8se10/BorderlessComputing/readme-live/hero.svg" width="100%" alt="Borderless Computing: one mouse, keyboard and controller across all your PCs, on any network. A modern fork of Mouse Without Borders. The pointer hops between two PCs, with the current release, downloads and commits.">
+</p>
 
 <p align="center">
-<a href="https://github.com/k8se10/BorderlessComputing/releases"><img src="https://img.shields.io/github/v/release/k8se10/BorderlessComputing?include_prereleases&style=for-the-badge&label=Download&labelColor=0f1214&color=ff8a00&logo=github&logoColor=f1f3ee" alt="Download the latest release"></a>
-<img src="https://img.shields.io/badge/Windows_11-0f1214?style=for-the-badge&logo=windows11&logoColor=4d9dff" alt="Windows 11">
-<img src="https://img.shields.io/badge/.NET_10-0f1214?style=for-the-badge&logo=dotnet&logoColor=a78bfa" alt=".NET 10">
-<img src="https://img.shields.io/badge/Cloudflare_Workers-0f1214?style=for-the-badge&logo=cloudflareworkers&logoColor=ffb52e" alt="Cloudflare Workers">
-<img src="https://img.shields.io/badge/License-MIT-0f1214?style=for-the-badge&labelColor=0f1214&color=35d07f" alt="MIT licence">
+<a href="https://github.com/k8se10/BorderlessComputing/releases/latest"><img src="https://img.shields.io/github/v/release/k8se10/BorderlessComputing?include_prereleases&style=for-the-badge&label=Release&labelColor=0f1214&color=ff8a00&logo=github&logoColor=f1f3ee" alt="Latest release"></a>
+<a href="https://github.com/k8se10/BorderlessComputing/releases"><img src="https://img.shields.io/github/downloads/k8se10/BorderlessComputing/total?style=for-the-badge&label=Downloads&labelColor=0f1214&color=b04dff" alt="Total downloads"></a>
+<a href="https://github.com/k8se10/BorderlessComputing/commits/main"><img src="https://img.shields.io/github/last-commit/k8se10/BorderlessComputing?style=for-the-badge&label=Last%20commit&labelColor=0f1214&color=a78bfa" alt="Last commit"></a>
+<img src="https://img.shields.io/badge/Windows_11-0f1214?style=for-the-badge" alt="Windows 11">
+<a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-35d07f?style=for-the-badge&labelColor=0f1214" alt="License: MIT"></a>
+<a href="https://ko-fi.com/officialk8"><img src="https://img.shields.io/badge/Support_on_Ko--fi-ffb52e?style=for-the-badge&logo=kofi&logoColor=0f1214" alt="Support on Ko-fi"></a>
 </p>
+
+<p align="center">
+<a href="https://github.com/k8se10/BorderlessComputing/releases/latest"><img src="https://img.shields.io/badge/Download-ff8a00?style=for-the-badge&logo=github&logoColor=0f1214" alt="Download"></a>
+<a href="#get-started"><img src="https://img.shields.io/badge/Get_started-0f1214?style=for-the-badge" alt="Get started"></a>
+<a href="#any-network"><img src="https://img.shields.io/badge/How_it_connects-0f1214?style=for-the-badge" alt="How it connects"></a>
+<a href="#controllers"><img src="https://img.shields.io/badge/Controllers-0f1214?style=for-the-badge" alt="Controllers"></a>
+<a href="#shortcuts"><img src="https://img.shields.io/badge/Shortcuts-0f1214?style=for-the-badge" alt="Shortcuts"></a>
+<a href="#troubleshooting"><img src="https://img.shields.io/badge/Troubleshooting-0f1214?style=for-the-badge" alt="Troubleshooting"></a>
+<a href="PATCHNOTES.md"><img src="https://img.shields.io/badge/Patch_notes-0f1214?style=for-the-badge" alt="Patch notes"></a>
+<a href="docs/DEVELOPMENT.md"><img src="https://img.shields.io/badge/Build_it-0f1214?style=for-the-badge" alt="Build it"></a>
+</p>
+
+**Borderless Computing makes your PCs feel like one.** Push the mouse past the edge of a screen and it carries on to the next PC, with your keyboard, clipboard, files and game controller. The PCs can be on the same desk or on different networks: they connect directly to each other, with no account and no telemetry.
 
 https://github.com/user-attachments/assets/9ef4293a-ce06-4935-82f3-9a4556072658
 
 <p align="center"><sub>The debut advert. Also on <a href="https://www.youtube.com/watch?v=F73ULg5uCxI">YouTube</a>.</sub></p>
 
-<p align="center"><img src="assets/readme/screenshot-devices.png" width="100%" alt="The Devices page: your PCs as cards, and a screen arrangement like Windows Display settings for every PC's monitors"></p>
+<p align="center">
+<a href="#any-network"><img src="assets/readme/networks.svg" width="49%" alt="Any network. Direct links between PCs, even across the internet."></a>
+<a href="#controllers"><img src="assets/readme/pads.svg" width="49%" alt="Controllers too. Your controller follows you, rumble and all."></a>
+</p>
+<p align="center">
+<a href="#private"><img src="assets/readme/private.svg" width="49%" alt="Private by design. End to end encrypted with your own pairing code. No telemetry, no accounts."></a>
+<a href="#no-locked-doors"><img src="assets/readme/signin.svg" width="49%" alt="No locked doors. Sign in, unlock and answer UAC from another PC."></a>
+</p>
+<p align="center">
+<a href="#arrange"><img src="assets/readme/look.svg" width="49%" alt="Brand new look. Every monitor to scale. Drag them into place."></a>
+<a href="#everything-you-know"><img src="assets/readme/familiar.svg" width="49%" alt="Everything you know. Clipboard, files, edge switching and shortcuts, all of Mouse Without Borders."></a>
+</p>
 
 <p align="center">
-<img src="assets/readme/networks.svg" width="49%" alt="Any network: direct links between PCs, even across the internet">
-<img src="assets/readme/look.svg" width="49%" alt="Brand new look: animated, dark, simple">
+<img src="https://raw.githubusercontent.com/k8se10/BorderlessComputing/readme-live/numbers.svg" width="100%" alt="Live totals: downloads, releases, commits, automated tests, known issues fixed, and days since the first beta">
 </p>
-<p align="center">
-<img src="assets/readme/private.svg" width="49%" alt="Private by design: end-to-end encrypted with your own pairing code, no telemetry">
-<img src="assets/readme/familiar.svg" width="49%" alt="Everything you know: clipboard, files, edge switching and shortcuts">
-</p>
+
+<a id="get-started"></a>
 
 ## Get started
 
-1. **Install** the latest `BorderlessComputing-…-x64-setup.exe` from [Releases](https://github.com/k8se10/BorderlessComputing/releases) on each PC. It includes everything: the app, the Secure Desktop service for UAC prompts, the lock screen and signing in after a restart, ViGEmBus and HidHide for controller sharing, and FakerInput for the mouse in games (Windows may ask whether to install it; it's optional). It asks for administrator rights once. The app itself installs for your user and starts with Windows. The beta isn't code-signed yet, so SmartScreen may ask you to confirm: **More info**, then **Run anyway**.
-2. **Add a PC:** click an open spot on the **Devices** page. Enter that PC's code here, or this PC's code there. PCs with the same code find each other on any network and appear by themselves.
-3. **Arrange** the other PCs' screens around yours under **Screen arrangement** (it works like Windows' Display settings and never changes them), then push the mouse past a screen edge.
+<p align="center">
+<img src="assets/readme/setup.svg" width="100%" alt="Three steps. Install the setup on each PC. Pair by typing one PC's code into the other. Arrange the screens to match your desk.">
+</p>
 
-## Why
+1. **Install** `BorderlessComputing-…-x64-setup.exe` on each PC. <a href="https://github.com/k8se10/BorderlessComputing/releases/latest"><img src="https://img.shields.io/badge/Download-ff8a00?style=flat-square&logo=github&logoColor=0f1214" alt="Download"></a>
+2. **Add a PC:** click an open spot on the **Devices** page, then enter that PC's code here, or this PC's code there. PCs with the same code find each other and appear by themselves.
+3. **Arrange** the other PCs' screens around yours, then push the mouse past a screen edge.
 
-Mouse Without Borders came out of Microsoft Garage in 2011. It's still brilliant at making several PCs feel like one, but it only works on a single local network and looks its age. Borderless Computing keeps everything that made it good and removes those limits: PCs connect **directly, peer to peer, over any network**, with a small relay that only introduces them. Your keyboard, mouse, clipboard and files never pass through it.
+> [!NOTE]
+> This is a beta for **Windows 11**, for up to **4 PCs**. It isn't code-signed yet, so SmartScreen may ask you to confirm: **More info**, then **Run anyway**.
 
-## Status
+<details>
+<summary><b>What the setup installs</b></summary>
 
-**Beta (v0.5.5).** A PC at its sign-in screen, after a boot, a restart or signing out, can be controlled from your other PCs so you can sign in to it without its own keyboard (new in v0.5.5, not yet tested at a real sign-in screen). The app has sound and motion: short sounds for connections, switching, clipboard and files, a glow where the pointer arrives, and an animated tray icon (all can be turned off). Arrange every PC's screens like Windows' Display settings and the pointer crosses exactly where screens touch. Game controllers follow you: plugged into one PC, a controller works on whichever PC you're on, with rumble, and games never see it unplug (Xbox-style controllers; wheels, pedals and shifters are planned). Settings sync across your PCs. Games keep the mouse: no switching at the screen edge while a game holds it, Alt+Tab out like a normal mouse, and raw movement for games on the other PC. UAC prompts and the lock screen can be answered from another PC, with Ctrl+Alt+End for Ctrl+Alt+Del (the setup explains the security trade-off). The screen arrangement, settings sync, controller sharing, UAC control and the sounds, glow and tray icon are tested between two PCs. Ctrl+Alt+End is fixed in v0.5.5 and tested against the simulated PC. Windows 11 only. Known limits are in [re_notes/known_issues.md](re_notes/known_issues.md), and changes in [PATCHNOTES.md](PATCHNOTES.md). Building from source: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+It asks for administrator rights, for updates too, and shows a notice about the security trade-offs first.
+
+| Part | What it's for |
+|---|---|
+| **Borderless Computing** | The app, in Program Files. Starts with Windows for your user, and runs without administrator rights. A firewall rule lets PCs on your local network connect to it |
+| **Secure Desktop service** | Lets your other PCs use the sign-in screen, the lock screen, UAC prompts and administrator windows |
+| **ViGEmBus** | The virtual Xbox controller for controller sharing. Skipped if you have it |
+| **HidHide** | Hides the real controller from games on its own PC, so they don't see two. Skipped if you have it. It may ask for a restart |
+| **FakerInput** | A virtual mouse for games on the PC you're controlling. Optional: Windows may ask whether to install it. Skipped if you have it |
+
+It also takes over from Mouse Without Borders: on a new install the app starts with the key, layout and settings of the one in PowerToys. The setup turns that one off, leaving your other PowerToys as they were, and uninstalls the old standalone version.
+
+</details>
+
+<a id="any-network"></a>
+
+## Any network
+
+<p align="center">
+<img src="assets/readme/route.svg" width="100%" alt="First, both PCs contact a relay, which swaps their addresses. Then everything else goes straight from PC to PC: mouse, keys, controller, clipboard and files, encrypted with your pairing code.">
+</p>
+
+Mouse Without Borders stops at the edge of your local network. Borderless Computing doesn't. PCs with the same pairing code meet through a small relay that swaps their addresses. Then they open a direct link through both routers and talk to each other over QUIC.
+
+On the same network they connect locally, as you'd expect.
+
+> [!IMPORTANT]
+> If **both** PCs are behind strict NATs, such as two phone hotspots, they can't link over the internet yet. One strict side is usually fine. Relaying through another of your own PCs is the planned fix.
+
+<a id="private"></a>
+
+### Private by design
+
+- **Your input never touches a server.** Mouse, keys, clipboard and files only travel between your PCs.
+- **The code stays with you.** The relay sees a one-way fingerprint of it, never the code itself.
+- **No telemetry and no accounts.** There is nothing to sign up for.
+- **The relay is open source too.** It's a Cloudflare Worker in [`relay/`](relay/), and you can [run your own](docs/DEVELOPMENT.md#internet-connection-settings).
+
+<a id="arrange"></a>
+
+## Your screens, your way
+
+<p align="center">
+<img src="assets/readme/arrange.svg" width="100%" alt="Three PCs' screens of different sizes, touching. The pointer crosses from the desktop to the laptop beside it, then up to the stream PC above.">
+</p>
+
+<p align="center">
+<img src="assets/readme/screenshot-devices.png" width="49%" alt="The Devices page, with each PC as a card and every monitor in the screen arrangement">
+<img src="assets/readme/screenshot-connection.png" width="49%" alt="The Connection page, with the internet link, direct links and pairing code">
+</p>
+<p align="center"><sub>The Devices and Connection pages.</sub></p>
+
+It works like Windows' own Display settings, but across PCs. A monitor that sits lower on your desk sits lower here, and the pointer doesn't jump as it crosses. **Identify** shows each screen's PC and number. Settings follow you too: change one on any PC and the others catch up.
+
+<a id="controllers"></a>
+
+## Controllers
+
+<p align="center">
+<img src="assets/readme/controllers.svg" width="100%" alt="One controller connects to three PCs. Each has its own virtual controller that stays plugged in. Only the PC you're on is playing; the others rest.">
+</p>
+
+Every PC gets a virtual Xbox controller that stays plugged in. Yours drives the one on the PC you're using, and rumble comes back to your hands. Switching PCs unplugs nothing, so games don't drop to a "reconnect controller" screen.
+
+**Games keep the mouse, too.** While a game holds it, screen edges don't switch PCs. Press Alt+Tab to get out, as usual. Games on the other PC get raw mouse movement; that part is still being tuned, and the mouse can jitter in some of them.
+
+| | |
+|---|---|
+| **Xbox-style controllers (XInput)** | <img src="https://img.shields.io/badge/Supported-35d07f?style=flat-square" alt="Supported"> |
+| **Wheels, pedals and shifters** | <img src="https://img.shields.io/badge/Planned-4d9dff?style=flat-square" alt="Planned"> They need a signed driver |
+| **Games that read controllers through raw input** | <img src="https://img.shields.io/badge/Limited-ffb52e?style=flat-square" alt="Limited"> They may still see the real controller next to its copy |
+
+<a id="no-locked-doors"></a>
+
+## No locked doors
+
+<p align="center">
+<img src="assets/readme/unlock.svg" width="100%" alt="Control the sign-in screen, the lock screen and UAC prompts from another PC. A small service carries only your mouse and keys.">
+</p>
+
+Restart a PC across the room and sign back in from the keyboard in front of you. **Ctrl+Alt+End** sends Ctrl+Alt+Del to the PC you're controlling.
+
+> [!NOTE]
+> The sign-in screen is the newest part. It has passed its automated tests, but hasn't been tried on a real one yet. If you do, [say how it went](https://github.com/k8se10/BorderlessComputing/issues).
+
+<details>
+<summary><b>The security trade-off</b></summary>
+
+With this on, a paired PC can approve UAC prompts, and so could any program on this PC that can read your pairing code. Only mouse and keyboard input runs with system rights; the rest of the app doesn't. The service takes input only from the installed app, but a malicious program already running as you may still be able to misuse that app.
+
+It's on by default. To turn it off on a PC, use **Settings > Control UAC prompts, the lock screen and administrator windows**.
+
+</details>
+
+<a id="everything-you-know"></a>
+
+## Everything you know
+
+| | Mouse Without Borders | Borderless Computing |
+|---|---|---|
+| **Works across** | One local network | <img src="https://img.shields.io/badge/Any_network-ff8a00?style=flat-square" alt="Any network"> |
+| **Shared mouse and keyboard, up to 4 PCs** | Yes | Yes |
+| **Clipboard and files** | Yes | Yes |
+| **Layout** | One block per PC | <img src="https://img.shields.io/badge/Every_monitor%2C_to_scale-ff8a00?style=flat-square" alt="Every monitor, to scale"> |
+| **Game controllers** | No | <img src="https://img.shields.io/badge/Yes%2C_with_rumble-ff8a00?style=flat-square" alt="Yes, with rumble"> |
+| **Windows 10** | Yes | No, Windows 11 only |
+
+Copy text, an image or a file on one PC and paste it on another. Files can be up to 100 MB each.
+
+<a id="shortcuts"></a>
+
+### Shortcuts
+
+<p align="center">
+<img src="assets/readme/shortcuts.svg" width="100%" alt="Ctrl+Alt+F1 to F4 goes to PC 1 to 4. Ctrl+Alt+End is Ctrl+Alt+Del on the PC you're controlling. Win+Ctrl+Alt with L pressed twice locks every PC, with E turns edge switching on or off, and with R reconnects.">
+</p>
+
+Switching at the wrong moment? Under **Settings**, you can make edges work only while you hold Ctrl or Shift, ignore the corners, or turn them off. The shortcuts can be changed there too.
+
+<a id="troubleshooting"></a>
+
+## Troubleshooting
+
+<details>
+<summary><b>The PCs don't find each other</b></summary>
+
+1. Check that both show the same pairing code on the **Connection** page, and that both run the latest version.
+2. Check that **Connect over the internet** is on, and read the status line there. It says what's wrong in plain words.
+3. If both are on phone hotspots or other strict networks, try one of them on a normal home network.
+4. On one network without internet, give both PCs the same code, then use **Add by name** on one of them. If the name isn't found, add its address under **Settings > PC addresses**.
+5. It can't run inside a Remote Desktop session.
+
+</details>
+
+<details>
+<summary><b>The mouse won't cross to the other PC</b></summary>
+
+1. In **Screen arrangement**, the two screens have to touch. Drag them together.
+2. A game or fullscreen app may be holding the mouse. Press Alt+Tab, or make an exception for the app under **Settings > Fullscreen apps keep the mouse**.
+3. Check that edge switching isn't off, or set to need Ctrl or Shift. **Win+Ctrl+Alt+E** toggles it.
+
+</details>
+
+<details>
+<summary><b>A game sees two controllers</b></summary>
+
+HidHide hides the real one, so check that it's installed, and restart the PC if its setup asked you to. Some games read controllers in a way HidHide can't cover yet.
+
+</details>
+
+<details>
+<summary><b>The pointer jumps between PCs with different screens</b></summary>
+
+Turn on **Settings > Relative mouse movement**.
+
+</details>
+
+<details>
+<summary><b>Reporting a bug</b></summary>
+
+Open an [issue](https://github.com/k8se10/BorderlessComputing/issues) with what you did, what you expected and what happened, along with your version and whether the PCs are on the same network. **About > Open logs folder** has the log. Read through it before posting, and leave out your pairing code.
+
+</details>
+
+## Where it's at
+
+<p align="center">
+<a href="re_notes/known_issues.md"><img src="https://raw.githubusercontent.com/k8se10/BorderlessComputing/readme-live/issues.svg" width="100%" alt="Live list of the known issues that are still open, partly fixed, deferred, or ideas for later"></a>
+</p>
+
+<a href="re_notes/known_issues.md"><img src="https://img.shields.io/badge/The_details-b04dff?style=for-the-badge" alt="The details"></a>
+
+## Releases
+
+<p align="center">
+<a href="https://github.com/k8se10/BorderlessComputing/releases"><img src="https://raw.githubusercontent.com/k8se10/BorderlessComputing/readme-live/releases.svg" width="100%" alt="Live list of the newest releases, with their dates, headlines and downloads"></a>
+</p>
+
+<a href="https://github.com/k8se10/BorderlessComputing/releases/latest"><img src="https://img.shields.io/badge/Download-ff8a00?style=for-the-badge&logo=github&logoColor=0f1214" alt="Download"></a> <a href="PATCHNOTES.md"><img src="https://img.shields.io/badge/Patch_notes-0f1214?style=for-the-badge" alt="Patch notes"></a>
+
+## Build it
+
+You need Windows 11 and the .NET 10 SDK.
+
+```powershell
+dotnet build BorderlessComputing.slnx -c Debug -p:Platform=x64
+```
+
+| Path | What it is |
+|---|---|
+| [`src/BorderlessComputing`](src/BorderlessComputing) | The app, forked from Mouse Without Borders |
+| [`src/BorderlessComputing.P2P`](src/BorderlessComputing.P2P) | The direct links: finding a route, hole punching, QUIC |
+| [`src/BorderlessComputing.UI`](src/BorderlessComputing.UI) | The window, in WPF |
+| [`src/BorderlessComputing.SecureDesktop`](src/BorderlessComputing.SecureDesktop) | The service for the sign-in screen, lock screen and UAC |
+| [`src/BorderlessComputing.SimPeer`](src/BorderlessComputing.SimPeer) | A simulated second PC, so you can test with only one |
+| [`relay/`](relay/) | The Cloudflare Worker that introduces PCs |
+
+<a href="docs/DEVELOPMENT.md"><img src="https://img.shields.io/badge/Developer_guide-0f1214?style=for-the-badge" alt="Developer guide"></a>
 
 ## Credits
 
-Built on [Mouse Without Borders](https://github.com/microsoft/PowerToys/tree/main/src/modules/MouseWithoutBorders) by Truong Do and Microsoft Garage, MIT licence (see [NOTICE.md](NOTICE.md)). The setup includes [ViGEmBus](https://github.com/nefarius/ViGEmBus) (BSD-3-Clause) and [HidHide](https://github.com/nefarius/HidHide) (MIT), and the app uses [ViGEm.NET](https://github.com/nefarius/ViGEm.NET) (MIT), all by Nefarius Software Solutions. It also includes [FakerInput](https://github.com/Ryochan7/FakerInput) (MIT) by Ryochan7. Cards set in [Isotherm Sans](https://github.com/k8se10/isotherm-sans). The name was inspired by Borderless Gaming. Not affiliated with Microsoft, PowerToys or Borderless Gaming.
+Built on [Mouse Without Borders](https://github.com/microsoft/PowerToys/tree/main/src/modules/MouseWithoutBorders) by Truong Do and Microsoft Garage, under the MIT licence (see [NOTICE.md](NOTICE.md)). It came out in 2011, it's still brilliant, and none of this would exist without it.
+
+The setup includes [ViGEmBus](https://github.com/nefarius/ViGEmBus) (BSD-3-Clause) and [HidHide](https://github.com/nefarius/HidHide) (MIT), and the app uses [ViGEm.NET](https://github.com/nefarius/ViGEm.NET) (MIT), all by Nefarius Software Solutions. It also includes [FakerInput](https://github.com/Ryochan7/FakerInput) (MIT) by Ryochan7. Panels set in [Isotherm Sans](https://github.com/k8se10/isotherm-sans). The name was inspired by Borderless Gaming. Not affiliated with Microsoft, PowerToys or Borderless Gaming.
 
 <p align="center">
 <a href="https://www.youtube.com/@officialk8yt"><img src="https://img.shields.io/badge/OfficialK8-ff4b3e?style=for-the-badge&logo=youtube&logoColor=0f1214" alt="OfficialK8 on YouTube"></a>
