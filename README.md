@@ -34,10 +34,10 @@ https://github.com/user-attachments/assets/9ef4293a-ce06-4935-82f3-9a4556072658
 </p>
 <p align="center">
 <a href="#private"><img src="assets/readme/private.svg" width="49%" alt="Private by design. End to end encrypted with your own pairing code. No telemetry, no accounts."></a>
-<a href="#no-locked-doors"><img src="assets/readme/signin.svg" width="49%" alt="No locked doors. Sign in, unlock and answer UAC from another PC."></a>
+<a href="#no-locked-doors"><img src="assets/readme/signin.svg" width="49%" alt="No locked doors. Sign in, unlock, answer UAC and use administrator windows from another PC."></a>
 </p>
 <p align="center">
-<a href="#arrange"><img src="assets/readme/look.svg" width="49%" alt="Brand new look. Every monitor to scale. Drag them into place."></a>
+<a href="#arrange"><img src="assets/readme/look.svg" width="49%" alt="Brand new look. See-through glass, dark or light, with every monitor to scale."></a>
 <a href="#everything-you-know"><img src="assets/readme/familiar.svg" width="49%" alt="Everything you know. Clipboard, files, edge switching and shortcuts, all of Mouse Without Borders."></a>
 </p>
 
@@ -111,11 +111,17 @@ On the same network they connect locally, as you'd expect.
 
 <p align="center">
 <img src="assets/readme/screenshot-devices.png" width="49%" alt="The Devices page, with each PC as a card and every monitor in the screen arrangement">
-<img src="assets/readme/screenshot-connection.png" width="49%" alt="The Connection page, with the internet link, direct links and pairing code">
+<img src="assets/readme/screenshot-light.png" width="49%" alt="The Devices page in light mode">
 </p>
-<p align="center"><sub>The Devices and Connection pages.</sub></p>
+<p align="center">
+<img src="assets/readme/screenshot-connection.png" width="49%" alt="The Connection page, with the internet link, direct links and pairing code">
+<img src="assets/readme/screenshot-settings.png" width="49%" alt="The Settings page, with edge switching, games, fullscreen apps and administrator windows">
+</p>
+<p align="center"><sub>Devices in dark and light, Connection, and Settings. Sample data, with a stand-in for the desktop behind the glass.</sub></p>
 
-It works like Windows' own Display settings, but across PCs. A monitor that sits lower on your desk sits lower here, and the pointer doesn't jump as it crosses. **Identify** shows each screen's PC and number. Settings follow you too: change one on any PC and the others catch up.
+It works like Windows' own Display settings, but across PCs. A monitor that sits lower on your desk sits lower here, and the pointer doesn't jump as it crosses. **Identify** shows each screen's PC and number. Most settings follow you too: change one on any PC and the others catch up.
+
+The window is see-through glass, in dark, light or whatever Windows uses. A slider under **Settings > Appearance** sets how clear it is.
 
 <a id="controllers"></a>
 
@@ -140,20 +146,22 @@ Every PC gets a virtual Xbox controller that stays plugged in. Yours drives the 
 ## No locked doors
 
 <p align="center">
-<img src="assets/readme/unlock.svg" width="100%" alt="Control the sign-in screen, the lock screen and UAC prompts from another PC. A small service carries only your mouse and keys.">
+<img src="assets/readme/unlock.svg" width="100%" alt="Control the sign-in screen, the lock screen, UAC prompts and administrator windows from another PC. A small service carries only your mouse and keys.">
 </p>
 
-Restart a PC across the room and sign back in from the keyboard in front of you. **Ctrl+Alt+End** sends Ctrl+Alt+Del to the PC you're controlling.
+Restart a PC across the room and sign back in from the keyboard in front of you. Task Manager, installers and "do you trust this driver" questions work from there too. **Ctrl+Alt+End** sends Ctrl+Alt+Del to the PC you're controlling.
 
 > [!NOTE]
-> The sign-in screen is the newest part. It has passed its automated tests, but hasn't been tried on a real one yet. If you do, [say how it went](https://github.com/k8se10/BorderlessComputing/issues).
+> UAC prompts are confirmed between real PCs. Administrator windows and the lock screen in 0.5.6 still need a proper check, and the sign-in screen hasn't been tried on a real one yet. If you do, [say how it went](https://github.com/k8se10/BorderlessComputing/issues).
 
 <details>
 <summary><b>The security trade-off</b></summary>
 
 With this on, a paired PC can approve UAC prompts, and so could any program on this PC that can read your pairing code. Only mouse and keyboard input runs with system rights; the rest of the app doesn't. The service takes input only from the installed app, but a malicious program already running as you may still be able to misuse that app.
 
-It's on by default. To turn it off on a PC, use **Settings > Control UAC prompts, the lock screen and administrator windows**.
+FakerInput, the virtual mouse for games, is separate. It doesn't restrict which programs may use it, so a malicious program on the PC could probably use it to click where it shouldn't. It's optional: say no when Windows asks, or uninstall it later. A restricted version is planned ([issue #26](re_notes/known_issues.md)).
+
+The service is on by default. To turn it off on a PC, use **Settings > Control UAC prompts, the lock screen and administrator windows**.
 
 </details>
 
@@ -167,8 +175,13 @@ It's on by default. To turn it off on a PC, use **Settings > Control UAC prompts
 | **Shared mouse and keyboard, up to 4 PCs** | Yes | Yes |
 | **Clipboard and files** | Yes | Yes |
 | **Layout** | One block per PC | <img src="https://img.shields.io/badge/Every_monitor%2C_to_scale-ff8a00?style=flat-square" alt="Every monitor, to scale"> |
+| **UAC, the lock screen and administrator windows** | In service mode | Yes, on by default |
+| **Finding other PCs** | By name | By code on any network, or by name |
+| **Its window** | In PowerToys Settings | <img src="https://img.shields.io/badge/Glass%2C_dark_or_light-ff8a00?style=flat-square" alt="Glass, dark or light"> |
 | **Game controllers** | No | <img src="https://img.shields.io/badge/Yes%2C_with_rumble-ff8a00?style=flat-square" alt="Yes, with rumble"> |
 | **Windows 10** | Yes | No, Windows 11 only |
+
+Moving over from PowerToys? On a new install, your key, layout and settings come with you.
 
 Copy text, an image or a file on one PC and paste it on another. Files can be up to 100 MB each.
 
@@ -256,7 +269,7 @@ dotnet build BorderlessComputing.slnx -c Debug -p:Platform=x64
 | [`src/BorderlessComputing`](src/BorderlessComputing) | The app, forked from Mouse Without Borders |
 | [`src/BorderlessComputing.P2P`](src/BorderlessComputing.P2P) | The direct links: finding a route, hole punching, QUIC |
 | [`src/BorderlessComputing.UI`](src/BorderlessComputing.UI) | The window, in WPF |
-| [`src/BorderlessComputing.SecureDesktop`](src/BorderlessComputing.SecureDesktop) | The service for the sign-in screen, lock screen and UAC |
+| [`src/BorderlessComputing.SecureDesktop`](src/BorderlessComputing.SecureDesktop) | The service for the sign-in screen, lock screen, UAC and administrator windows |
 | [`src/BorderlessComputing.SimPeer`](src/BorderlessComputing.SimPeer) | A simulated second PC, so you can test with only one |
 | [`relay/`](relay/) | The Cloudflare Worker that introduces PCs |
 

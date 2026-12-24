@@ -43,7 +43,7 @@
 22. **The message for a PC that can't be found** now names the setting that helps: Settings > PC addresses.
 
 ### Documentation
-1. **README rebuilt** around animated panels and live ones: the current release, downloads, releases and open issues update by themselves. It now covers the new setup parts, adding by name and the new settings.
+1. **README rebuilt** around animated panels and live ones: the current release, downloads, releases and open issues update by themselves. New screenshots show the glass window in dark and light, Connection and Settings. The text and panels cover administrator windows, the new setup parts, adding by name, moving from PowerToys and what FakerInput means for security.
 2. **The setup's notice** covers the move to Program Files, the firewall rule, administrator windows, and what FakerInput means for security.
 3. **FakerInput credited** in NOTICE.md and the README, with its licence in the repository.
 4. **Known issues #23 to #26 added,** and #8 updated.

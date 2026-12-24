@@ -139,17 +139,18 @@ def controllers():
 def unlock():
     p = Panel(1200, 330, "Past the screens other apps can't touch")
     p.heading("Past the screens other apps can't touch", "Windows guards these from ordinary apps. A small service carries only your mouse and keys.", PURPLE)
-    p.style(".s{opacity:0;animation:s 7.5s infinite both}@keyframes s{0%{opacity:0}5%,28%{opacity:1}36%,100%{opacity:0}}")
+    p.style(".s{opacity:0;animation:s 10s infinite both}@keyframes s{0%{opacity:0}4%,22%{opacity:1}28%,100%{opacity:0}}")
     for i, (name, lines) in enumerate([("Sign-in screen", ["After a boot, a restart", "or signing out"]),
                                        ("Lock screen", ["Unlock it from the", "keyboard you're using"]),
-                                       ("UAC prompts", ["Say yes or no without", "walking over"])]):
-        x = 40 + i * 384
-        p.rect(x, 142, 352, 152)
-        p.rect(x, 142, 352, 152, PURPLE, extra=f'class="s" style="animation-delay:{i*2.5}s" fill-opacity=".15" stroke="{PURPLE}" stroke-width="3"')
-        p.text(x + 22, 190, name, 25, weight=800, room=220)
+                                       ("UAC prompts", ["Say yes or no without", "walking over"]),
+                                       ("Admin windows", ["Task Manager, installers,", "driver questions"])]):
+        x = 40 + i * 286
+        p.rect(x, 142, 262, 152)
+        p.rect(x, 142, 262, 152, PURPLE, extra=f'class="s" style="animation-delay:{i*2.5}s" fill-opacity=".15" stroke="{PURPLE}" stroke-width="3"')
+        p.text(x + 20, 190, name, 22, weight=800, room=180)
         for j, line in enumerate(lines):
-            p.text(x + 22, 226 + j * 27, line, 19, SOFT, room=220)
-        p.pixels(ICONS["unlock"], x + 252, 176, 6, PURPLE)
+            p.text(x + 20, 228 + j * 27, line, 18, SOFT, room=228)
+        p.pixels(ICONS["unlock"], x + 206, 170, 3, PURPLE)
     p.save(OUT / "unlock.svg")
 
 
@@ -178,8 +179,8 @@ tile("networks.svg", "Any network", ["Direct links between PCs,", "even across t
 tile("pads.svg", "Controllers too", ["Your controller follows", "you, rumble and all."], "Games never see it unplug", "pad", PURPLE)
 tile("private.svg", "Private by design", ["End to end encrypted with", "your own pairing code."], "No telemetry, no accounts", "lock", PURPLE)
 tile("familiar.svg", "Everything you know", ["Clipboard, files, edge", "switching and shortcuts."], "All of Mouse Without Borders", "clip", ORANGE)
-tile("look.svg", "Brand new look", ["Every monitor to scale.", "Drag them into place."], "Built from scratch in WPF", "window", ORANGE)
-tile("signin.svg", "No locked doors", ["Sign in, unlock and answer", "UAC from another PC."], "No second keyboard needed", "unlock", PURPLE)
+tile("look.svg", "Brand new look", ["See-through glass, dark or", "light. Screens to scale."], "Built from scratch in WPF", "window", ORANGE)
+tile("signin.svg", "No locked doors", ["Sign in, unlock, answer UAC", "and use admin windows."], "No second keyboard needed", "unlock", PURPLE)
 setup()
 route()
 arrange()

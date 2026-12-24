@@ -31,7 +31,7 @@ from kit import AMBER, BG, BLUE, BOX, CURSOR, GREEN, ICONS, INK, LINE, MID, ORAN
 ROOT = Path(__file__).resolve().parents[2]
 LONDON = ZoneInfo("Europe/London")
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "June", "July", "Aug", "Sept", "Oct", "Nov", "Dec"]
-STATUS_COLOR = {"Open": RED, "Partially Resolved": AMBER, "Deferred": MID, "Roadmap Idea": BLUE}
+STATUS_COLOR = {"Open": RED, "Investigating": PINK, "Partially Resolved": AMBER, "Deferred": MID, "Roadmap Idea": BLUE}
 STATUS_ORDER = list(STATUS_COLOR)
 
 
