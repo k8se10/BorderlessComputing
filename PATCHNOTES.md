@@ -9,16 +9,17 @@
 2. **Light mode.** Settings > Appearance (this PC only): Windows, Dark or Light, and a **Glass tint** slider from clear to solid. The default follows Windows. The tray menu matches.
 3. **A title bar** with the app's icon, its name and this PC's name, in the empty strip above the page.
 4. **Wrap around works with the screen arrangement.** Past the outermost screen, the pointer comes back in at the far side: left and right, top and bottom. It only wraps from one PC to another, and not where another screen lies further that way. It was already switched on by default but did nothing, so it now starts working for anyone who left it on.
-5. **Virtual mouse for games.** While a game holds the mouse, movement, buttons and the wheel go through a virtual HID mouse instead of injected input, like shared controllers do. The setup now includes the driver, FakerInput 0.1.1 (MIT), unless some version is already installed. It's signed by its publisher rather than Microsoft, so Windows may ask whether to install it. It's optional: without it, input is injected as before.
-6. **Control administrator windows from other PCs.** Windows ignores mouse and keyboard input from a normal app over windows with more rights: Task Manager, installers, "do you trust this driver" questions. The Secure Desktop service now carries input there too, as Mouse Without Borders' service mode did. The same setting covers it: **Control UAC prompts, the lock screen and administrator windows** (issue #23).
+5. **Virtual mouse for games.** While a game holds the mouse, movement, buttons and the wheel go through a virtual HID mouse instead of injected input, like shared controllers do. The setup now includes the driver, FakerInput 0.1.1 (MIT), unless some version is already installed. It's signed by its publisher rather than Microsoft, so Windows may ask whether to install it. It's optional: without it, input is injected as before. Buttons held on it are released when you leave the PC or the app closes.
+6. **Control administrator windows from other PCs.** Windows ignores mouse and keyboard input from a normal app over windows with more rights: Task Manager, installers, "do you trust this driver" questions. The Secure Desktop service now carries input there too, as Mouse Without Borders' service mode did. The same setting covers it: **Control UAC prompts, the lock screen and administrator windows** (issue #23). The service's helper follows whichever screen has the input, and releases anything still held if the app goes away.
 7. **The app is in Program Files.** Only administrators can change it there, and the service takes input from no other copy. Installing and updating need administrator rights; the app itself still runs without them. The setup removes the old copy from your user folder and keeps your settings.
-8. **Add a PC by name.** For PCs on one network without internet: give both the same code, then enter one PC's name on the other. It shows up in both layouts (issue #24).
+8. **Add a PC by name.** For PCs on one network without internet: give both the same code, then enter one PC's name on the other. It shows up in both layouts, unless you removed it there before (issue #24).
 9. **Settings that were missing since Mouse Without Borders:** fixed addresses for PCs that can't be found by name, exceptions for fullscreen apps, status messages, and all keyboard shortcuts, including Ctrl+Alt+F1 to F4 or 1 to 4.
 10. **Moving from PowerToys keeps your setup.** On a new install, the app starts with the key, layout and settings of PowerToys' Mouse Without Borders.
 11. **Firewall rule for the app,** so PCs on the local network can connect without Windows asking. It only allows the local network.
+12. **On a PC several people use,** only the person who set up control of the sign-in screen can change it. Before, the last one to run the app decided which PCs could reach the sign-in screen.
 
 ### Fixed
-1. **Mouse in games on the other PC jittered and jumped back.** Upstream draws its own pointer whenever the real one is hidden. Over a game that hides its pointer, that window made Windows show the pointer again, which closed the window, and so on with every movement. Each round also made this PC think the game had let go of the mouse, so the controlling PC switched between movement and old positions. The drawn pointer now appears only on PCs with no mouse, never over a game, and can't take the focus. A game's hold on the mouse no longer flickers (issue #8).
+1. **Mouse in games on the other PC jittered and jumped back.** Upstream draws its own pointer whenever the real one is hidden. Over a game that hides its pointer, that window made Windows show the pointer again, which closed the window, and so on with every movement. Each round also made this PC think the game had let go of the mouse, so the controlling PC switched between movement and old positions. The drawn pointer now appears only on PCs with no mouse, never over a game, and can't take the focus or a click. A game's hold on the mouse no longer flickers (issue #8).
 2. **Mouse froze for 10 ms or more at each key release** in games on the other PC, for example when letting go of W.
 3. **Late bursts of old movement over the internet.** Movement is now sent at most every 4 ms, like controllers, with everything since the last packet added up.
 4. **Pointer jumped when a game let go of the mouse.** The controlled PC now says where its pointer is.
@@ -32,7 +33,28 @@
 12. **Settings changed in the window are saved at once,** and layout changes connect right away.
 13. **The drawn pointer on a PC with no mouse** also appears when Windows reports a virtual mouse, and its setting now belongs to each PC instead of syncing.
 14. **Older security keys keep their letter case** when typed in. Only this app's own codes ignore it.
-15. **The Secure Desktop service and the app check each other** before passing any input: each confirms who is at the other end of the connection.
+15. **The Secure Desktop service and the app check each other** before passing any input: each confirms who is at the other end of the connection. The app and the service also no longer load extra code named in a .NET environment variable.
+16. **Control of the lock screen no longer has a time limit.** The service's helper used to stop after 30 minutes.
+17. **Every package in the setup has the release's version.** They still said 0.5.3, and a rebuilt setup could contain an older package.
+18. **HidHide keeps working after the move to Program Files.** The app registers its new location, and uninstalling removes the one it registered.
+19. **"Pairing code doesn't match" stays on the PC's card** while its other ports are tried.
+20. **Turning Transfer files back on** offers what's already copied again.
+21. **A service setting left over from Mouse Without Borders is ignored.** It could make the app look for a service that doesn't exist here.
+22. **The message for a PC that can't be found** now names the setting that helps: Settings > PC addresses.
+
+### Documentation
+1. **README rebuilt** around animated panels and live ones: the current release, downloads, releases and open issues update by themselves. It now covers the new setup parts, adding by name and the new settings.
+2. **The setup's notice** covers the move to Program Files, the firewall rule, administrator windows, and what FakerInput means for security.
+3. **FakerInput credited** in NOTICE.md and the README, with its licence in the repository.
+4. **Known issues #23 to #26 added,** and #8 updated.
+5. **Developer guide** updated for the three installer packages.
+
+### Groundwork
+1. **More automated tests.** A new test project covers the mouse in games, wrapping, ports, pairing codes, two-row layouts, importing settings and spotting administrator windows (40 tests). The Secure Desktop tests now also check who may connect and that held keys are released.
+2. **Installer split in two for the app:** one package for Program Files, and a small one per user for the Start menu, starting with Windows and the first launch, so the app never starts with administrator rights.
+3. **The release script always rebuilds every package** and pins FakerInput by its checksum.
+4. **The design preview** renders light mode, any glass tint and the whole Settings page.
+5. **Live README panels** are drawn by a GitHub workflow into their own branch, `readme-live`.
 
 ### Investigated, Not Yet Resolved
 1. **The setup's upgrade paths haven't been checked one by one.** Check a fresh install, an upgrade, a PC that already has FakerInput, answering no to its prompt, and that upgrading on a second PC works like on the first. Upgrading from v0.5.5 is confirmed on one PC: the app moved to Program Files, the old copy is gone, there's one entry each in the Start menu and startup apps, and the app runs without administrator rights.

@@ -280,6 +280,8 @@ Ctrl+Alt+Del is Windows' secure attention sequence. No app can intercept it, so 
 - A PC at its sign-in screen can be controlled but can't control others.
 - One profile per PC: with several Windows users, the last one whose app sent its settings counts, and one turning the setting off turns it off for all.
 
+**v0.5.6 (2026-12-24):** the stored profile now belongs to the Windows user who set it up; the service refuses changes from other users of the same PC. If that user turns the setting off, the profile is deleted and another user can set it up.
+
 ## issue #23 — Administrator windows couldn't be controlled from another PC
 
 **Status:** Partially Resolved
