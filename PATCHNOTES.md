@@ -1,6 +1,6 @@
 # Patch Notes
 
-## v0.5.6 — Beta (unreleased) — Administrator windows, connecting by name, liquid glass
+## v0.5.6 — Beta (2026-12-24) — Administrator windows, connecting by name, liquid glass
 
 **Summary:** Your other PCs can now control administrator windows: Task Manager, installers, driver questions. Much of what Mouse Without Borders could do and this app had lost is back: adding a PC by name without internet, PC addresses, fullscreen exceptions, changing shortcuts. The app moves to Program Files, the window becomes glass with a light mode, and the mouse in games on the other PC is steady, confirmed in a real game with the new virtual mouse driver. Most of the rest hasn't been checked between two real PCs yet.
 
