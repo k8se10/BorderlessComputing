@@ -479,7 +479,11 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <TextBox Style="{StaticResource Field}" FontSize="14" AutomationProperties.Name="PC name"
-                             Text="{Binding EnteredName, UpdateSourceTrigger=PropertyChanged}" />
+                             Text="{Binding EnteredName, UpdateSourceTrigger=PropertyChanged}">
+                        <TextBox.InputBindings>
+                            <KeyBinding Key="Enter" Command="{Binding AddByNameCommand}" />
+                        </TextBox.InputBindings>
+                    </TextBox>
                     <Button Grid.Column="1" Style="{StaticResource SubtleButton}" Content="Add by name" Margin="10,0,0,0" Command="{Binding AddByNameCommand}" />
                 </Grid>
                 <TextBlock Text="{Binding AddError}" Style="{StaticResource Caption}" Foreground="{DynamicResource DangerBrush}" Margin="0,8,0,0" />
