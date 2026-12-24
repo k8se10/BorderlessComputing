@@ -288,7 +288,9 @@ Ctrl+Alt+Del is Windows' secure attention sequence. No app can intercept it, so 
 
 **Round 1 (2026-12-24, v0.5.6):** the Secure Desktop helper now follows whichever desktop has the input and also serves the normal one. The app compares integrity levels (`ElevatedWindow`): when the window in front, or under the pointer for the mouse, has more rights than the app, the input goes to the helper (`SecureDesktopClient.TryForward`). The service and helper take input only from the app in Program Files run by the signed-in user (`AppCheck`), and the app checks that the pipes belong to SYSTEM.
 
-**Still to check:** two real PCs with Task Manager, an installer and a driver question; the lock screen and UAC again, since the helper was rewritten. A malicious program already running as the user could still tamper with the running app.
+**Round 2 (2026-12-24), user report:** answering a UAC prompt from the other PC works with the rewritten helper. Administrator windows and the lock screen seem to work too, but aren't confirmed yet.
+
+**Still to check:** two real PCs with Task Manager, an installer and a driver question, and the lock screen. A malicious program already running as the user could still tamper with the running app.
 
 ## issue #24 — PCs on one network couldn't pair without the relay, or on different ports
 
