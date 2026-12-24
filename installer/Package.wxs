@@ -1,11 +1,17 @@
-<!-- Borderless Computing installer: per-user, no admin rights, starts with Windows. -->
+<!--
+  Borderless Computing app: per machine, in Program Files. The Secure Desktop service only takes input from this copy, so
+  only administrators may change it. The per-user part (installer/User) starts it with Windows and launches it: this
+  package runs with administrator rights, and the app must not.
+-->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
-     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util"
+     xmlns:fire="http://wixtoolset.org/schemas/v4/wxs/firewall">
+  <!-- Up to v0.5.5 the app was a per-user package with another upgrade code; installer/User has that code and replaces it. -->
   <Package Name="Borderless Computing"
            Manufacturer="Borderless Computing"
            Version="$(ProductVersion)"
-           UpgradeCode="1B839646-BEA0-4D7F-932D-4980692A18CD"
-           Scope="perUser"
+           UpgradeCode="7D5B7A0E-3C0B-4F0C-9E55-2B8E6B0F4C31"
+           Scope="perMachine"
            Compressed="yes">
 
     <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of Borderless Computing is already installed." />
@@ -16,10 +22,10 @@
     <Property Id="ARPNOMODIFY" Value="1" />
     <Property Id="ARPCOMMENTS" Value="One mouse and keyboard across your PCs, wherever they are. Beta." />
 
-    <!-- %LOCALAPPDATA%\Programs\Borderless Computing -->
-    <StandardDirectory Id="LocalAppDataFolder">
-      <Directory Id="ProgramsDir" Name="Programs">
-        <Directory Id="INSTALLFOLDER" Name="Borderless Computing" />
+    <!-- Program Files\Borderless Computing\App. The service looks for the app here (AppCheck.AppPath). -->
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="BcDir" Name="Borderless Computing">
+        <Directory Id="INSTALLFOLDER" Name="App" />
       </Directory>
     </StandardDirectory>
 
@@ -31,38 +37,23 @@
       <Files Include="$(PublishDir)\**" />
     </ComponentGroup>
 
-    <Component Id="Shortcuts" Directory="INSTALLFOLDER" Guid="*">
-      <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="Borderless Computing"
-                Description="One mouse and keyboard across your PCs"
-                Target="[INSTALLFOLDER]BorderlessComputing.exe" WorkingDirectory="INSTALLFOLDER" Icon="AppIcon" />
-      <RegistryValue Root="HKCU" Key="Software\Borderless Computing" Name="Installed" Type="integer" Value="1" KeyPath="yes" />
+    <Component Id="Location" Directory="INSTALLFOLDER" Guid="*">
+      <RegistryValue Root="HKLM" Key="Software\Borderless Computing\App" Name="Path" Type="string" Value="[INSTALLFOLDER]BorderlessComputing.exe" KeyPath="yes" />
     </Component>
 
-    <!-- Start with Windows. Can be turned off in Task Manager, Startup apps. -->
-    <Component Id="StartWithWindows" Directory="INSTALLFOLDER" Guid="*">
-      <RegistryValue Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\Run" Name="Borderless Computing"
-                     Type="string" Value="&quot;[INSTALLFOLDER]BorderlessComputing.exe&quot;" KeyPath="yes" />
+    <!-- PCs on the local network connect to each other directly. Without a rule, that depends on how Windows' own firewall
+         question was answered. Connections still have to prove the pairing code. -->
+    <Component Id="Firewall" Directory="INSTALLFOLDER" Guid="*">
+      <RegistryValue Root="HKLM" Key="Software\Borderless Computing\App" Name="Firewall" Type="integer" Value="1" KeyPath="yes" />
+      <fire:FirewallException Id="AppFirewall" Name="Borderless Computing" Program="[INSTALLFOLDER]BorderlessComputing.exe"
+                              Description="Lets your paired PCs on the local network connect to this PC."
+                              Protocol="tcp" Scope="localSubnet" Profile="all" IgnoreFailure="yes" />
     </Component>
 
     <Feature Id="Main" Title="Borderless Computing" Level="1">
       <ComponentGroupRef Id="AppFiles" />
-      <ComponentRef Id="Shortcuts" />
-      <ComponentRef Id="StartWithWindows" />
+      <ComponentRef Id="Location" />
+      <ComponentRef Id="Firewall" />
     </Feature>
-
-    <!-- Launch the app when a fresh install or upgrade finishes. -->
-    <!-- Borderless Computing replaces Mouse Without Borders: turn off PowerToys' copy and remove the standalone one
-         (issue #10). Runs after this install has finished; it waits for Windows Installer to be free before removing. -->
-    <CustomAction Id="ReplaceMwb" Directory="INSTALLFOLDER" ExeCommand="&quot;[INSTALLFOLDER]BorderlessComputing.exe&quot; --replace-mwb" Return="asyncNoWait" Impersonate="yes" />
-    <CustomAction Id="ReplaceMwbSilent" Directory="INSTALLFOLDER" ExeCommand="&quot;[INSTALLFOLDER]BorderlessComputing.exe&quot; --replace-mwb --silent" Return="asyncNoWait" Impersonate="yes" />
-    <!-- On uninstall, make any controller this app hid from games visible again (HidHide). -->
-    <CustomAction Id="RestoreHidHide" Directory="INSTALLFOLDER" ExeCommand="&quot;[INSTALLFOLDER]BorderlessComputing.exe&quot; --restore-hidhide" Return="ignore" Impersonate="yes" />
-    <CustomAction Id="LaunchApp" Directory="INSTALLFOLDER" ExeCommand="&quot;[INSTALLFOLDER]BorderlessComputing.exe&quot; --show" Return="asyncNoWait" Impersonate="yes" />
-    <InstallExecuteSequence>
-      <Custom Action="RestoreHidHide" After="InstallInitialize" Condition="REMOVE = &quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
-      <Custom Action="ReplaceMwb" After="InstallFinalize" Condition="NOT REMOVE AND (UILevel &gt; 3 OR BC_ALLOW_PROMPT = &quot;1&quot;)" />
-      <Custom Action="ReplaceMwbSilent" After="ReplaceMwb" Condition="NOT REMOVE AND UILevel &lt;= 3 AND NOT BC_ALLOW_PROMPT = &quot;1&quot;" />
-      <Custom Action="LaunchApp" After="ReplaceMwbSilent" Condition="NOT REMOVE" />
-    </InstallExecuteSequence>
   </Package>
 </Wix>

@@ -312,6 +312,13 @@ namespace MouseWithoutBorders
         private bool shownSetupFormOneTime;
         private bool myDesktopNotActive;
 
+        // Borderless Computing: forget which modifier keys are down, for the hooks and for input from other PCs.
+        private static void ResetModifiers()
+        {
+            InputSimulation.ResetSystemKeyFlags();
+            Common.DoSomethingInTheInputCallbackThread(() => Common.Hook?.ResetModifiers());
+        }
+
         private void HelperTimer_Tick(object sender, EventArgs e)
         {
             Helper.WndProcCounter++;
@@ -339,20 +346,28 @@ namespace MouseWithoutBorders
                 }
 
                 bool keepConnectionsOnSecureDesktop = !Setting.Values.UseService && WinAPI.IsCurrentSessionAllowed();
-                if (WinAPI.IsMyDesktopActive())
+                bool myDesktopActive = WinAPI.IsMyDesktopActive();
+                SecureDesktopClient.Tick(myDesktopActive);
+                if (keepConnectionsOnSecureDesktop && myDesktopActive && myDesktopNotActive && Common.Sk != null)
                 {
-                    SecureDesktopClient.OnDesktopBack();
+                    // Borderless Computing: upstream reset these where it closed its sockets, which no longer happens. The
+                    // hooks never see keys released on the other desktop (Win+L), so without this they stay "down" and the
+                    // switching shortcuts stop working.
+                    myDesktopNotActive = false;
+                    Logger.Log("Back from the UAC prompt or lock screen.");
+                    ResetModifiers();
+                    InitAndCleanup.ReleaseAllKeys();
                 }
 
-                if (!WinAPI.IsMyDesktopActive() && keepConnectionsOnSecureDesktop)
+                if (!myDesktopActive && keepConnectionsOnSecureDesktop)
                 {
                     if (!myDesktopNotActive)
                     {
                         Logger.Log("Another desktop is active (UAC prompt or lock screen). Staying connected.");
+                        ResetModifiers();
                     }
 
                     myDesktopNotActive = true;
-                    SecureDesktopClient.OnSecureDesktop();
                 }
                 else if (!WinAPI.IsMyDesktopActive() || !WinAPI.IsCurrentSessionAllowed())
                 {

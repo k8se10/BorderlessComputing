@@ -712,5 +712,12 @@ namespace MouseWithoutBorders.Class
         {
             CtrlDown = winDown = altDown = false;
         }
+
+        // Borderless Computing: after a UAC prompt or the lock screen, also Shift (upstream left it).
+        internal void ResetModifiers()
+        {
+            ResetLastSwitchKeys();
+            shiftDown = false;
+        }
     }
 }

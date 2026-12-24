@@ -15,7 +15,9 @@ namespace BorderlessComputing.SecureDesktop
         private const uint TokenAllAccessNeeded = 0x0020 | 0x0008 | 0x0002 | 0x0001 | 0x0100 | 0x00020000 | 0x00020000 | 0x0080;
         private const uint CreateUnicodeEnvironment = 0x00000400;
         private const uint CreateNoWindow = 0x08000000;
-        private const uint DesktopReadObjects = 0x0001;
+        private const uint GenericAll = 0x10000000;
+        private const uint ProcessQueryLimitedInformation = 0x1000;
+        private const uint TokenQuery = 0x0008;
         private const int UoiName = 2;
 
         /// <summary>
@@ -161,26 +163,90 @@ namespace BorderlessComputing.SecureDesktop
             return (int)session;
         }
 
-        /// <summary>The name of the desktop currently receiving input ("Default", "Winlogon", ...), or "".</summary>
-        internal static string InputDesktopName()
+        /// <summary>The process at the other end of a pipe this process created, or 0.</summary>
+        internal static int PidOfPipeClient(SafeHandle pipe) => GetNamedPipeClientProcessId(pipe, out uint pid) ? (int)pid : 0;
+
+        /// <summary>A process's program file and the user it runs as. False if it's gone or can't be read.</summary>
+        internal static bool TryDescribeProcess(int pid, out string path, out string userSid)
         {
-            IntPtr desk = OpenInputDesktop(0, false, DesktopReadObjects);
+            path = userSid = null;
+            IntPtr process = OpenProcess(ProcessQueryLimitedInformation, false, (uint)pid);
+            if (process == IntPtr.Zero)
+            {
+                return false;
+            }
+
+            IntPtr token = IntPtr.Zero;
+            try
+            {
+                var buffer = new StringBuilder(1024);
+                int length = buffer.Capacity;
+                if (!QueryFullProcessImageName(process, 0, buffer, ref length) || !OpenProcessToken(process, TokenQuery, out token))
+                {
+                    return false;
+                }
+
+                path = buffer.ToString();
+                using var identity = new WindowsIdentity(token);
+                userSid = identity.User?.Value;
+                return userSid != null;
+            }
+            finally
+            {
+                if (token != IntPtr.Zero)
+                {
+                    CloseHandle(token);
+                }
+
+                CloseHandle(process);
+            }
+        }
+
+        private static IntPtr attachedDesktop;
+        private static string attachedName;
+
+        /// <summary>
+        /// Moves this thread to the desktop that has input now (normal, UAC and lock screen, screen saver), since Windows only
+        /// takes injected input from there. Returns its name, or "" when there is none. The thread must own no windows.
+        /// </summary>
+        internal static string FollowInputDesktop()
+        {
+            IntPtr desk = OpenInputDesktop(0, false, GenericAll);
             if (desk == IntPtr.Zero)
             {
                 return string.Empty;
             }
 
-            try
-            {
-                var buffer = new byte[256];
-                return GetUserObjectInformation(desk, UoiName, buffer, buffer.Length, out uint needed)
-                    ? Encoding.Unicode.GetString(buffer, 0, (int)Math.Max(0, Math.Min(needed, (uint)buffer.Length)) ).TrimEnd('\0')
-                    : string.Empty;
-            }
-            finally
+            string name = DesktopName(desk);
+            if (attachedDesktop != IntPtr.Zero && name.Equals(attachedName, StringComparison.OrdinalIgnoreCase))
             {
                 CloseDesktop(desk);
+                return name;
             }
+
+            if (!SetThreadDesktop(desk))
+            {
+                Log.Write($"SetThreadDesktop({name}) failed: {Marshal.GetLastWin32Error()}.");
+                CloseDesktop(desk);
+                return string.Empty;
+            }
+
+            if (attachedDesktop != IntPtr.Zero)
+            {
+                CloseDesktop(attachedDesktop);
+            }
+
+            attachedDesktop = desk;
+            attachedName = name;
+            return name;
+        }
+
+        private static string DesktopName(IntPtr desk)
+        {
+            var buffer = new byte[256];
+            return GetUserObjectInformation(desk, UoiName, buffer, buffer.Length, out uint needed)
+                ? Encoding.Unicode.GetString(buffer, 0, (int)Math.Min(needed, (uint)buffer.Length)).TrimEnd('\0')
+                : string.Empty;
         }
 
         internal static bool SendKey(ushort vk, ushort scan, uint flags)
@@ -331,6 +397,12 @@ namespace BorderlessComputing.SecureDesktop
 
         [DllImport("user32.dll", SetLastError = true)]
         private static extern bool CloseDesktop(IntPtr desktop);
+
+        [DllImport("user32.dll", SetLastError = true)]
+        private static extern bool SetThreadDesktop(IntPtr desktop);
+
+        [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+        private static extern bool QueryFullProcessImageName(IntPtr process, uint flags, StringBuilder name, ref int length);
 
         [DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
         private static extern bool GetUserObjectInformation(IntPtr obj, int index, byte[] info, int length, out uint needed);

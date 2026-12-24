@@ -9,15 +9,20 @@ using System.Security.Principal;
 namespace BorderlessComputing.SecureDesktop
 {
     /// <summary>
-    /// Runs as SYSTEM on the secure desktop (UAC prompt, lock screen) while it's showing. Accepts one connection at a
-    /// time from the signed-in user, in the same session, and injects the fixed-size mouse and keyboard messages it
-    /// receives, after checking every flag against an allow-list. Exits about a second after the secure desktop
-    /// closes, and after 30 minutes at most.
+    /// Runs as SYSTEM in the signed-in user's session while the app needs it: for UAC prompts, the lock screen, and windows
+    /// of programs running as administrator, where Windows blocks input from a normal program like the app. It follows
+    /// whichever desktop has input. Accepts one connection at a time, only from the installed app, and injects the
+    /// fixed-size mouse and keyboard messages it receives after checking every flag against an allow-list. Exits soon
+    /// after the app disconnects, releasing anything still held.
     /// </summary>
     internal static class Helper
     {
-        private static readonly TimeSpan MaxLifetime = TimeSpan.FromMinutes(30);
-        private const int GoneAfterMs = 1200;
+        private static readonly TimeSpan WaitForApp = TimeSpan.FromSeconds(10);
+        private const int CheckDesktopEveryMs = 20;
+        private const int MaxPipeErrors = 20;
+
+        private static readonly HeldInput Held = new();
+        private static long desktopCheckedAt;
 
         internal static int Run(int session, string userSid)
         {
@@ -37,46 +42,50 @@ namespace BorderlessComputing.SecureDesktop
                 return 4;
             }
 
-            using var done = new CancellationTokenSource();
-            var watchdog = new Thread(() => Watch(done)) { IsBackground = true, Name = "watchdog" };
-            watchdog.Start();
             Log.Write($"Helper running in session {session}.");
-
-            int injected = 0;
-            while (!done.IsCancellationRequested)
+            int injected = 0, errors = 0;
+            while (errors < MaxPipeErrors)
             {
+                using var wait = new CancellationTokenSource(WaitForApp);
                 try
                 {
+                    // FirstPipeInstance: fail if another program already took the name, instead of sharing it.
                     using NamedPipeServerStream pipe = NamedPipeServerStreamAcl.Create(
-                        SecureDesktopProtocol.InputPipe(session), PipeDirection.In, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous, 4096, 0, InputPipeSecurity(user));
-                    pipe.WaitForConnectionAsync(done.Token).GetAwaiter().GetResult();
-                    if (Native.SessionOfPipeClient(pipe.SafePipeHandle) != session)
+                        SecureDesktopProtocol.InputPipe(session), PipeDirection.In, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous | PipeOptions.FirstPipeInstance, 4096, 0, InputPipeSecurity(user));
+                    pipe.WaitForConnectionAsync(wait.Token).GetAwaiter().GetResult();
+                    if (!AppCheck.IsApp(pipe, session, userSid, out string problem))
                     {
-                        Log.Write("Refused a connection from another session.");
+                        Log.Write($"Refused an input connection: {problem}.");
+                        errors++;
                         continue;
                     }
 
+                    errors = 0;
                     var message = new byte[SecureDesktopProtocol.MessageSize];
-                    while (!done.IsCancellationRequested)
+                    while (true)
                     {
-                        pipe.ReadExactlyAsync(message, done.Token).AsTask().GetAwaiter().GetResult();
+                        pipe.ReadExactlyAsync(message).AsTask().GetAwaiter().GetResult();
                         if (Inject(message))
                         {
                             injected++;
+                            Held.Track(message);
                         }
                     }
                 }
                 catch (OperationCanceledException)
                 {
-                    break;
+                    break; // nobody connected in time
                 }
                 catch (EndOfStreamException)
                 {
-                    // the app disconnected; wait for it to come back until the secure desktop closes
+                    ReleaseHeld(); // the app disconnected; wait a moment in case it comes back
                 }
-                catch (IOException e)
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException)
                 {
-                    Log.Write($"Input pipe error: {e.Message}");
+                    ReleaseHeld();
+                    errors++;
+                    Log.Write($"Input pipe error: {e.GetType().Name}: {e.Message}");
+                    Thread.Sleep(250);
                 }
             }
 
@@ -84,8 +93,42 @@ namespace BorderlessComputing.SecureDesktop
             return 0;
         }
 
+        private static void ReleaseHeld()
+        {
+            List<byte[]> releases = Held.TakeReleases();
+            foreach (byte[] m in releases)
+            {
+                Inject(m);
+            }
+
+            if (releases.Count > 0)
+            {
+                Log.Write($"Released {releases.Count} held keys or buttons.");
+            }
+        }
+
         private static bool Inject(byte[] m)
         {
+            long now = Environment.TickCount64;
+            if (now - desktopCheckedAt >= CheckDesktopEveryMs)
+            {
+                desktopCheckedAt = now;
+                Native.FollowInputDesktop();
+            }
+
+            if (Send(m, out bool allowed) || !allowed)
+            {
+                return allowed;
+            }
+
+            // The desktop changed since the last check (a prompt opened or closed): catch up and try once more.
+            Native.FollowInputDesktop();
+            return Send(m, out _);
+        }
+
+        private static bool Send(byte[] m, out bool allowed)
+        {
+            allowed = false;
             switch (m[0])
             {
                 case SecureDesktopProtocol.Keyboard:
@@ -93,7 +136,8 @@ namespace BorderlessComputing.SecureDesktop
                         ushort vk = BitConverter.ToUInt16(m, 1);
                         ushort scan = BitConverter.ToUInt16(m, 3);
                         uint flags = BitConverter.ToUInt32(m, 5);
-                        return (flags & ~SecureDesktopProtocol.KeyFlagsAllowed) == 0 && vk <= 0xFE && Native.SendKey(vk, scan, flags);
+                        allowed = (flags & ~SecureDesktopProtocol.KeyFlagsAllowed) == 0 && vk <= 0xFE;
+                        return allowed && Native.SendKey(vk, scan, flags);
                     }
 
                 case SecureDesktopProtocol.Mouse:
@@ -102,7 +146,8 @@ namespace BorderlessComputing.SecureDesktop
                         int dy = BitConverter.ToInt32(m, 5);
                         int data = BitConverter.ToInt32(m, 9);
                         uint flags = BitConverter.ToUInt32(m, 13);
-                        return (flags & ~SecureDesktopProtocol.MouseFlagsAllowed) == 0 && Native.SendMouse(dx, dy, data, flags);
+                        allowed = (flags & ~SecureDesktopProtocol.MouseFlagsAllowed) == 0;
+                        return allowed && Native.SendMouse(dx, dy, data, flags);
                     }
 
                 default:
@@ -110,37 +155,13 @@ namespace BorderlessComputing.SecureDesktop
             }
         }
 
-        private static void Watch(CancellationTokenSource done)
-        {
-            var life = Stopwatch.StartNew();
-            var away = new Stopwatch();
-            while (!done.IsCancellationRequested)
-            {
-                bool secure = string.Equals(Native.InputDesktopName(), "Winlogon", StringComparison.OrdinalIgnoreCase);
-                if (secure)
-                {
-                    away.Reset();
-                }
-                else if (!away.IsRunning)
-                {
-                    away.Start();
-                }
-
-                if (away.ElapsedMilliseconds > GoneAfterMs || life.Elapsed > MaxLifetime)
-                {
-                    done.Cancel();
-                    return;
-                }
-
-                Thread.Sleep(200);
-            }
-        }
-
         private static PipeSecurity InputPipeSecurity(SecurityIdentifier user)
         {
+            var system = new SecurityIdentifier(WellKnownSidType.LocalSystemSid, null);
             var security = new PipeSecurity();
+            security.SetOwner(system); // what the app checks before it sends anything
             security.AddAccessRule(new PipeAccessRule(new SecurityIdentifier(WellKnownSidType.NetworkSid, null), PipeAccessRights.FullControl, AccessControlType.Deny));
-            security.AddAccessRule(new PipeAccessRule(new SecurityIdentifier(WellKnownSidType.LocalSystemSid, null), PipeAccessRights.FullControl, AccessControlType.Allow));
+            security.AddAccessRule(new PipeAccessRule(system, PipeAccessRights.FullControl, AccessControlType.Allow));
             security.AddAccessRule(new PipeAccessRule(user, PipeAccessRights.Write | PipeAccessRights.ReadAttributes | PipeAccessRights.ReadPermissions | PipeAccessRights.Synchronize, AccessControlType.Allow));
             return security;
         }

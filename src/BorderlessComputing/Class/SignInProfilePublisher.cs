@@ -129,13 +129,11 @@ namespace MouseWithoutBorders.Class
                 return;
             }
 
-            using var control = new NamedPipeClientStream(".", SecureDesktopProtocol.ControlPipe, PipeDirection.InOut);
-            control.Connect(2000);
-
             // Only hand the pairing code to the service, not to another program that took its pipe name.
-            if (!SecureDesktopProtocol.IsServicePipe(control.SafePipeHandle))
+            using NamedPipeClientStream control = SecureDesktopClient.OpenControl(out string problem);
+            if (control == null)
             {
-                Report("the pipe doesn't belong to the service");
+                Report(problem);
                 nextCheck = Environment.TickCount64 + RetryAfterMs;
                 return;
             }

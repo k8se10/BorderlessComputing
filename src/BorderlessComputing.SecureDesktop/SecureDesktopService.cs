@@ -10,10 +10,10 @@ using System.ServiceProcess;
 namespace BorderlessComputing.SecureDesktop
 {
     /// <summary>
-    /// LocalSystem service with two jobs. When the signed-in user's Borderless Computing asks (a UAC prompt or the lock
-    /// screen is showing), it starts the helper on that session's secure desktop. While nobody is signed in, it runs the
-    /// sign-in agent there (see <see cref="SignInSupervisor"/>). The service itself never uses the network; requests are
-    /// only accepted from processes in the active console session.
+    /// LocalSystem service with two jobs. When the signed-in user's Borderless Computing asks (a UAC prompt, the lock screen
+    /// or an administrator window needs input), it starts the helper in that session. While nobody is signed in, it runs
+    /// the sign-in agent there (see <see cref="SignInSupervisor"/>). The service itself never uses the network; requests are
+    /// only accepted from the installed app (see <see cref="AppCheck"/>) in the active console session.
     /// </summary>
     internal sealed class SecureDesktopService : ServiceBase
     {
@@ -22,6 +22,8 @@ namespace BorderlessComputing.SecureDesktop
         private readonly SignInSupervisor signIn;
         private Thread worker;
         private Thread supervisor;
+        private Process helper;
+        private int helperSession;
 
         public SecureDesktopService()
         {
@@ -50,6 +52,7 @@ namespace BorderlessComputing.SecureDesktop
             stop.Cancel();
             worker?.Join(3000);
             supervisor?.Join(10_000);
+            StopHelper(); // it would keep this program's file in use during an upgrade
             Log.Write("Service stopped.");
         }
 
@@ -60,7 +63,7 @@ namespace BorderlessComputing.SecureDesktop
                 try
                 {
                     using NamedPipeServerStream pipe = NamedPipeServerStreamAcl.Create(
-                        SecureDesktopProtocol.ControlPipe, PipeDirection.InOut, 4, PipeTransmissionMode.Byte, PipeOptions.Asynchronous, 16, 16, ControlPipeSecurity());
+                        SecureDesktopProtocol.ControlPipe, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous | PipeOptions.FirstPipeInstance, 16, 16, ControlPipeSecurity());
                     pipe.WaitForConnectionAsync(stop.Token).GetAwaiter().GetResult();
                     Handle(pipe);
                 }
@@ -95,6 +98,18 @@ namespace BorderlessComputing.SecureDesktop
                 return;
             }
 
+            // The sign-in agent, which this service started, may only ask for Ctrl+Alt+Del. Everything else is for the app.
+            int agent = signIn.AgentPid;
+            bool fromAgent = agent != 0 && command == SecureDesktopProtocol.SendSas && Native.PidOfPipeClient(pipe.SafePipeHandle) == agent;
+            string user = Native.SessionUserSid(session);
+            string problem = null;
+            if (!fromAgent && !AppCheck.IsApp(pipe, session, user, out problem))
+            {
+                Log.Write($"Refused a request (command {command}): {problem}.");
+                pipe.WriteByte(0);
+                return;
+            }
+
             if (command == SecureDesktopProtocol.SendSas)
             {
                 // v0.5.4: Windows silently ignores SendSAS from a service unless SoftwareSASGeneration allows services
@@ -116,11 +131,11 @@ namespace BorderlessComputing.SecureDesktop
 
             if (command == SecureDesktopProtocol.SetProfile)
             {
-                pipe.WriteByte(SetProfile(pipe, timeout.Token) ? (byte)1 : (byte)0);
+                pipe.WriteByte(SetProfile(pipe, user, timeout.Token) ? (byte)1 : (byte)0);
                 return;
             }
 
-            bool ok = HelperRunning(session) || StartHelper(session);
+            bool ok = HelperRunning(session) || StartHelper(session, user);
             pipe.WriteByte(ok ? (byte)1 : (byte)0);
         }
 
@@ -138,7 +153,7 @@ namespace BorderlessComputing.SecureDesktop
         }
 
         /// <summary>The app's pairing code, layout or switch changed. Checked before it's stored; never logged.</summary>
-        private bool SetProfile(NamedPipeServerStream pipe, CancellationToken cancel)
+        private bool SetProfile(NamedPipeServerStream pipe, string user, CancellationToken cancel)
         {
             int length = BitConverter.ToInt32(Read(pipe, 4, cancel));
             if (length is <= 0 or > SignInProfile.MaxBytes)
@@ -154,8 +169,17 @@ namespace BorderlessComputing.SecureDesktop
                 return false;
             }
 
+            // On a shared PC, one user mustn't be able to point the sign-in screen at their own PCs for everyone.
+            SignInProfile stored = store.Load(out _);
+            if (!string.IsNullOrEmpty(stored?.OwnerSid) && !stored.OwnerSid.Equals(user, StringComparison.OrdinalIgnoreCase))
+            {
+                Log.Write("Sign-in: refused a profile (another user of this PC set it up).");
+                return false;
+            }
+
             if (profile.Enabled)
             {
+                profile.OwnerSid = user;
                 store.Save(profile);
                 Log.Write("Sign-in: profile updated.");
             }
@@ -169,30 +193,64 @@ namespace BorderlessComputing.SecureDesktop
             return true;
         }
 
-        private bool HelperRunning(int session)
-        {
-            string name = Path.GetFileNameWithoutExtension(Environment.ProcessPath);
-            return Process.GetProcessesByName(name).Any(p => p.SessionId == session && p.Id != Environment.ProcessId && p.Id != signIn.AgentPid);
-        }
+        /// <summary>The helper this service started itself. Never found by name: any program can call itself that.</summary>
+        private bool HelperRunning(int session) => helper is { HasExited: false } && helperSession == session;
 
-        private static bool StartHelper(int session)
+        private bool StartHelper(int session, string sid)
         {
-            string sid = Native.SessionUserSid(session);
-            if (sid == null)
+            StopHelper();
+            string command = $"\"{Environment.ProcessPath}\" --helper {session} {sid}";
+            if (!Native.StartAsSystemOnDesktop(command, "winlogon", session, out int pid))
             {
-                Log.Write($"No signed-in user in session {session}.");
+                Log.Write($"Couldn't start the helper in session {session}.");
                 return false;
             }
 
-            string command = $"\"{Environment.ProcessPath}\" --helper {session} {sid}";
-            bool started = Native.StartAsSystemOnDesktop(command, "winlogon", session, out _);
-            Log.Write(started ? $"Helper started on the secure desktop of session {session}." : $"Couldn't start the helper in session {session}.");
-            return started;
+            try
+            {
+                helper = Process.GetProcessById(pid);
+                _ = helper.SafeHandle; // opens it now, so the ID can't come to mean another process
+                helperSession = session;
+            }
+            catch (Exception e) when (e is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception)
+            {
+                Log.Write($"The helper ended right away ({e.GetType().Name}).");
+                helper = null;
+                return false;
+            }
+
+            Log.Write($"Helper started in session {session}.");
+            return true;
+        }
+
+        private void StopHelper()
+        {
+            Process old = helper;
+            helper = null;
+            if (old == null)
+            {
+                return;
+            }
+
+            try
+            {
+                if (!old.HasExited)
+                {
+                    old.Kill();
+                    old.WaitForExit(2000);
+                }
+            }
+            catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception)
+            {
+            }
+
+            old.Dispose();
         }
 
         private static PipeSecurity ControlPipeSecurity()
         {
             var security = new PipeSecurity();
+            security.SetOwner(new SecurityIdentifier(WellKnownSidType.LocalSystemSid, null)); // what the app checks
             security.AddAccessRule(new PipeAccessRule(new SecurityIdentifier(WellKnownSidType.NetworkSid, null), PipeAccessRights.FullControl, AccessControlType.Deny));
             security.AddAccessRule(new PipeAccessRule(new SecurityIdentifier(WellKnownSidType.LocalSystemSid, null), PipeAccessRights.FullControl, AccessControlType.Allow));
             security.AddAccessRule(new PipeAccessRule(new SecurityIdentifier(WellKnownSidType.InteractiveSid, null), PipeAccessRights.ReadWrite, AccessControlType.Allow));

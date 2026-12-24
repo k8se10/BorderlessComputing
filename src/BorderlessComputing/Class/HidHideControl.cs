@@ -109,11 +109,13 @@ namespace MouseWithoutBorders.Class
         {
             State state = Load();
             var args = new List<string>();
-            if (!state.AppRegistered && !Run("--app-list").Contains(Environment.ProcessPath, StringComparison.OrdinalIgnoreCase))
+            bool registeredHere = state.AppRegistered && string.Equals(state.AppPath, Environment.ProcessPath, StringComparison.OrdinalIgnoreCase);
+            if (!registeredHere && !Run("--app-list").Contains(Environment.ProcessPath, StringComparison.OrdinalIgnoreCase))
             {
                 args.Add("--app-reg");
                 args.Add(Environment.ProcessPath);
                 state.AppRegistered = true;
+                state.AppPath = Environment.ProcessPath; // the app moved to Program Files; unregister what was registered
             }
 
             string alreadyHidden = Run("--dev-list");
@@ -164,7 +166,7 @@ namespace MouseWithoutBorders.Class
                 if (state.AppRegistered)
                 {
                     args.Add("--app-unreg");
-                    args.Add(Environment.ProcessPath);
+                    args.Add(state.AppPath ?? Environment.ProcessPath);
                 }
 
                 if (state.CloakTurnedOn)
@@ -267,6 +269,8 @@ namespace MouseWithoutBorders.Class
             public List<string> Hidden { get; set; } = [];
 
             public bool AppRegistered { get; set; }
+
+            public string AppPath { get; set; }
 
             public bool CloakTurnedOn { get; set; }
         }

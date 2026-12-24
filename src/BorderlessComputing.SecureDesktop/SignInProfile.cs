@@ -49,6 +49,9 @@ namespace BorderlessComputing.SecureDesktop
 
         public List<SignInPeer> Peers { get; set; } = [];
 
+        /// <summary>Who set this profile up. Filled in by the service, which only lets the same user change it.</summary>
+        public string OwnerSid { get; set; } = string.Empty;
+
         internal byte[] Serialize() => JsonSerializer.SerializeToUtf8Bytes(this);
 
         /// <summary>Parses and checks a profile. Returns null, with a reason that never contains its contents, if it isn't usable.</summary>

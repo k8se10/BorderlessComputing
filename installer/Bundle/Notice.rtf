@@ -2,16 +2,17 @@
 \b Borderless Computing - please read before installing\b0\par\par
 Borderless Computing shares one mouse, keyboard, clipboard and game controllers between your PCs, directly over your network or the internet.\par\par
 \b What this setup installs\b0\par\par
-- Borderless Computing for your user account, starting with Windows.\par\par
+- Borderless Computing, in Program Files, starting with Windows for your user account, and a firewall rule that lets PCs on your local network connect to it. Setting it up and updating it needs administrator rights. The app itself runs without them.\par\par
 - If they're missing: ViGEmBus (virtual game controllers, BSD-3-Clause) and HidHide (controller hiding, MIT), by Nefarius Software Solutions, and FakerInput (a virtual mouse for games, MIT), by Ryodigi Solutions LLC. Windows may ask whether to install FakerInput; if you say no, everything else still works. These stay installed if you uninstall Borderless Computing, since other apps may use them.\par\par
 - The Borderless Computing Secure Desktop service, in Program Files, running as LocalSystem. Windows asks for administrator rights once.\par\par
 \b What the Secure Desktop service means for security\b0\par\par
-UAC prompts and the lock screen run on Windows' secure desktop, which normally blocks other programs from clicking or typing there. This service lets your paired PCs click and type into UAC prompts and the lock screen on this PC, like Microsoft's Mouse Without Borders in service mode. That means:\par\par
-- Anyone using one of your paired PCs can approve UAC prompts on this PC.\par\par
+Windows normally blocks other programs from clicking or typing into UAC prompts, the lock screen, and windows of programs running as administrator (Task Manager, installers, driver questions). This service lets your paired PCs do that on this PC, like Microsoft's Mouse Without Borders in service mode. That means:\par\par
+- Anyone using one of your paired PCs can approve UAC prompts and control administrator windows on this PC.\par\par
 - Any program running as you on a paired PC that can read your pairing code could connect as one of your PCs and approve its own UAC prompt, gaining administrator rights without you clicking anything.\par\par
+- The service only takes input from the installed Borderless Computing app. A malicious program already running as you on this PC may still be able to misuse that app to get administrator rights.\par\par
 - While nobody is signed in to this PC (after it starts, or after you sign out), the service connects to your paired PCs, so they can use the mouse and keyboard at the sign-in screen. Your Windows password is still needed. For this, an encrypted copy of your pairing code is kept on this PC, readable only by Windows itself and administrators, and a firewall rule lets PCs on your local network connect.\par\par
 Pressing Ctrl+Alt+End while controlling another PC raises Ctrl+Alt+Del on it. For that, the setup turns on the Windows policy that lets services raise Ctrl+Alt+Del (SoftwareSASGeneration = Services), if it isn't configured already. It's removed again when the service is uninstalled.\par\par
-You can turn this off at any time in Settings: Control UAC prompts and the lock screen. That also deletes the copy of your pairing code. Uninstalling Borderless Computing removes the service.\par\par
+You can turn this off at any time in Settings: Control UAC prompts, the lock screen and administrator windows. That also deletes the copy of your pairing code. Uninstalling Borderless Computing removes the service.\par\par
 \b License\b0\par\par
 Borderless Computing is a fork of Mouse Without Borders (Microsoft PowerToys), MIT License. Full notices: https://github.com/k8se10/BorderlessComputing/blob/main/NOTICE.md\par\par
 }

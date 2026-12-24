@@ -1,0 +1,62 @@
+<!--
+  Borderless Computing, the per-user part: Start menu, starting with Windows, and launching the app after setup. The app
+  itself is in Program Files (installer/Package.wxs). This package has the upgrade code of the old per-user app (up to
+  v0.5.5), so installing it removes that copy from the user's profile. It runs without administrator rights, and so does
+  everything it starts.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
+  <Package Name="Borderless Computing (this user)"
+           Manufacturer="Borderless Computing"
+           Version="$(ProductVersion)"
+           UpgradeCode="1B839646-BEA0-4D7F-932D-4980692A18CD"
+           Scope="perUser"
+           Compressed="yes">
+
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of Borderless Computing is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <Icon Id="AppIcon" SourceFile="..\..\src\BorderlessComputing\Logo.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+
+    <!-- Where the app package, installed just before this one, put the app. -->
+    <Property Id="APPEXE" Secure="yes">
+      <RegistrySearch Id="FindApp" Root="HKLM" Key="Software\Borderless Computing\App" Name="Path" Type="raw" Bitness="always64" />
+    </Property>
+    <Launch Condition="Installed OR APPEXE" Message="Install Borderless Computing with its setup program." />
+
+    <util:CloseApplication Id="CloseApp" Target="BorderlessComputing.exe" CloseMessage="yes" TerminateProcess="0" RebootPrompt="no" />
+    <util:CloseApplication Id="CloseHelper" Target="BorderlessComputing.Helper.exe" CloseMessage="yes" TerminateProcess="0" RebootPrompt="no" />
+
+    <Component Id="Shortcuts" Directory="ProgramMenuFolder" Guid="*">
+      <Shortcut Id="StartMenuShortcut" Name="Borderless Computing"
+                Description="One mouse and keyboard across your PCs"
+                Target="[APPEXE]" Icon="AppIcon" />
+      <RegistryValue Root="HKCU" Key="Software\Borderless Computing" Name="Installed" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+
+    <!-- Start with Windows. Can be turned off in Task Manager, Startup apps. -->
+    <Component Id="StartWithWindows" Directory="ProgramMenuFolder" Guid="*">
+      <RegistryValue Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\Run" Name="Borderless Computing"
+                     Type="string" Value="&quot;[APPEXE]&quot;" KeyPath="yes" />
+    </Component>
+
+    <Feature Id="Main" Title="Borderless Computing" Level="1">
+      <ComponentRef Id="Shortcuts" />
+      <ComponentRef Id="StartWithWindows" />
+    </Feature>
+
+    <!-- Borderless Computing replaces Mouse Without Borders: turn off PowerToys' copy and remove the standalone one
+         (issue #10). Runs after this install has finished; it waits for Windows Installer to be free before removing. -->
+    <CustomAction Id="ReplaceMwb" Property="APPEXE" ExeCommand="--replace-mwb" Return="asyncNoWait" Impersonate="yes" />
+    <CustomAction Id="ReplaceMwbSilent" Property="APPEXE" ExeCommand="--replace-mwb --silent" Return="asyncNoWait" Impersonate="yes" />
+    <!-- On uninstall, make any controller this app hid from games visible again (HidHide). -->
+    <CustomAction Id="RestoreHidHide" Property="APPEXE" ExeCommand="--restore-hidhide" Return="ignore" Impersonate="yes" />
+    <CustomAction Id="LaunchApp" Property="APPEXE" ExeCommand="--show" Return="asyncNoWait" Impersonate="yes" />
+    <InstallExecuteSequence>
+      <Custom Action="RestoreHidHide" After="InstallInitialize" Condition="REMOVE = &quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE AND APPEXE" />
+      <Custom Action="ReplaceMwb" After="InstallFinalize" Condition="NOT REMOVE AND (UILevel &gt; 3 OR BC_ALLOW_PROMPT = &quot;1&quot;)" />
+      <Custom Action="ReplaceMwbSilent" After="ReplaceMwb" Condition="NOT REMOVE AND UILevel &lt;= 3 AND NOT BC_ALLOW_PROMPT = &quot;1&quot;" />
+      <Custom Action="LaunchApp" After="ReplaceMwbSilent" Condition="NOT REMOVE" />
+    </InstallExecuteSequence>
+  </Package>
+</Wix>

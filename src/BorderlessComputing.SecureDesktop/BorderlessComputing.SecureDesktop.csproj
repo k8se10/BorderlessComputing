@@ -1,9 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
     Borderless Computing secure-desktop service and helper (one exe, three roles). Installed per machine in Program Files
-    by its own MSI (installer/SecureDesktop). The service runs as LocalSystem and only starts the helper on the
-    secure desktop (UAC prompts, lock screen), or the sign-in agent while nobody is signed in. The helper only injects
-    mouse and keyboard input passed to it by the signed-in user's Borderless Computing over a local pipe. The agent is
+    by its own MSI (installer/SecureDesktop). The service runs as LocalSystem and only starts the helper while the app
+    needs it (UAC prompts, lock screen, administrator windows), or the sign-in agent while nobody is signed in. The helper
+    only injects mouse and keyboard input passed to it by the installed Borderless Computing app over a local pipe. The agent is
     the one part that uses the network as SYSTEM: it accepts only mouse and keyboard input, and only from PCs that
     prove the pairing code first. It compiles the app's own packet and AuthenticatedStream sources.
   -->
@@ -14,6 +14,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>disable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <StartupHookSupport>false</StartupHookSupport>
     <ApplicationIcon>..\BorderlessComputing\Logo.ico</ApplicationIcon>
     <!-- Its own output folder: it's installed separately, not next to the app. -->
     <OutputPath>$(MSBuildThisFileDirectory)..\..\artifacts\bin-securedesktop\$(Configuration)\</OutputPath>

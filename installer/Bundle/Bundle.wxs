@@ -51,11 +51,17 @@
                   InstallCondition="NOT FakerInputVersion OR FakerInputVersion = v0.0.0.0"
                   Permanent="yes" Vital="no" Visible="yes" Cache="remove" />
 
-      <!-- Secure Desktop service (per machine, Program Files): other PCs can answer UAC prompts and the lock screen. -->
+      <!-- Secure Desktop service (per machine, Program Files): other PCs can answer UAC prompts, the lock
+           screen and administrator windows. -->
       <MsiPackage Id="SecureDesktop" SourceFile="$(SecureDesktopMsiPath)" />
 
-      <!-- The app itself (per-user). BC_ALLOW_PROMPT lets the Mouse Without Borders takeover ask for admin rights. -->
-      <MsiPackage Id="BorderlessComputing" SourceFile="$(MsiPath)">
+      <!-- The app itself (per machine, Program Files). -->
+      <MsiPackage Id="BorderlessComputing" SourceFile="$(MsiPath)" />
+
+      <!-- Last: removes the old per-user copy (up to v0.5.5), adds the Start menu and startup entries, and launches the app
+           without administrator rights. Being per-user, it also keeps this whole setup per-user, like earlier versions, so
+           upgrades find them. BC_ALLOW_PROMPT lets the Mouse Without Borders takeover ask for admin rights. -->
+      <MsiPackage Id="BorderlessComputingUser" SourceFile="$(UserMsiPath)">
         <MsiProperty Name="BC_ALLOW_PROMPT" Value="1" />
       </MsiPackage>
     </Chain>

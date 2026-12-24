@@ -54,9 +54,9 @@ namespace MouseWithoutBorders.Class
         {
             Common.PaintCount = 0;
 
-            // Borderless Computing: while a UAC prompt or the lock screen is showing, Windows blocks injection from this
-            // app; the Secure Desktop helper injects it there instead (see SecureDesktopClient).
-            if (SecureDesktopClient.Active && !WinAPI.IsMyDesktopActive() && SecureDesktopClient.TryForward(input))
+            // Borderless Computing: Windows blocks injection from this app into UAC prompts, the lock screen and windows of
+            // programs running as administrator; the Secure Desktop helper injects it there (see SecureDesktopClient).
+            if (SecureDesktopClient.TryForward(input))
             {
                 return 1;
             }

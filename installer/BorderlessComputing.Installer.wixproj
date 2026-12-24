@@ -8,17 +8,17 @@
     <OutputType>Package</OutputType>
     <Platform>x64</Platform>
     <InstallerPlatform>x64</InstallerPlatform>
-    <ProductVersionLabel Condition="'$(ProductVersionLabel)' == ''">0.5.3-beta</ProductVersionLabel>
-    <ProductVersion Condition="'$(ProductVersion)' == ''">0.5.3</ProductVersion>
+    <ProductVersionLabel Condition="'$(ProductVersionLabel)' == ''">0.5.6-beta</ProductVersionLabel>
+    <ProductVersion Condition="'$(ProductVersion)' == ''">0.5.6</ProductVersion>
     <PublishDir Condition="'$(PublishDir)' == ''">$(MSBuildThisFileDirectory)..\artifacts\publish\BorderlessComputing</PublishDir>
     <DefineConstants>PublishDir=$(PublishDir);ProductVersion=$(ProductVersion)</DefineConstants>
-    <!-- Per-user installs keep files in the user profile. These ICEs only apply to per-machine layouts. -->
-    <SuppressIces>ICE38;ICE61;ICE64;ICE91</SuppressIces>
+    <SuppressIces>ICE61</SuppressIces>
     <!-- The setup bundle is its own project (Bundle\), so keep its files out of the MSI. -->
-    <DefaultItemExcludes>$(DefaultItemExcludes);Bundle\**;SecureDesktop\**</DefaultItemExcludes>
+    <DefaultItemExcludes>$(DefaultItemExcludes);Bundle\**;SecureDesktop\**;User\**</DefaultItemExcludes>
     <OutputPath>$(MSBuildThisFileDirectory)..\artifacts\release\</OutputPath>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="WixToolset.Util.wixext" Version="5.0.2" />
+    <PackageReference Include="WixToolset.Firewall.wixext" Version="5.0.2" />
   </ItemGroup>
 </Project>

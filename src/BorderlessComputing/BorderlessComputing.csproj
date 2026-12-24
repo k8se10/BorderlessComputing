@@ -15,6 +15,9 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ApplicationIcon>Logo.ico</ApplicationIcon>
     <NoWin32Manifest>true</NoWin32Manifest>
+    <!-- Borderless Computing: the Secure Desktop service trusts this program, so don't let an environment variable
+         (DOTNET_STARTUP_HOOKS) load other code into it. -->
+    <StartupHookSupport>false</StartupHookSupport>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
