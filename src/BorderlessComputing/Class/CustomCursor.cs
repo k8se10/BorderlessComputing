@@ -73,7 +73,7 @@ namespace MouseWithoutBorders.Class
             // holds the mouse. Upstream drew it whenever the pointer was hidden, so a game hiding its pointer got this window
             // on top; that made Windows show the pointer, which closed the window, which hid the pointer again, on every
             // movement. The window also took the focus, and each round flipped MouseCapture's answer.
-            bool wanted = x != int.MinValue && y != int.MinValue && Setting.Values.DrawMouse && !MouseCapture.MousePresent && !MouseCapture.IsHeldLocally();
+            bool wanted = x != int.MinValue && y != int.MinValue && Setting.Values.DrawMouse && !MouseCapture.IsHeldLocally();
             if (!wanted && Common.MouseCursorForm == null)
             {
                 return;
@@ -84,8 +84,11 @@ namespace MouseWithoutBorders.Class
                 ci.cbSize = Marshal.SizeOf(typeof(NativeMethods.CURSORINFO));
                 _ = NativeMethods.GetCursorInfo(out ci);
 
-                // The cursor is hidden or suppressed.q
-                if (ci.flags != 1)
+                // Borderless Computing: "suppressed" (2) is Windows itself showing no pointer because there is no mouse. Hidden
+                // (0) also means an app hid it, so that only counts on a PC with no mouse at all. Asking only whether a mouse
+                // is present isn't enough: Windows also says yes for virtual ones.
+                const int Showing = 1, Suppressed = 2;
+                if ((ci.flags & Suppressed) != 0 || ((ci.flags & Showing) == 0 && !MouseCapture.MousePresent))
                 {
                     Common.DoSomethingInTheInputCallbackThread(
                         () =>
@@ -115,6 +118,11 @@ namespace MouseWithoutBorders.Class
                     },
                         false);
 
+                    return;
+                }
+
+                if (Common.MouseCursorForm == null)
+                {
                     return;
                 }
             }

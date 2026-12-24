@@ -470,6 +470,18 @@
                              Text="{Binding EnteredCode, UpdateSourceTrigger=PropertyChanged}" />
                     <Button Grid.Column="1" Style="{StaticResource PrimaryButton}" Content="Connect" Margin="10,0,0,0" Command="{Binding ConnectCodeCommand}" IsDefault="True" />
                 </Grid>
+
+                <!-- The local network only, like Mouse Without Borders: by name, no relay -->
+                <TextBlock Text="On this network without internet? Give both PCs the same code, then add the other by name" Style="{StaticResource Caption}" Margin="0,14,0,8" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox Style="{StaticResource Field}" FontSize="14" AutomationProperties.Name="PC name"
+                             Text="{Binding EnteredName, UpdateSourceTrigger=PropertyChanged}" />
+                    <Button Grid.Column="1" Style="{StaticResource SubtleButton}" Content="Add by name" Margin="10,0,0,0" Command="{Binding AddByNameCommand}" />
+                </Grid>
                 <TextBlock Text="{Binding AddError}" Style="{StaticResource Caption}" Foreground="{DynamicResource DangerBrush}" Margin="0,8,0,0" />
                 <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
                     <StackPanel.Style>

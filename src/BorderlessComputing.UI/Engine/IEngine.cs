@@ -89,6 +89,21 @@ public sealed record EngineOptions
     /// <summary>How much of the window's own colour lies over the glass: 0 is the clearest, 100 is solid. This PC only.</summary>
     public int GlassTint { get; init; } = 55;
 
+    /// <summary>A fullscreen app on this PC keeps the mouse, like in Mouse Without Borders. This PC only.</summary>
+    public bool FullscreenKeepsMouse { get; init; } = true;
+
+    /// <summary>Programs that rule doesn't apply to, one per line. This PC only.</summary>
+    public string FullscreenExceptions { get; init; } = string.Empty;
+
+    /// <summary>Messages about connections and the clipboard from the tray icon. This PC only.</summary>
+    public bool StatusMessages { get; init; }
+
+    /// <summary>Fixed addresses for PCs whose name can't be looked up: "NAME address", one per line. This PC only.</summary>
+    public string PcAddresses { get; init; } = string.Empty;
+
+    /// <summary>Which keys, with Ctrl+Alt, go straight to a PC. This PC only.</summary>
+    public SwitchKeys SwitchKeys { get; init; }
+
     public bool SameSubnetOnly { get; init; }
 
     public bool ValidateRemoteIp { get; init; }
@@ -96,7 +111,35 @@ public sealed record EngineOptions
     public IReadOnlyList<Shortcut> Shortcuts { get; init; } = [];
 }
 
-public sealed record Shortcut(string Action, string Keys);
+/// <summary>Ctrl+Alt plus these go straight to the first, second, third or fourth PC in the layout.</summary>
+public enum SwitchKeys
+{
+    FunctionKeys = 0,
+    Digits = 1,
+    Off = 2,
+}
+
+public enum ShortcutId
+{
+    AllPcs,
+    EdgeSwitching,
+    Lock,
+    Reconnect,
+}
+
+/// <summary>A keyboard shortcut in words. Keys is empty when it isn't set.</summary>
+public sealed record Shortcut(ShortcutId Id, string Action, string Keys);
+
+/// <summary>Keys the user pressed for a shortcut. Key is a Windows virtual-key code.</summary>
+public sealed record KeyCombo(bool Win, bool Ctrl, bool Alt, bool Shift, int Key)
+{
+    /// <summary>Why this can't be a shortcut (plain words), or null.</summary>
+    public string? Problem =>
+        !Win && !Ctrl && !Alt ? "Include Ctrl, Alt or Win, so normal typing never sets it off."
+        : Ctrl && Alt && Key is 0x2E or 0x23 ? "Ctrl+Alt+Del and Ctrl+Alt+End are already taken."
+        : Key is <= 0 or > 254 ? "That key can't be used."
+        : null;
+}
 
 /// <summary>A direct peer-to-peer link. Path is plain language, e.g. "Same network" or "Direct over the internet".</summary>
 public sealed record PeerLinkInfo(string Name, string Path, bool Up);
@@ -145,10 +188,19 @@ public interface IEngine
     /// <summary>Puts a found PC in the layout (in <paramref name="slot"/> if free) and connects to it.</summary>
     void AddToLayout(string name, int slot);
 
+    /// <summary>
+    /// Adds a PC on the same network by its name, without the relay. Both PCs need the same code. Returns an error for the
+    /// user, or null.
+    /// </summary>
+    string? AddByName(string name, int slot);
+
     /// <summary>Takes a PC out of the layout and stops it being added back automatically.</summary>
     void RemoveFromLayout(string name);
 
     void SetOptions(EngineOptions options);
+
+    /// <summary>Changes a shortcut, or turns it off (null). Returns an error for the user, or null.</summary>
+    string? SetShortcut(ShortcutId id, KeyCombo? keys);
 
     void SetInternet(bool enabled, string relayUrl);
 

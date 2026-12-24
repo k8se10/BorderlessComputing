@@ -26,7 +26,15 @@
                     <c:SettingRow Glyph="&#xE945;" Title="Gaming mode" Description="Checks 3 times as often whether a game holds the mouse, so switching and raw movement follow Alt+Tab sooner. Uses a little more CPU.">
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding GamingMode}" IsEnabled="{Binding RespectMouseCapture}" />
                     </c:SettingRow>
-                    <c:SettingRow Glyph="&#xE72E;" Title="Control UAC prompts and the lock screen" Description="Other PCs can click and type into UAC prompts and the lock screen on this PC, and sign in to it after a restart, like Mouse Without Borders' service mode. Paired PCs, and any program on this PC that can read your pairing code, could also approve UAC prompts. This PC only.">
+                    <c:SettingRow Glyph="&#xE740;" Title="Fullscreen apps keep the mouse" Description="Edges don't switch PCs while an app fills this PC's screen. This PC only.">
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding FullscreenKeepsMouse}" />
+                    </c:SettingRow>
+                    <StackPanel Margin="56,0,16,12" IsEnabled="{Binding FullscreenKeepsMouse}">
+                        <TextBlock Text="Except these programs, one per line (vlc, for example)" Style="{StaticResource Caption}" Margin="0,0,0,6" />
+                        <TextBox Style="{StaticResource Field}" AcceptsReturn="True" MinLines="2" MaxLines="6" AutomationProperties.Name="Fullscreen exceptions"
+                                 Text="{Binding FullscreenExceptions, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                    <c:SettingRow Glyph="&#xE72E;" Title="Control UAC prompts, the lock screen and administrator windows" Description="Other PCs can click and type into them on this PC (Task Manager, installers, driver questions too), and sign in to it after a restart, like Mouse Without Borders' service mode. Paired PCs, and any program on this PC that can read your pairing code, could also approve UAC prompts. This PC only.">
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding SecureDesktopControl}" />
                     </c:SettingRow>
                     <TextBlock Text="{Binding SecureDesktopProblem}" TextWrapping="Wrap" Margin="56,0,16,10" Foreground="{DynamicResource WarningBrush}">
@@ -92,7 +100,7 @@
             <TextBlock Text="Display" Style="{StaticResource SectionTitle}" Margin="4,26,0,10" />
             <Border Style="{StaticResource StaticCard}" Padding="8">
                 <StackPanel>
-                    <c:SettingRow Glyph="&#xE8B0;" Title="Show a pointer on mouseless PCs" Description="Draws a cursor on PCs that have no mouse plugged in.">
+                    <c:SettingRow Glyph="&#xE8B0;" Title="Show a pointer on mouseless PCs" Description="Draws a pointer on this PC while it has no mouse plugged in. This PC only.">
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding DrawMouseCursor}" />
                     </c:SettingRow>
                     <c:SettingRow Glyph="&#xE708;" Title="Keep other PCs awake" Description="Stops screen savers on the PCs you're using.">
@@ -110,6 +118,21 @@
                     <c:SettingRow Glyph="&#xE72E;" Title="Verify PC addresses" Description="Check that a PC's name matches its network address before connecting locally.">
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ValidateRemoteIp}" />
                     </c:SettingRow>
+                    <c:SettingRow Glyph="&#xE968;" Title="PC addresses" Description="For a PC that can't be found by name on your network: its name and address, one PC per line." />
+                    <TextBox Style="{StaticResource Field}" Margin="56,0,16,10" AcceptsReturn="True" MinLines="2" MaxLines="8" AutomationProperties.Name="PC addresses"
+                             Text="{Binding PcAddresses, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Text="{Binding PcAddressesProblem}" TextWrapping="Wrap" Margin="56,0,16,10" Foreground="{DynamicResource WarningBrush}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasPcAddressesProblem}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
                 </StackPanel>
             </Border>
 
@@ -134,7 +157,7 @@
                 </StackPanel>
             </Border>
 
-            <TextBlock Text="Sound and motion (this PC only)" Style="{StaticResource SectionTitle}" Margin="4,26,0,10" />
+            <TextBlock Text="Sound, motion and messages (this PC only)" Style="{StaticResource SectionTitle}" Margin="4,26,0,10" />
             <Border Style="{StaticResource StaticCard}" Padding="8">
                 <StackPanel>
                     <c:SettingRow Glyph="&#xE767;" Title="Sounds" Description="Short sounds when a PC connects or leaves, when the pointer crosses to another PC, when clipboard or files arrive, and in this window. They play on this PC and follow its volume.">
@@ -143,27 +166,44 @@
                     <c:SettingRow Glyph="&#xE7C2;" Title="Glow where the pointer arrives" Description="When you switch to this PC, a brief glow shows where the pointer came in. Never shown over a fullscreen app or game.">
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding SwitchGlow}" />
                     </c:SettingRow>
+                    <c:SettingRow Glyph="&#xE8BD;" Title="Status messages" Description="Messages near the clock about connections, the clipboard and files.">
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding StatusMessages}" />
+                    </c:SettingRow>
                 </StackPanel>
             </Border>
 
             <TextBlock Text="Shortcuts (this PC only)" Style="{StaticResource SectionTitle}" Margin="4,26,0,10" />
-            <Border Style="{StaticResource StaticCard}" Padding="20,10">
-                <ItemsControl ItemsSource="{Binding Shortcuts}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Grid Margin="0,8">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="{Binding Action}" Style="{StaticResource Body}" VerticalAlignment="Center" />
-                                <Border Grid.Column="1" CornerRadius="7" Background="{DynamicResource WellBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" Padding="10,4">
-                                    <TextBlock Text="{Binding Keys}" FontFamily="Cascadia Mono, Consolas" FontSize="12.5" Foreground="{DynamicResource OrangeBrush}" />
-                                </Border>
-                            </Grid>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
+            <Border Style="{StaticResource StaticCard}" Padding="8">
+                <StackPanel>
+                    <c:SettingRow Glyph="&#xE765;" Title="Go straight to a PC" Description="Ctrl+Alt and one of these keys: the first for the first PC in your layout, and so on.">
+                        <Border Background="{DynamicResource WellBrush}" CornerRadius="10" Padding="3" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton Style="{StaticResource Segment}" GroupName="SwitchKeys" IsChecked="{Binding SwitchFunctionKeys}" Content="F1 to F4" />
+                                <RadioButton Style="{StaticResource Segment}" GroupName="SwitchKeys" IsChecked="{Binding SwitchDigits}" Content="1 to 4" />
+                                <RadioButton Style="{StaticResource Segment}" GroupName="SwitchKeys" IsChecked="{Binding SwitchKeysOff}" Content="Off" />
+                            </StackPanel>
+                        </Border>
+                    </c:SettingRow>
+                    <TextBlock Text="Click a shortcut and press new keys. Delete turns it off, Esc keeps it." Style="{StaticResource Caption}" Margin="16,8,16,4" />
+                    <ItemsControl ItemsSource="{Binding Shortcuts}" Margin="16,0,16,4">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Action}" Style="{StaticResource Body}" VerticalAlignment="Center" />
+                                    <Button Grid.Column="1" Style="{StaticResource SubtleButton}" Click="OnShortcutClick" PreviewKeyDown="OnShortcutKeyDown" LostKeyboardFocus="OnShortcutLostFocus"
+                                            AutomationProperties.Name="{Binding Action}">
+                                        <TextBlock Text="{Binding Display}" FontFamily="Cascadia Mono, Consolas" FontSize="12.5" Foreground="{DynamicResource OrangeBrush}" />
+                                    </Button>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{Binding ShortcutError}" Style="{StaticResource Caption}" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" Margin="16,0,16,8" />
+                </StackPanel>
             </Border>
         </StackPanel>
     </ScrollViewer>

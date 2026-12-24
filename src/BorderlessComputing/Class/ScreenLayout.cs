@@ -513,23 +513,24 @@ namespace MouseWithoutBorders.Class
                 return true;
             }
 
-            // No saved layout (or this PC isn't in it): side by side in grid order, tops aligned, like MWB's one row.
-            int x = 0;
-            foreach (string n in Participants())
+            // No saved layout (or this PC isn't in it): follow the grid, in one row or two like MWB.
+            string[] grid = MachineStuff.MachineMatrix;
+            var boxes = new Rectangle?[grid.Length];
+            int wanted = -1;
+            for (int i = 0; i < grid.Length; i++)
             {
-                if (!Screens.TryGetValue(n, out Monitor[] screens))
+                string n = grid[i]?.Trim();
+                if (!string.IsNullOrEmpty(n) && Screens.TryGetValue(n, out Monitor[] screens) && screens.Length > 0)
                 {
-                    continue;
+                    boxes[i] = Rectangle.FromLTRB(screens.Min(m => m.Left), screens.Min(m => m.Top), screens.Max(m => m.Right), screens.Max(m => m.Bottom));
+                    wanted = string.Equals(n, name, StringComparison.OrdinalIgnoreCase) ? i : wanted;
                 }
+            }
 
-                int left = screens.Min(m => m.Left), right = screens.Max(m => m.Right), top = screens.Min(m => m.Top);
-                if (string.Equals(n, name, StringComparison.OrdinalIgnoreCase))
-                {
-                    offset = new Point(x - left, -top);
-                    return true;
-                }
-
-                x += right - left;
+            if (wanted >= 0 && GridPlacement.Offsets(boxes, Setting.Values.MatrixOneRow)[wanted] is Point placed)
+            {
+                offset = placed;
+                return true;
             }
 
             offset = Point.Empty;

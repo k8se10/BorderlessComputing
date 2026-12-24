@@ -29,7 +29,7 @@ namespace MouseWithoutBorders.Core;
 
 internal static class Helper
 {
-    internal const string HELPER_FORM_TEXT = "Mouse without Borders Helper";
+    internal const string HELPER_FORM_TEXT = "Borderless Computing Helper"; // Borderless Computing: its own title, or a running MWB's helper gets our messages. Same in FormHelper.Designer.cs.
     // Borderless Computing: our helper executable's name.
     internal const string HelperProcessName = "BorderlessComputing.Helper";
 #pragma warning disable SA1307 // Accessible fields should begin with upper-case letter
@@ -325,7 +325,7 @@ internal static class Helper
             if (processes?.Length == 0)
             {
                 Logger.Log("Unable to start helper process.");
-                Common.ShowToolTip("Error starting Mouse Without Borders Helper, clipboard sharing will not work!", 5000, ToolTipIcon.Error);
+                Common.ShowToolTip("Error starting Borderless Computing Helper, clipboard sharing will not work!", 5000, ToolTipIcon.Error);
             }
             else
             {
@@ -342,7 +342,7 @@ internal static class Helper
             else
             {
                 Logger.Log("Invalid helper process found running.");
-                Common.ShowToolTip("Error finding Mouse Without Borders Helper, clipboard sharing will not work!", 5000, ToolTipIcon.Error);
+                Common.ShowToolTip("Error finding Borderless Computing Helper, clipboard sharing will not work!", 5000, ToolTipIcon.Error);
             }
         }
     }

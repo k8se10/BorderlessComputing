@@ -12,11 +12,13 @@ public sealed class FakeEngine : IEngine
     {
         Shortcuts =
         [
-            new Shortcut("Switch to all PCs", "Ctrl + Alt + A"),
-            new Shortcut("Toggle edge switching", "Ctrl + Alt + E"),
-            new Shortcut("Lock all PCs", "Ctrl + Alt + L"),
-            new Shortcut("Reconnect", "Ctrl + Alt + R"),
+            new Shortcut(ShortcutId.AllPcs, "Control all PCs at once", string.Empty),
+            new Shortcut(ShortcutId.EdgeSwitching, "Turn edge switching on or off", "Win + Ctrl + Alt + E"),
+            new Shortcut(ShortcutId.Lock, "Lock all PCs", "Win + Ctrl + Alt + L"),
+            new Shortcut(ShortcutId.Reconnect, "Reconnect", "Win + Ctrl + Alt + R"),
         ],
+        FullscreenExceptions = "vlc",
+        PcAddresses = "OFFICE-PC 192.168.1.20",
     };
 
     private readonly Dictionary<string, (int X, int Y)> screenOffsets = new() { ["DESKTOP"] = (0, 0), ["SIM-PC"] = (4480, 360), ["LAPTOP"] = (447, 3040) };
@@ -85,6 +87,12 @@ public sealed class FakeEngine : IEngine
         }
     }
 
+    public string? AddByName(string name, int slot)
+    {
+        AddToLayout(name.ToUpperInvariant(), slot);
+        return null;
+    }
+
     public void RemoveFromLayout(string name)
     {
         int i = Array.IndexOf(slots, name);
@@ -101,6 +109,18 @@ public sealed class FakeEngine : IEngine
     }
 
     public void SetOptions(EngineOptions newOptions) => options = newOptions;
+
+    public string? SetShortcut(ShortcutId id, KeyCombo? keys)
+    {
+        if (keys?.Problem is { } problem)
+        {
+            return problem;
+        }
+
+        string text = keys == null ? string.Empty : (keys.Win ? "Win + " : "") + (keys.Ctrl ? "Ctrl + " : "") + (keys.Alt ? "Alt + " : "") + (keys.Shift ? "Shift + " : "") + (char)keys.Key;
+        options = options with { Shortcuts = options.Shortcuts.Select(s => s.Id == id ? s with { Keys = text } : s).ToList() };
+        return null;
+    }
 
     public void SetInternet(bool enabled, string relayUrl)
     {

@@ -295,6 +295,8 @@ internal static class Receiver
                     MachineStuff.UpdateClientSockets("UpdateSetupMachineMatrix");
                 }
 
+                P2PIntegration.OnLanPeer(package.MachineName);
+
                 break;
 
             case PackageType.Heartbeat_ex_l2:

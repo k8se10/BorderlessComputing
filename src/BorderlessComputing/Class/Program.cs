@@ -103,6 +103,15 @@ namespace MouseWithoutBorders.Class
             // Borderless Computing: the installer launches the app with --show so its window opens after installing,
             // instead of starting silently in the tray. Starting with Windows passes nothing and stays in the tray.
             ShowWindowOnStart = takeoverArgs.Skip(1).Any(a => a == ShowArg);
+
+            // Borderless Computing: before anything reads the settings, which creates them. The installer starts the app and
+            // the takeover below at the same time, so either may do this.
+            if ((takeoverArgs.Length < 2 || takeoverArgs[1] != Class.HidHideControl.RestoreArg)
+                && Class.MwbImport.Run(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)))
+            {
+                Logger.Log("Imported the settings of PowerToys' Mouse Without Borders.");
+            }
+
             if (takeoverArgs.Length > 1 && takeoverArgs[1] == Class.MwbTakeover.Arg)
             {
                 Class.MwbTakeover.Run(allowUninstallPrompt: !takeoverArgs.Contains("--silent"));

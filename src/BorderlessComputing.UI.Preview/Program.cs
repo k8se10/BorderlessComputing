@@ -81,10 +81,13 @@ internal static class Program
         Pump(TimeSpan.FromMilliseconds(400));
         if (FindScroller(window) is { } scroller)
         {
-            scroller.ScrollToEnd();
-            Pump(TimeSpan.FromMilliseconds(400));
-            SaveShot(window, Path.Combine(folder, "7-settings-end.png"));
-            Console.WriteLine("Rendered settings-end");
+            for (int part = 1; scroller.VerticalOffset < scroller.ScrollableHeight - 1; part++)
+            {
+                scroller.ScrollToVerticalOffset(scroller.VerticalOffset + (scroller.ViewportHeight * 0.9));
+                Pump(TimeSpan.FromMilliseconds(400));
+                SaveShot(window, Path.Combine(folder, $"7-settings-{part}.png"));
+                Console.WriteLine($"Rendered settings part {part}");
+            }
         }
 
         window.Close();

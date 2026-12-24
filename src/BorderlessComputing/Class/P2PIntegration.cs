@@ -138,6 +138,25 @@ namespace MouseWithoutBorders.Class
             });
         }
 
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, bool> SeenOnLan = new(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>
+        /// A PC with our code connected over the local network (it added us by name). Put it in the layout here too, as for
+        /// internet links, so nobody has to set up both PCs. Once per run, so removing it isn't undone by its next heartbeat.
+        /// </summary>
+        internal static void OnLanPeer(string name)
+        {
+            name = name?.Trim();
+            if (string.IsNullOrEmpty(name) || Common.RunOnLogonDesktop || Common.RunOnScrSaverDesktop
+                || name.Equals(Common.MachineName?.Trim(), StringComparison.OrdinalIgnoreCase)
+                || !SeenOnLan.TryAdd(name, true) || MachineStuff.InMachineMatrix(name))
+            {
+                return;
+            }
+
+            Common.DoSomethingInUIThread(() => OnPeerLinked(name));
+        }
+
         private static void OnPeerLinked(string name)
         {
             try

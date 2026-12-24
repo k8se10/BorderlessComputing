@@ -1404,17 +1404,38 @@ internal static class Clipboard
             System.Net.IPAddress ip = Common.GetConnectedClientSocketIPAddressFor(remoteMachine, owner);
             Logger.LogDebug($"{nameof(ConnectToRemoteClipboardSocket)}Connecting to {Logger.MaskName(remoteMachine)}:{Logger.MaskAddress(ip)}:{owner.TcpPort}...");
 
-            // Borderless Computing: peers on a direct internet link carry clipboard data through the tunnel too.
+            // Borderless Computing: peers on a direct internet link carry clipboard data through the tunnel too, also when
+            // only their connection to us is up (no address from our side).
+            if (ip == null && BorderlessComputing.P2P.PeerTunnel.TryGetTunnelAddress(remoteMachine, out System.Net.IPAddress tunnelAddress))
+            {
+                ip = tunnelAddress;
+            }
+
             if (BorderlessComputing.P2P.PeerTunnel.IsTunnelAddress(ip))
             {
                 BorderlessComputing.P2P.PeerTunnel.Connect(clipboardTcpClient.Client, ip, owner.TcpPort);
             }
             else
             {
-                ValueTask connect = ip != null
-                    ? clipboardTcpClient.ConnectAsync(ip, owner.TcpPort, lifetime)
-                    : clipboardTcpClient.ConnectAsync(remoteMachine, owner.TcpPort, lifetime);
-                connect.AsTask().GetAwaiter().GetResult();
+                // Borderless Computing: the other PC's port, not ours (LanPorts). Only a refused port moves on to the next.
+                IReadOnlyList<int> ports = LanPorts.Candidates(remoteMachine, Setting.Values.TcpPort);
+                for (int i = 0; ; i++)
+                {
+                    try
+                    {
+                        ValueTask connect = ip != null
+                            ? clipboardTcpClient.ConnectAsync(ip, ports[i], lifetime)
+                            : clipboardTcpClient.ConnectAsync(remoteMachine, ports[i], lifetime);
+                        connect.AsTask().GetAwaiter().GetResult();
+                        break;
+                    }
+                    catch (SocketException e) when (e.SocketErrorCode == SocketError.ConnectionRefused && i < ports.Count - 1)
+                    {
+                        clipboardTcpClient.Dispose();
+                        clipboardTcpClient = new TcpClient(AddressFamily.InterNetworkV6);
+                        clipboardTcpClient.Client.DualMode = true;
+                    }
+                }
             }
             lifetime.ThrowIfCancellationRequested();
 

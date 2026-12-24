@@ -97,11 +97,11 @@ internal static class Encryption
         return CreateRandomKey();
     }
 
-    private const int PW_LENGTH = 16;
+    private const int PW_LENGTH = Class.PairingCode.Length;
 
     // Borderless Computing: codes are typed on another PC by hand, so they use only upper-case letters and digits,
     // without look-alikes (0/O, 1/I/L) or symbols. 16 characters from 31 gives about 79 bits. Older keys still work.
-    private const string CodeAlphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+    private const string CodeAlphabet = Class.PairingCode.Alphabet;
 
     internal static string CreateRandomKey()
     {

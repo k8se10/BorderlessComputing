@@ -932,6 +932,15 @@ namespace MouseWithoutBorders.Class
                     return _properties.Switch2AllPCShortcut;
                 }
             }
+
+            // Borderless Computing: shortcuts can be changed in our own window (upstream left that to PowerToys).
+            set
+            {
+                lock (_loadingSettingsLock)
+                {
+                    _properties.Switch2AllPCShortcut = value;
+                }
+            }
         }
 
         internal HotkeySettings HotKeyToggleEasyMouse
@@ -1584,15 +1593,9 @@ namespace MouseWithoutBorders.Class
         {
             get
             {
-                if (GPOWrapper.GetConfiguredMwbAllowServiceModeValue() == GpoRuleConfigured.Disabled)
-                {
-                    return false;
-                }
-
-                lock (_loadingSettingsLock)
-                {
-                    return _properties.UseService;
-                }
+                // Borderless Computing: MWB's service mode doesn't exist here. The Secure Desktop service does that job, and
+                // a value left in the file would make the app try to start a service that isn't there.
+                return false;
             }
 
             set

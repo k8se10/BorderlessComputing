@@ -103,6 +103,12 @@ namespace MouseWithoutBorders.Class
 
         public IPAddress Address { get; set; }
 
+        // Borderless Computing: the base port dialled on the local network (0: a tunnel or an incoming connection).
+        internal int DialledPort { get; set; }
+
+        // Borderless Computing: the other side proved it has our code.
+        internal bool Authenticated { get; set; }
+
         internal AuthenticatedStream MessageStream
         {
             get
@@ -293,6 +299,7 @@ namespace MouseWithoutBorders.Class
                 }
             }
 
+            LanPorts.Forgive(); // Borderless Computing
             connectTimeout = Common.GetTick() + (CONNECT_TIMEOUT / 2);
             Exception openSocketErr;
 
@@ -1109,7 +1116,7 @@ namespace MouseWithoutBorders.Class
 
                     if (!useName2IP)
                     {
-                        Common.ShowToolTip($"Cannot resolve IP Address of the remote machine: {machineName}.\r\nPlease fix your DNS or use the Mapping option in the Settings form.", 10000, ToolTipIcon.Warning, Setting.Values.ShowClipNetStatus, logText: $"Cannot resolve IP Address of the remote machine: {Logger.MaskName(machineName)}.");
+                        Common.ShowToolTip($"Cannot resolve IP Address of the remote machine: {machineName}.\r\nAdd its address under Settings, PC addresses.", 10000, ToolTipIcon.Warning, Setting.Values.ShowClipNetStatus, logText: $"Cannot resolve IP Address of the remote machine: {Logger.MaskName(machineName)}.");
                     }
                 }
             }
@@ -1226,7 +1233,10 @@ namespace MouseWithoutBorders.Class
                         try
                         {
                             // Borderless Computing: tunnel addresses connect through the P2P link, others normally.
-                            BorderlessComputing.P2P.PeerTunnel.Connect(tcpClient.Client, ip, TcpPort + 1);
+                            // On the local network the other PC may be on other ports than ours (LanPorts).
+                            bool tunnel = BorderlessComputing.P2P.PeerTunnel.IsTunnelAddress(ip);
+                            tcp.DialledPort = tunnel ? 0 : LanPorts.Next(machineName, ip.ToString(), Setting.Values.TcpPort);
+                            BorderlessComputing.P2P.PeerTunnel.Connect(tcpClient.Client, ip, (tunnel ? TcpPort : tcp.DialledPort) + 1);
                         }
                         catch (ObjectDisposedException)
                         {
@@ -1265,6 +1275,15 @@ namespace MouseWithoutBorders.Class
 
                     // Sending/Receiving packages
                     MainTCPRoutine(tcp, machineName, true);
+
+                    // Borderless Computing: something else answered there (PowerToys' MWB keeps the normal port, for
+                    // example, and our app moved). Try the next port, once per port.
+                    if (!tcp.Authenticated && tcp.DialledPort != 0 && !ConnectionLifetime.IsCancellationRequested
+                        && LanPorts.NotOurs(machineName, tcp.DialledPort))
+                    {
+                        Logger.Log($"No Borderless Computing with this code on port {tcp.DialledPort + 1} of {Logger.MaskName(machineName)}; trying its other ports.");
+                        StartNewTcpClientThread(machineName, ip);
+                    }
                 }
                 catch (ObjectDisposedException e)
                 {
@@ -1447,6 +1466,15 @@ namespace MouseWithoutBorders.Class
                 }
 
                 InvalidKeyFound = false;
+
+                // Borderless Computing: remember the port that worked; the clipboard connection uses it too.
+                currentTcp.Authenticated = true;
+                if (currentTcp.DialledPort != 0)
+                {
+                    LanPorts.Worked(remoteMachine, currentTcp.DialledPort);
+                    LanPorts.Worked(machineName, currentTcp.DialledPort);
+                }
+
                 currentTcp.MachineId = (uint)remoteID;
                 UpdateTcpSockets(currentTcp, SocketStatus.Connected);
                 Logger.LogDebug($"Authenticated peer identified: {Logger.MaskName(remoteMachine)}:{Logger.MaskAddress(strIP)}, client={isClient}");

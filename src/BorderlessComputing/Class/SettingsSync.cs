@@ -7,8 +7,9 @@ using MouseWithoutBorders.Core;
 
 // Borderless Computing: new file. Settings sync across your PCs: a change on any PC applies to every PC.
 // Synced: edge switching, wrap, corners, parking the pointer, relative movement, games keep the mouse, Gaming mode,
-// clipboard and files, the pointer on mouseless PCs, blocking the screen saver, controller sharing.
-// Per PC on purpose: control of UAC prompts and the lock screen, the network checks, keyboard shortcuts.
+// clipboard and files, blocking the screen saver, controller sharing.
+// Per PC on purpose: control of UAC prompts and the lock screen, the pointer on a mouseless PC, fullscreen apps, status
+// messages, PC addresses, the network checks, keyboard shortcuts.
 //
 // SettingsSync (32-byte package, so older versions just skip it): Md.X = flags (bits below), Md.Y = edge switching
 // mode, Md.WheelDelta = revision, Md.dwFlags = format (1). Every PC keeps the newest revision. Changes are found by
@@ -81,7 +82,7 @@ namespace MouseWithoutBorders.Class
                     s.GamingMode = Bit(flags, 5);
                     s.ShareClipboard = Bit(flags, 6);
                     s.TransferFile = Bit(flags, 7) && Bit(flags, 6);
-                    s.DrawMouse = Bit(flags, 8);
+                    // Bit 8 (the drawn pointer) is still sent for older versions but no longer applied: it depends on the PC.
                     s.BlockScreenSaver = Bit(flags, 9);
                     s.ShareControllers = Bit(flags, 10);
                     s.EasyMouse = p.Md.Y;
@@ -94,11 +95,6 @@ namespace MouseWithoutBorders.Class
 
                 s.SaveSettings();
                 (known, knownMode) = Read();
-                if (!s.DrawMouse)
-                {
-                    CustomCursor.ShowFakeMouseCursor(int.MinValue, int.MinValue);
-                }
-
                 if (Bit(before, 10) != Bit(flags, 10))
                 {
                     GamepadShare.Restart();

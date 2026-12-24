@@ -5,7 +5,11 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="..\BorderlessComputing\Class\ElevatedWindow.cs" Link="ElevatedWindow.cs" />
+    <Compile Include="..\BorderlessComputing\Class\ElevatedWindow.cs" Link="App\ElevatedWindow.cs" />
+    <Compile Include="..\BorderlessComputing\Class\GridPlacement.cs" Link="App\GridPlacement.cs" />
+    <Compile Include="..\BorderlessComputing\Class\LanPorts.cs" Link="App\LanPorts.cs" />
+    <Compile Include="..\BorderlessComputing\Class\MwbImport.cs" Link="App\MwbImport.cs" />
+    <Compile Include="..\BorderlessComputing\Class\PairingCode.cs" Link="App\PairingCode.cs" />
     <Compile Include="..\BorderlessComputing\Class\MouseCaptureLogic.cs" Link="App\MouseCaptureLogic.cs" />
     <Compile Include="..\BorderlessComputing\Class\ScreenWrap.cs" Link="App\ScreenWrap.cs" />
   </ItemGroup>

@@ -9,6 +9,7 @@ using System.Linq;
 
 using BorderlessComputing.P2P;
 using BorderlessComputing.UI.Engine;
+using Microsoft.PowerToys.Settings.UI.Library;
 using MouseWithoutBorders.Core;
 
 namespace MouseWithoutBorders.Class
@@ -100,6 +101,8 @@ namespace MouseWithoutBorders.Class
             MachineStuff.MachineMatrix = st;
             Setting.Values.MatrixOneRow = oneRow;
             MachineStuff.SendMachineMatrix();
+            MachineStuff.UpdateClientSockets("Layout changed in the UI");
+            Setting.Values.SaveSettings();
         }
 
         public void AddToLayout(string name, int slot)
@@ -107,6 +110,37 @@ namespace MouseWithoutBorders.Class
             P2PIntegration.SetIgnored(name, false);
             P2PIntegration.TryAddToLayout(name, slot);
             MachineStuff.UpdateClientSockets("Added from the UI");
+        }
+
+        // MWB's way of adding a PC on the same network, without the relay: upstream's ConnectToMachine steps, but keeping
+        // the PCs already in the layout.
+        public string AddByName(string name, int slot)
+        {
+            name = (name ?? string.Empty).Trim().TrimStart('\\').ToUpperInvariant();
+            if (name.Length is 0 or > 32 || name.Any(c => char.IsWhiteSpace(c) || c is ',' or ':' or '/' or '\\'))
+            {
+                return "Enter the PC's name as its own Borderless Computing window shows it.";
+            }
+
+            if (name.Equals(Common.MachineName?.Trim(), StringComparison.OrdinalIgnoreCase))
+            {
+                return "That's this PC. Enter the other PC's name.";
+            }
+
+            P2PIntegration.SetIgnored(name, false);
+            if (!MachineStuff.InMachineMatrix(name) && !P2PIntegration.TryAddToLayout(name, slot))
+            {
+                return "The layout is full. Remove a PC first.";
+            }
+
+            _ = MachineStuff.MachinePool.LearnMachine(name);
+            MachineStuff.UpdateMachinePoolStringSetting();
+            SocketStuff.InvalidKeyFound = false;
+            InitAndCleanup.ReopenSocketDueToReadError = true;
+            Common.ReopenSockets(true);
+            MachineStuff.SendMachineMatrix();
+            Setting.Values.SaveSettings();
+            return null;
         }
 
         public void RemoveFromLayout(string name)
@@ -152,7 +186,27 @@ namespace MouseWithoutBorders.Class
             }
 
             Setting.Values.ShareClipboard = o.ShareClipboard;
-            Setting.Values.TransferFile = o.ShareClipboard && o.TransferFiles;
+            bool files = o.ShareClipboard && o.TransferFiles;
+            if (Setting.Values.TransferFile != files)
+            {
+                Setting.Values.TransferFile = files;
+                Clipboard.HasSwitchedMachineSinceLastCopy = true; // as upstream: offer what's already copied again
+            }
+
+            Setting.Values.DisableEasyMouseWhenForegroundWindowIsFullscreen = o.FullscreenKeepsMouse;
+            Setting.Values.EasyMouseFullscreenSwitchBlockExcludedApps = Lines(o.FullscreenExceptions).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            Setting.Values.ShowClipNetStatus = o.StatusMessages;
+            Setting.Values.Name2IP = o.PcAddresses ?? string.Empty;
+            if (o.SwitchKeys != ReadSwitchKeys())
+            {
+                Setting.Values.HotKeySwitchMachine = o.SwitchKeys switch
+                {
+                    SwitchKeys.Digits => '1',
+                    SwitchKeys.Off => 0,
+                    _ => (int)VK.F1,
+                };
+            }
+
             Setting.Values.BlockScreenSaver = o.BlockScreenSaver;
             Setting.Values.SameSubNetOnly = o.SameSubnetOnly;
             Setting.Values.ReverseLookup = o.ValidateRemoteIp;
@@ -165,6 +219,62 @@ namespace MouseWithoutBorders.Class
             {
                 MachineStuff.SendMachineMatrix();
             }
+
+            Setting.Values.SaveSettings(); // most setters above don't save by themselves
+        }
+
+        private static IEnumerable<string> Lines(string text) =>
+            (text ?? string.Empty).Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+        private static SwitchKeys ReadSwitchKeys() => Setting.Values.HotKeySwitchMachine switch
+        {
+            0 => SwitchKeys.Off,
+            '1' => SwitchKeys.Digits,
+            _ => SwitchKeys.FunctionKeys,
+        };
+
+        public string SetShortcut(ShortcutId id, KeyCombo keys)
+        {
+            var s = Setting.Values;
+            HotkeySettings wanted = keys == null ? new HotkeySettings() : new HotkeySettings(keys.Win, keys.Ctrl, keys.Alt, keys.Shift, keys.Key);
+            if (keys != null)
+            {
+                if (keys.Problem is string problem)
+                {
+                    return problem;
+                }
+
+                int first = s.HotKeySwitchMachine;
+                if (first != 0 && keys.Ctrl && keys.Alt && !keys.Shift && !keys.Win && keys.Key >= first && keys.Key < first + MachineStuff.MAX_MACHINE)
+                {
+                    return "Those keys already go straight to a PC.";
+                }
+
+                var others = new[] { (ShortcutId.AllPcs, s.HotKeySwitch2AllPC), (ShortcutId.EdgeSwitching, s.HotKeyToggleEasyMouse), (ShortcutId.Lock, s.HotKeyLockMachine), (ShortcutId.Reconnect, s.HotKeyReconnect) };
+                if (others.Any(o => o.Item1 != id && o.Item2 is { } used && used.Code == wanted.Code && used.Win == wanted.Win && used.Ctrl == wanted.Ctrl && used.Alt == wanted.Alt && used.Shift == wanted.Shift))
+                {
+                    return "Another shortcut already uses those keys.";
+                }
+            }
+
+            switch (id)
+            {
+                case ShortcutId.AllPcs:
+                    s.HotKeySwitch2AllPC = wanted;
+                    break;
+                case ShortcutId.EdgeSwitching:
+                    s.HotKeyToggleEasyMouse = wanted;
+                    break;
+                case ShortcutId.Lock:
+                    s.HotKeyLockMachine = wanted;
+                    break;
+                default:
+                    s.HotKeyReconnect = wanted;
+                    break;
+            }
+
+            s.SaveSettings();
+            return null;
         }
 
         public void SetInternet(bool enabled, string relayUrl)
@@ -188,7 +298,7 @@ namespace MouseWithoutBorders.Class
 
         public string SetPairingKey(string key)
         {
-            key = NormalizeCode(key);
+            key = PairingCode.Normalize(key);
             if (!Encryption.IsKeyValid(key, out string error))
             {
                 return "Codes are at least 16 characters. Check you've entered all of it.";
@@ -198,17 +308,6 @@ namespace MouseWithoutBorders.Class
             EnableInternet();
             ApplyKey(key, generated: false);
             return null;
-        }
-
-        /// <summary>
-        /// Codes are typed by hand: ignore spaces, and for new-style codes (letters and digits only) also dashes and
-        /// letter case. Older MWB keys contain symbols and stay exactly as entered.
-        /// </summary>
-        internal static string NormalizeCode(string code)
-        {
-            string compact = string.Concat((code ?? string.Empty).Where(c => !char.IsWhiteSpace(c)));
-            string alnum = compact.Replace("-", string.Empty, StringComparison.Ordinal);
-            return alnum.Length > 0 && alnum.All(char.IsAsciiLetterOrDigit) ? alnum.ToUpperInvariant() : compact;
         }
 
         private static void EnableInternet()
@@ -294,10 +393,11 @@ namespace MouseWithoutBorders.Class
 
         private static int Rank(SocketStatus status) => status switch
         {
+            // A wrong code stays visible while the PC's other ports are tried (LanPorts).
             SocketStatus.Connected => 4,
             SocketStatus.Handshaking => 3,
-            SocketStatus.Connecting or SocketStatus.Resolving => 2,
-            SocketStatus.InvalidKey => 1,
+            SocketStatus.InvalidKey => 2,
+            SocketStatus.Connecting or SocketStatus.Resolving => 1,
             _ => 0,
         };
 
@@ -345,13 +445,18 @@ namespace MouseWithoutBorders.Class
                 BlockScreenSaver = s.BlockScreenSaver,
                 SameSubnetOnly = s.SameSubNetOnly,
                 ValidateRemoteIp = s.ReverseLookup,
+                FullscreenKeepsMouse = s.DisableEasyMouseWhenForegroundWindowIsFullscreen,
+                FullscreenExceptions = string.Join("\r\n", s.EasyMouseFullscreenSwitchBlockExcludedApps ?? []),
+                StatusMessages = s.ShowClipNetStatus,
+                PcAddresses = s.Name2IP ?? string.Empty,
+                SwitchKeys = ReadSwitchKeys(),
                 Shortcuts = new[]
                 {
-                    new Shortcut("Control all PCs at once", s.HotKeySwitch2AllPC?.ToString() ?? string.Empty),
-                    new Shortcut("Turn edge switching on or off", s.HotKeyToggleEasyMouse?.ToString() ?? string.Empty),
-                    new Shortcut("Lock all PCs", s.HotKeyLockMachine?.ToString() ?? string.Empty),
-                    new Shortcut("Reconnect", s.HotKeyReconnect?.ToString() ?? string.Empty),
-                }.Where(x => !string.IsNullOrWhiteSpace(x.Keys)).ToList(),
+                    new Shortcut(ShortcutId.AllPcs, "Control all PCs at once", s.HotKeySwitch2AllPC?.ToString() ?? string.Empty),
+                    new Shortcut(ShortcutId.EdgeSwitching, "Turn edge switching on or off", s.HotKeyToggleEasyMouse?.ToString() ?? string.Empty),
+                    new Shortcut(ShortcutId.Lock, "Lock all PCs", s.HotKeyLockMachine?.ToString() ?? string.Empty),
+                    new Shortcut(ShortcutId.Reconnect, "Reconnect", s.HotKeyReconnect?.ToString() ?? string.Empty),
+                },
             };
         }
     }

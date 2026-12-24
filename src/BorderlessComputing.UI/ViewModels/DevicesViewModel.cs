@@ -190,6 +190,34 @@ public sealed class DevicesViewModel : ObservableObject
         },
         _ => !string.IsNullOrWhiteSpace(enteredCode));
 
+    private string enteredName = string.Empty;
+
+    /// <summary>Another PC's name, to add it over the local network without the relay.</summary>
+    public string EnteredName
+    {
+        get => enteredName;
+        set
+        {
+            if (Set(ref enteredName, value))
+            {
+                AddError = null;
+            }
+        }
+    }
+
+    public ICommand AddByNameCommand => new RelayCommand(
+        _ =>
+        {
+            string name = enteredName.Trim();
+            AddError = engine.AddByName(name, addSlot);
+            engine.PlaySound(AddError == null ? UiSound.Success : UiSound.Error);
+            if (AddError == null)
+            {
+                IsAdding = false;
+            }
+        },
+        _ => !string.IsNullOrWhiteSpace(enteredName));
+
     public ObservableCollection<string> Available { get; } = [];
 
     public bool HasAvailable => Available.Count > 0;
@@ -204,6 +232,7 @@ public sealed class DevicesViewModel : ObservableObject
                 AddError = null;
                 AddStatus = null;
                 EnteredCode = string.Empty;
+                EnteredName = string.Empty;
             }
         }
     }
